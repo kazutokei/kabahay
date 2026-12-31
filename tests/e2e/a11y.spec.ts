@@ -58,11 +58,11 @@ for (const theme of ['light', 'dark']) {
     await expect(page.getByText('Fill this in.')).toBeVisible()
     expect(await problems(page), 'place with an error').toEqual([])
     await page.goto('/safe/')
-    await page.getByRole('button', { name: 'Tell my family' }).click()
+    await page.getByRole('button', { name: 'Share how I am' }).click()
     await page.getByText('Add more').click()
     expect(await problems(page), 'check-in with an error').toEqual([])
     await page.getByLabel('Your name').fill('Ana')
-    for (const [status, button] of [['Safe at home', 'Tell my family'], ['I need help', 'Make a message for family']]) {
+    for (const [status, button] of [['Safe at home', 'Share how I am'], ['I need help', 'Make a message to send']]) {
       await page.getByRole('radio', { name: status }).check()
       expect(await problems(page), `${status} chosen`).toEqual([])
       await page.getByRole('button', { name: button }).click()

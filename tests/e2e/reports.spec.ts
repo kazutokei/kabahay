@@ -180,6 +180,8 @@ test('Report a problem is always in reach and covers nothing', async ({ page }) 
   const tabs = (await page.getByRole('navigation').boundingBox())!
   expect(last.y + last.height).toBeLessThanOrEqual(report.y)
   expect(report.y + report.height).toBeLessThanOrEqual(tabs.y)
+  const lamp = (await page.locator('[data-lamp]').boundingBox())!
+  expect(report.y + report.height).toBeLessThanOrEqual(lamp.y)
 })
 
 test('a row says whose it is and how high the water is', async ({ page }) => {
@@ -263,4 +265,31 @@ test('other problems skip the depth and need a few words', async ({ page }) => {
   await expect(mine(page)).toContainText('Brownout')
   await page.goBack()
   await expect(page.getByRole('form')).toHaveCount(0)
+})
+
+test('the street shows the deepest flood in the chosen barangay', async ({ page }) => {
+  await withSettings(page, { mode: 'demo' })
+  await page.goto('/reports/')
+  await expect(page.getByRole('heading', { name: 'Chest-deep or more in Tumana.' })).toBeVisible()
+  await expect(page.locator('main > section').first()).toContainText('Sample')
+  await expect(page.locator('main')).not.toContainText(/about \d+ in/)
+  await expect(page.locator('main > section').first().locator('[data-part="water"]')).toHaveCount(1)
+})
+
+test('with no flood reported, the street is dry and the words do not promise it is', async ({ page }) => {
+  await withSettings(page, { barangayId: 'santolan' })
+  await page.goto('/reports/')
+  await expect(page.getByText('This does not mean the streets are dry.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'No floods reported in Santolan.' })).toBeVisible()
+  await expect(page.locator('main > section').first().locator('[data-part="water"]')).toHaveCount(0)
+})
+
+test('when the phone blocks saved data, the page never claims there are no floods', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => { throw new DOMException('blocked', 'SecurityError') }
+  })
+  await withSettings(page)
+  await page.goto('/reports/')
+  await expect(page.locator('main [role="alert"]').first()).toBeVisible()
+  await expect(page.getByText(/No floods reported/)).toHaveCount(0)
 })

@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentProps, type ComponentType } from 're
 import { currentSettings, useSettings } from '@/lib/settings'
 
 type Drawings = typeof import('./art')
-type Name = 'Scene' | 'Building' | 'Thumb' | 'FloodPerson' | 'Gauge' | 'CheckInArt'
+type Name = 'Scene' | 'Building' | 'FloodPerson' | 'Gauge' | 'CheckInArt' | 'Street' | 'Neighbor' | 'ProblemArt' | 'ProblemThumb'
 
 let loaded: Drawings | undefined
 const load = async () => (loaded ??= await import('./art'))
@@ -28,7 +28,10 @@ function onDemand<N extends Name>(name: N) {
 
 export const Scene = onDemand('Scene')
 export const Building = onDemand('Building')
-export const Thumb = onDemand('Thumb')
 export const FloodPerson = onDemand('FloodPerson')
 export const Gauge = onDemand('Gauge')
 export const CheckInArt = onDemand('CheckInArt')
+export const Street = onDemand('Street')
+export const Neighbor = onDemand('Neighbor')
+export const ProblemArt = onDemand('ProblemArt')
+export const ProblemThumb = onDemand('ProblemThumb')

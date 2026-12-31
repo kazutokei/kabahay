@@ -1,5 +1,5 @@
 'use client'
-import { Check, ChevronDown, Copy, ExternalLink, Lock, LocateFixed, RefreshCw, Users } from 'lucide-react'
+import { Check, ChevronDown, Copy, ExternalLink, Lock, LocateFixed, QrCode, RefreshCw, ScanLine } from 'lucide-react'
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react'
 import { CHECKIN_LIMITS, SAFETY_STATUSES, type SafetyStatus } from '@/lib/checkin'
 import {
@@ -18,6 +18,7 @@ import {
   setCircle,
   useCircle,
   type CircleConfig,
+  type CircleMember,
   type DurationHours,
   type IntervalMin,
 } from '@/lib/circle'
@@ -30,12 +31,18 @@ import { useSettings } from '@/lib/settings'
 import { ageText, manilaDateTime } from '@/lib/time'
 import { CallFirst } from './CheckInForm'
 import { Chips } from './Chips'
+import { CircleHero, CirclePreview, CircleSky, memberAnchor } from './CircleHero'
 import { Disclosure } from './Disclosure'
+import { Neighbor } from './Drawings'
 import { Field } from './Field'
+import { InviteQr } from './InviteQr'
+import { ScanInvite, type ScanProblem } from './ScanInvite'
 
 const NAME_KEY = 'silong.name.v1'
 const HOUR = 3_600_000
 const STALE_MS = 2 * HOUR
+/** After this long, a status is shown as old, and the person is asked if it is still right. */
+const ASK_MS = 4 * HOUR
 const RETRY_MS = 60_000
 const WARN = 'font-semibold text-[#9a4a00] dark:text-[#fdba74]'
 
@@ -109,30 +116,63 @@ function Start() {
   const { t } = useSettings()
   const [invite, setInvite] = useState('')
   const [wrong, setWrong] = useState(false)
+  const [scanning, setScanning] = useState(false)
+  const [camera, setCamera] = useState<ScanProblem>()
+  const scanButton = useRef<HTMLButtonElement>(null)
 
-  const join = (e: FormEvent) => {
+  const join = (found: CircleInvite) => setCircle(joinCircleConfig(found.circleId, found.secretKey))
+
+  const submit = (e: FormEvent) => {
     e.preventDefault()
     const parsed = parseCircleInvite(invite)
-    if (parsed) return setCircle(joinCircleConfig(parsed.circleId, parsed.secretKey))
+    if (parsed) return join(parsed)
     setWrong(true)
     document.getElementById('circle-invite')?.focus()
   }
 
   return (
     <section className="mx-auto grid w-full max-w-2xl gap-4">
-      <div className="card grid gap-3">
-        <div className="flex items-center gap-2">
-          <Users size={20} className="flex-none text-brand" aria-hidden="true" />
-          <h2 className="h2">{t('circle.title')}</h2>
-        </div>
-        <p className="text-muted">{t('circle.desc')}</p>
-        <button type="button" className="btn btn-main w-full sm:w-auto" onClick={() => setCircle(createCircleConfig())}>
+      <CircleSky>
+        <h2 className="title text-[1.75rem]">{t('circle.title')}</h2>
+        <p className="mt-1.5 leading-snug">{t('circle.desc')}</p>
+        <CirclePreview />
+      </CircleSky>
+      <div className="grid gap-3">
+        <button type="button" className="btn btn-main w-full text-lg" onClick={() => setCircle(createCircleConfig())}>
           {t('circle.create')}
         </button>
       </div>
 
-      <form onSubmit={join} className="card grid gap-3">
-        <h2 className="h2">{t('circle.joinTitle')}</h2>
+      <form onSubmit={submit} className="mt-2 grid gap-3">
+        <h2 className="place">{t('circle.joinTitle')}</h2>
+        {scanning ? (
+          <ScanInvite
+            onFound={join}
+            onClose={(problem) => {
+              setScanning(false)
+              setCamera(problem)
+              requestAnimationFrame(() => scanButton.current?.focus())
+            }}
+          />
+        ) : (
+          <button
+            ref={scanButton}
+            type="button"
+            className="btn btn-outline w-full sm:w-auto sm:justify-self-start"
+            onClick={() => {
+              setCamera(undefined)
+              setScanning(true)
+            }}
+          >
+            <ScanLine size={18} aria-hidden="true" />
+            {t('circle.scan')}
+          </button>
+        )}
+        {camera && (
+          <p role="alert" className="error">
+            {t(`circle.${camera}`)}
+          </p>
+        )}
         <Field id="circle-invite" label={t('circle.joinLabel')} error={wrong ? t('circle.joinError') : undefined}>
           <input
             id="circle-invite"
@@ -165,6 +205,7 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
 
   const [name, setName] = useState(readSavedName)
   const [status, setStatus] = useState<SafetyStatus | null>(sharing ? circle.status : null)
+  const [saidAt, setSaidAt] = useState(circle.statusAt)
   const [tried, setTried] = useState(false)
   const [options, setOptions] = useState(false)
   const [battery, setBattery] = useState<number>()
@@ -174,6 +215,7 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
   const [leaving, setLeaving] = useState(false)
   const [problem, setProblem] = useState<Problem>(null)
   const [copied, setCopied] = useState<'yes' | 'blocked' | null>(null)
+  const [showQr, setShowQr] = useState(false)
   const linkRef = useRef<HTMLInputElement>(null)
   const lastTry = useRef(0)
 
@@ -208,7 +250,7 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
     setRefreshing(false)
   }
 
-  const send = async (how: SafetyStatus) => {
+  const send = async (how: SafetyStatus, statusAt: number) => {
     const mine = run
     lastTry.current = Date.now()
     setBusy(true)
@@ -221,8 +263,8 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
       const at = Date.now()
       const hours = cfg.shareUntil ? (cfg.shareUntil - at) / HOUR : MAX_HOURS
       if (hours <= 0) return null
-      patchCircle(circleId, { status: how, visibleUntil: at + Math.max(1, hours) * HOUR })
-      const update = { name: name.trim(), status: how, place: placeName(barangay), ...coords, ...(battery !== undefined && { battery }), at }
+      patchCircle(circleId, { status: how, statusAt, visibleUntil: at + Math.max(1, hours) * HOUR })
+      const update = { name: name.trim(), status: how, place: placeName(barangay), ...coords, ...(battery !== undefined && { battery }), at, statusAt }
       const reply = await pushMemberPing(cfg, update, hours)
       if (reply.ok) patchCircle(circleId, { lastSentAt: at })
       else if (!reply.unsure) patchCircle(circleId, { visibleUntil: cfg.visibleUntil })
@@ -242,11 +284,18 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
     setProblem(null)
     setStatus(null)
     setTried(false)
-    patchCircle(circleId, { sharing: false, shareUntil: null, status: null })
+    patchCircle(circleId, { sharing: false, shareUntil: null, status: null, statusAt: null })
     setRemoving(true)
     const gone = await removeMine(circleId)
     setRemoving(false)
     return gone
+  }
+
+  /** The person has just told us this, so it counts as said now. */
+  const say = (how: SafetyStatus) => {
+    const at = Date.now()
+    setSaidAt(at)
+    void send(how, at)
   }
 
   const share = () => {
@@ -254,8 +303,8 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
     if (!name.trim()) return document.getElementById('circle-name')?.focus()
     if (!status) return document.querySelector<HTMLElement>('input[name="circle-status"]')?.focus()
     run++
-    patchCircle(circleId, { sharing: true, status, shareUntil: circle.durationHours ? Date.now() + circle.durationHours * HOUR : null })
-    void send(status)
+    patchCircle(circleId, { sharing: true, status, statusAt: Date.now(), shareUntil: circle.durationHours ? Date.now() + circle.durationHours * HOUR : null })
+    say(status)
   }
 
   const leave = async (next: CircleConfig | null) => {
@@ -269,9 +318,9 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
     const cfg = getCircle()
     if (!cfg?.sharing) return
     if (cfg.shareUntil && Date.now() >= cfg.shareUntil) return void stop()
-    if (busy || !status || document.visibilityState !== 'visible') return
+    if (busy || !status || !saidAt || document.visibilityState !== 'visible') return
     const due = Math.max((cfg.lastSentAt ?? 0) + effectiveIntervalMs(cfg.intervalMin, battery), lastTry.current + RETRY_MS)
-    if (Date.now() >= due) void send(status)
+    if (Date.now() >= due) void send(status, saidAt)
   })
   useEffect(() => {
     if (!sharing) return
@@ -298,11 +347,17 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
   }
 
   const stillThere = !sharing && !removing && circle.visibleUntil !== null && circle.visibleUntil > now
+  const changed = sharing && status !== null && status !== circle.status
+  const askAgain = sharing && status !== null && saidAt !== null && now - saidAt >= ASK_MS
+  const urgent = (m: CircleMember) => Number(!m.isMe && m.status === 'need_assistance')
+  const members = [...circle.cachedMembers].sort((a, b) => urgent(b) - urgent(a))
+  const others = circle.cachedMembers.some((m) => !m.isMe)
   const nameError = tried && !name.trim()
   const durationText = (h: DurationHours) => (h ? t('circle.hours', { n: h }) : t('circle.untilStop'))
 
   return (
     <section className="mx-auto grid w-full max-w-2xl gap-4">
+      <CircleHero members={members} now={now} quietAfter={ASK_MS} t={t} />
       {otherInvite && (
         <div role="alert" className="card grid gap-3">
           <p>{t('circle.otherInvite')}</p>
@@ -325,7 +380,7 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
         </div>
       )}
 
-      <div className="card grid gap-4">
+      <div className="grid gap-4">
         {sharing ? (
           <p role="status" className="flex items-center gap-2 font-semibold">
             <LocateFixed size={18} className="flex-none text-brand" aria-hidden="true" />
@@ -354,10 +409,27 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
           legend={t('safe.status')}
           value={status}
           error={tried && !status ? t('safe.chooseError') : undefined}
-          onChange={setStatus}
+          onChange={(how) => {
+            setStatus(how)
+            setSaidAt(Date.now())
+          }}
           options={SAFETY_STATUSES.map((s) => ({ value: s, label: t(`safe.${s}`) }))}
         />
         {status === 'need_assistance' && <CallFirst t={t} />}
+        {changed && !busy && (
+          <p role="status" className={WARN}>
+            {t('circle.notYet')}
+          </p>
+        )}
+        {askAgain && (
+          <div role="alert" className="grid gap-2 rounded-md border border-line p-3">
+            <p className="font-semibold">{t('circle.still', { status: t(`safe.${status}`), age: ageText(t, saidAt, now) })}</p>
+            <p className="text-sm text-muted">{t('circle.stillHelp')}</p>
+            <button type="button" className="btn btn-outline w-full sm:w-auto sm:justify-self-start" disabled={busy} onClick={() => say(status)}>
+              {t('circle.stillYes')}
+            </button>
+          </div>
+        )}
 
         {battery !== undefined && battery < 20 && sharing && <p className={`text-sm ${WARN}`}>{t('circle.lowBatt')}</p>}
         {problem && (
@@ -368,11 +440,11 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
 
         {sharing ? (
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn btn-main flex-1" disabled={busy || !status} onClick={() => status && void send(status)}>
+            <button type="button" className="btn btn-main flex-auto" disabled={busy || !status} onClick={() => status && say(status)}>
               <LocateFixed size={18} aria-hidden="true" />
               {busy ? t('app.loading') : t('circle.updateNow')}
             </button>
-            <button type="button" className="btn btn-outline flex-1" onClick={() => void stop()}>
+            <button type="button" className="btn btn-outline flex-auto" onClick={() => void stop()}>
               {t('circle.stop')}
             </button>
           </div>
@@ -384,7 +456,7 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
         )}
         <p className="-mt-1 text-sm text-muted">{t('circle.shareHelp')}</p>
 
-        <div className="-mb-4 border-t border-line">
+        <div className="border-y border-line">
           <button
             type="button"
             aria-expanded={options}
@@ -422,35 +494,51 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
         </div>
       </div>
 
-      <section aria-labelledby="circle-members-heading" className="grid gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 id="circle-members-heading" className="h2">
+      <section aria-labelledby="circle-members-heading" className="mt-2 grid gap-3">
+        <div className="place flex items-end justify-between gap-2">
+          <h2 id="circle-members-heading">
             {t('circle.members')}
           </h2>
-          <button type="button" className="link flex-none gap-1.5" disabled={refreshing || offline} onClick={() => void refresh()}>
+          <button type="button" className="link -my-2 flex-none gap-1.5 text-base" disabled={refreshing || offline} onClick={() => void refresh()}>
             <RefreshCw size={16} aria-hidden="true" />
             {refreshing ? t('app.loading') : t('circle.refresh')}
           </button>
         </div>
         {offline && <p className="text-sm text-muted">{t('circle.offlineNote')}</p>}
         {circle.cachedMembers.length === 0 && <p className="text-muted">{t('circle.empty')}</p>}
-        {circle.cachedMembers.map((m) => {
+        {members.map((m) => {
           const age = ageText(t, m.at, now || m.at)
-          const isStale = (now || m.at) - m.at >= STALE_MS
+          const isStale = !m.isMe && (now || m.at) - m.at >= STALE_MS
+          const hasPin = typeof m.lat === 'number' && typeof m.lng === 'number'
           return (
-            <article key={m.memberId} className="card grid gap-1.5">
+            <article
+              key={m.memberId}
+              id={memberAnchor(m.memberId)}
+              tabIndex={-1}
+              className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3.5 border-b border-line pb-3 lite:block"
+            >
+              <span className="mt-1 h-11 w-14 rounded-md bg-navy p-1 lite:hidden">
+                <Neighbor status={m.status} lit={(now || m.at) - (m.statusAt ?? m.at) < ASK_MS} />
+              </span>
+              <div className="grid gap-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="title min-w-0 text-lg wrap-anywhere">
                   {m.name} {m.isMe && <span className="font-body text-sm font-medium text-muted">({t('circle.you')})</span>}
                 </h3>
                 <span className={`tag ${m.status === 'need_assistance' ? 'bg-alert-red text-white' : 'bg-panel text-brand'}`}>{t(`safe.${m.status}`)}</span>
               </div>
-              <p className="text-sm wrap-anywhere">{m.place}</p>
+              {typeof m.statusAt === 'number' && (
+                <p className={`tabular-nums ${now - m.statusAt >= ASK_MS ? WARN : ''}`}>{t('circle.said', { age: ageText(t, m.statusAt, now || m.statusAt) })}</p>
+              )}
               <p className={`text-sm tabular-nums ${isStale ? WARN : 'text-muted'}`}>
-                {t(isStale ? 'circle.stale' : 'circle.updated', { age })}
-                {m.battery !== undefined && <> &middot; {t('msg.battery', { n: m.battery })}</>}
+                {t(isStale ? 'circle.stale' : hasPin ? 'circle.located' : 'circle.updated', { age })}
+                </p>
+              {m.battery !== undefined && <p className="text-sm text-muted tabular-nums">{t('msg.battery', { n: m.battery })}</p>}
+              <p className="text-sm wrap-anywhere text-muted">
+                {!hasPin && <>{t('circle.noLocation')} </>}
+                {t('circle.area', { place: m.place })}
               </p>
-              {typeof m.lat === 'number' && typeof m.lng === 'number' && (
+              {hasPin && (
                 <a
                   href={`https://www.openstreetmap.org/?mlat=${m.lat}&mlon=${m.lng}#map=16/${m.lat}/${m.lng}`}
                   target="_blank"
@@ -461,14 +549,29 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
                   <ExternalLink size={14} aria-hidden="true" />
                 </a>
               )}
+              </div>
             </article>
           )
         })}
 
-        <button type="button" className="btn btn-card" onClick={() => void copyInvite()}>
-          {copied === 'yes' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-          {t('circle.invite')}
-        </button>
+        {others && (
+          <div className="grid gap-1 text-sm text-muted">
+            <p>{t('circle.watch')}</p>
+            <p>{t('circle.weather', { place: placeName(barangay) })}</p>
+          </div>
+        )}
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          <button type="button" className="btn btn-card" aria-expanded={showQr} aria-controls={showQr ? 'circle-qr' : undefined} onClick={() => setShowQr(!showQr)}>
+            <QrCode size={18} aria-hidden="true" />
+            {t(showQr ? 'circle.hideQr' : 'circle.showQr')}
+          </button>
+          <button type="button" className="btn btn-card" onClick={() => void copyInvite()}>
+            {copied === 'yes' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+            {t('circle.invite')}
+          </button>
+        </div>
+        {showQr && <InviteQr id="circle-qr" invite={invite} />}
         <p role="status" className={copied === 'blocked' ? 'error' : copied ? 'font-semibold text-[#14754a] dark:text-[#6ee7b7]' : 'sr-only'}>
           {copied && t(copied === 'yes' ? 'circle.inviteCopied' : 'safe.copyFailed')}
         </p>

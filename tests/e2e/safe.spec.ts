@@ -13,7 +13,7 @@ test('creates and copies a check-in offline, and the card keeps details out of s
   await page.getByText('Add more').click()
   await page.getByLabel('Phone battery % (optional)').fill('42')
   await page.getByLabel('Note (optional)').fill('Walay kuryente, naay tubig.')
-  await page.getByRole('button', { name: 'Tell my family' }).click()
+  await page.getByRole('button', { name: 'Share how I am' }).click()
 
   await expect(page.getByText('Mabasa kini sa tanan nga naay link.')).toBeVisible()
   await page.getByRole('button', { name: 'Kopyaha ang mensahe' }).click()
@@ -54,7 +54,7 @@ test('when copying is blocked, the message is selected so the person can copy it
   await page.goto('/safe/')
   await page.getByRole('radio', { name: 'Safe at home' }).check()
   await page.getByLabel('Your name').fill('Ana')
-  await page.getByRole('button', { name: 'Tell my family' }).click()
+  await page.getByRole('button', { name: 'Share how I am' }).click()
   await page.getByRole('button', { name: 'Copy message' }).click()
   await expect(page.getByText('Copying is blocked. The text is selected so you can copy it yourself.')).toBeVisible()
   const selected = await page.evaluate(() => {
@@ -72,7 +72,7 @@ test('Need Assistance warns that KaBahay does not alert rescuers and shows 911 i
   await expect(page.getByText('KaBahay does not alert rescuers.')).toBeVisible()
   await expect(page.locator('main').getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
 
-  await page.getByRole('button', { name: 'Make a message for family' }).click()
+  await page.getByRole('button', { name: 'Make a message to send' }).click()
   await expect(page.getByText('KaBahay does not alert rescuers.')).toBeVisible()
   await expect(page.locator('main').getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
 
@@ -96,7 +96,7 @@ test('auto-fills battery when available without overwriting typed text, and reme
   await page.getByRole('radio', { name: 'Safe at home' }).check()
   await page.getByLabel('Your name').fill('Lina')
   await page.getByLabel('Note (optional)').fill('Do not save this note')
-  await page.getByRole('button', { name: 'Tell my family' }).click()
+  await page.getByRole('button', { name: 'Share how I am' }).click()
 
   await page.reload()
   await expect(page.getByText('Lina, Brgy. Tumana, Marikina City')).toBeVisible()
@@ -107,9 +107,9 @@ test('auto-fills battery when available without overwriting typed text, and reme
 test('nothing is chosen at first, so nobody sends the wrong thing by accident', async ({ page }) => {
   await withSettings(page)
   await page.goto('/safe/')
-  await expect(page.getByRole('radio')).toHaveCount(3)
+  await expect(page.getByRole('radio')).toHaveCount(4)
   for (const choice of await page.getByRole('radio').all()) await expect(choice).not.toBeChecked()
-  await page.getByRole('button', { name: 'Tell my family' }).click()
+  await page.getByRole('button', { name: 'Share how I am' }).click()
   await expect(page.getByText('Choose how you are first.')).toBeVisible()
   await expect(page.getByRole('radio').first()).toBeFocused()
   await expect(page.locator('#safe-output')).toHaveCount(0)
@@ -121,14 +121,14 @@ test('two taps are enough once the name is known, and it can be changed', async 
   await page.goto('/safe/')
   await expect(page.getByLabel('Your name')).toHaveCount(0)
   await page.getByRole('radio', { name: 'Safe at home' }).check()
-  await page.getByRole('button', { name: 'Tell my family' }).click()
+  await page.getByRole('button', { name: 'Share how I am' }).click()
   await expect(page.locator('#safe-output')).toHaveValue(/Kent is SAFE AT HOME in Brgy\. Tumana, Marikina City/)
   await expect(page.getByRole('heading', { name: 'Kent is safe at home' })).toBeFocused()
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await page.getByRole('button', { name: 'Change' }).click()
   await page.getByLabel('Your name').fill('Ana')
   await page.getByLabel('Where you are').fill('Lola\'s house')
-  await page.getByRole('button', { name: 'Tell my family' }).click()
+  await page.getByRole('button', { name: 'Share how I am' }).click()
   await expect(page.locator('#safe-output')).toHaveValue(/Ana is SAFE AT HOME in Lola's house/)
 })
 
@@ -139,8 +139,8 @@ test('I need help puts Call 911 first', async ({ page }) => {
   const actions = page.locator('form :is(a, button)')
   await expect(actions.first()).toHaveAttribute('href', 'tel:911')
   await expect(actions.first()).toBeInViewport({ ratio: 1 })
-  await expect(page.getByRole('button', { name: 'Make a message for family' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Tell my family' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Make a message to send' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Share how I am' })).toHaveCount(0)
 })
 
 test('Add more keeps what was typed, and opens by itself for a mistake inside', async ({ page }) => {
@@ -156,7 +156,7 @@ test('Add more keeps what was typed, and opens by itself for a mistake inside', 
   await page.getByLabel('Note (optional)').fill('Upstairs')
   await more.click()
   await expect(battery).toBeHidden()
-  await page.getByRole('button', { name: 'Tell my family' }).click()
+  await page.getByRole('button', { name: 'Share how I am' }).click()
   await expect(battery).toBeFocused()
   await expect(page.getByText('Enter a number from 0 to 100.')).toBeVisible()
   await expect(page.getByLabel('Note (optional)')).toHaveValue('Upstairs')
@@ -167,7 +167,7 @@ for (const width of [360, 412, 1280]) {
     await page.setViewportSize({ width, height: 800 })
     await withSettings(page)
     await page.goto('/safe/')
-    await expect(page.locator('.choice [data-part="figure"]')).toHaveCount(3)
+    await expect(page.locator('.choice [data-part="figure"]')).toHaveCount(4)
     for (const choice of await page.locator('.choice').all()) {
       const card = (await choice.boundingBox())!
       const figure = (await choice.locator('[data-part="figure"]').boundingBox())!
@@ -182,3 +182,24 @@ for (const width of [360, 412, 1280]) {
     }
   })
 }
+
+test('safe somewhere else asks where, instead of using the home barangay', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/safe/')
+  await page.getByRole('radio', { name: 'Safe somewhere else' }).check()
+  await page.getByLabel('Your name').fill('Ana')
+  const where = page.getByLabel('Where you are')
+  await expect(where).toHaveValue('')
+  await page.getByRole('button', { name: 'Share how I am' }).click()
+  await expect(where).toBeFocused()
+  await where.fill('Ateneo dorm')
+  // The other place must not follow them home.
+  await page.getByRole('radio', { name: 'Safe at home' }).check()
+  await expect(page.getByText('Brgy. Tumana, Marikina City')).toBeVisible()
+  await page.getByRole('radio', { name: 'Safe somewhere else' }).check()
+  await page.getByRole('button', { name: 'Share how I am' }).click()
+  await expect(page.getByLabel('Message to send')).toHaveValue(/Ana is SAFE AWAY FROM HOME, at Ateneo dorm/)
+  const link = await page.getByRole('link', { name: 'Open status card' }).getAttribute('href')
+  await page.goto(link!)
+  await expect(page.getByRole('heading', { name: 'Ana is safe, away from home' })).toBeVisible()
+})

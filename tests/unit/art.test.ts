@@ -1,8 +1,10 @@
+import { SAFETY_STATUSES } from '@/lib/checkin'
 import { createElement as h, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
-import { Building, CheckInArt, FloodPerson, Gauge, GAUGE, Scene, Thumb } from '@/components/art'
+import { Building, CheckInArt, FloodPerson, Gauge, GAUGE, Neighbor, ProblemArt, ProblemThumb, Scene, Street, STREET } from '@/components/art'
 import type { SceneLook } from '@/lib/home'
+import { CATEGORIES, DEPTHS, FLOOD } from '@/lib/reports'
 
 const draw = (el: ReactElement) => renderToStaticMarkup(el)
 const scene = (look: Partial<SceneLook>) => draw(h(Scene, { look: { sky: 'clear', night: false, windy: false, water: false, ...look } }))
@@ -46,12 +48,24 @@ test('the flood is drawn to scale beside an average adult', () => {
   expect(water(draw(h(FloodPerson, { depth: 'chest' })))).toBeLessThan(water(draw(h(FloodPerson, { depth: 'knee' }))))
 })
 
+test('the street is flooded to the reported depth, and dry when nothing is reported', () => {
+  const top = (svg: string) => Number(/data-part="water"[^>]* y="([\d.]+)"/.exec(svg)![1])
+  for (const depth of DEPTHS) expect((STREET.ground - top(draw(h(Street, { depth })))) / STREET.inch).toBeCloseTo(FLOOD[depth].inches, 1)
+  expect(parts(draw(h(Street, {}))).has('water')).toBe(false)
+})
+
+test('a house in the circle is lit only when there is recent news', () => {
+  expect(parts(draw(h(Neighbor, { status: 'safe_home', lit: true })))).toEqual(new Set(['glow', 'lit']))
+  expect(parts(draw(h(Neighbor, { status: 'safe_home', lit: false })))).toEqual(new Set())
+})
+
 test('drawings are hidden from screen readers, and two on one page do not mix up their colors', () => {
   const look = { sky: 'storm', night: false, windy: true, water: true } as const
   const all = draw(
-    h('div', null, h(Scene, { look }), h(Scene, { look: { ...look, sky: 'clear' } }), h(Building, { kind: 'court', filled: 1 }), h(Thumb, { kind: 'hall' }),
+    h('div', null, h(Scene, { look }), h(Scene, { look: { ...look, sky: 'clear' } }), h(Building, { kind: 'court', filled: 1 }), h(Street, { depth: 'knee' }), h(Street, {}),
+      h(Neighbor, { status: 'need_assistance', lit: true }), h(Neighbor, { lit: false }), ...CATEGORIES.flatMap((kind) => [h(ProblemArt, { key: kind, kind }), h(ProblemThumb, { key: `${kind}-thumb`, kind })]),
       h(Gauge, { depth: 'knee' }), h(FloodPerson, { depth: 'knee' }), h(FloodPerson, { depth: 'waist' }),
-      ...(['safe_home', 'evacuation_center', 'need_assistance'] as const).map((status) => h(CheckInArt, { key: status, status }))),
+      ...SAFETY_STATUSES.map((status) => h(CheckInArt, { key: status, status }))),
   )
   expect(all.split('<svg').length).toBe(all.split('aria-hidden="true"').length)
   const ids = [...all.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])

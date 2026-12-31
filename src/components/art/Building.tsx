@@ -83,37 +83,3 @@ export function Building({ kind, filled }: { kind: ShelterKind; filled: number }
     </Drawing>
   )
 }
-
-/** The small picture beside each center in the list. */
-export function Thumb({ kind }: { kind: ShelterKind }) {
-  return (
-    <Drawing viewBox="0 0 72 64" className="size-full">
-      <rect width="72" height="64" fill="#dfe7ed" />
-      {kind === 'school' && (
-        <>
-          <rect x="12" y="28" width="48" height="24" fill="#f2dcae" />
-          <path d="M8 29L18 16H56L64 29Z" fill="#17653f" />
-          <path d="M18 34h7v8h-7ZM30 34h7v8h-7ZM42 34h7v8h-7Z" fill="#6b5232" />
-          <Line d="M36 16V7" color="#24394e" width={1.5} />
-          <path d="M36 7h9v5h-9Z" fill="#c9252d" />
-        </>
-      )}
-      {kind === 'hall' && (
-        <>
-          <rect x="10" y="28" width="52" height="24" fill="#f6f2e8" />
-          <path d="M6 29L30 14L66 29Z" fill="#0b47c2" />
-          <rect x="32" y="36" width="9" height="16" fill="#6d5138" />
-          <path d="M17 35h9v8h-9ZM47 35h9v8h-9Z" fill="#7f9fb0" />
-        </>
-      )}
-      {kind === 'court' && (
-        <>
-          <rect x="10" y="30" width="52" height="22" fill="#ffd98a" />
-          <path d="M8 28h3v26h-3ZM25 28h3v26h-3ZM44 28h3v26h-3ZM61 28h3v26h-3Z" fill="#24394e" />
-          <path d="M4 30Q28 10 34 12L68 30Z" fill="#0b47c2" />
-        </>
-      )}
-      <rect x="6" y="52" width="60" height="2" fill="#a9bac7" />
-    </Drawing>
-  )
-}

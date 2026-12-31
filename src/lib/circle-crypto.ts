@@ -1,5 +1,5 @@
 /**
- * End-to-end encryption for Family Circle using Web Crypto AES-GCM-256.
+ * End-to-end encryption for My Circle using Web Crypto AES-GCM-256.
  * The secret key lives only in the invite link hash (#circle=...&key=...),
  * so the relay server never sees names, locations, or safety statuses.
  */

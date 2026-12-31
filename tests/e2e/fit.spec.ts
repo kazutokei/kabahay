@@ -87,12 +87,13 @@ for (const lang of ['en', 'taglish', 'bisaya'] as const) {
       await page.goto('/reports/')
       await page.locator('.in-reach').click()
       await fits(page, 'kind of problem')
-      await page.locator('main button').filter({ has: page.locator('svg') }).nth(1).click()
+      await page.locator('main button.choice').first().click()
       await fits(page, 'flood depth')
       await page.goto('/safe/')
       await page.locator('#safe-name').fill('Maria Clara Dela Cruz')
-      for (const n of [0, 1, 2]) {
+      for (const n of [0, 1, 2, 3]) {
         await page.locator('.choice input').nth(n).check()
+        if (n === 1) await page.locator('#safe-place').fill('Ateneo de Manila University')
         await fits(page, `choice ${n + 1}`)
         await page.locator('main button[type="submit"]').click()
         await expect(page.locator('#safe-output')).toBeVisible()

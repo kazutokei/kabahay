@@ -70,9 +70,9 @@ export function HomeView() {
         <div className="grid min-w-0 gap-3 md:gap-4">
           <Hotlines t={t} />
           {!demo && (
-            <section className="card">
+            <section>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="h2">{t('wind.officialTitle')}</h2>
+                <h2 className="place">{t('wind.officialTitle')}</h2>
                 {liveSignal.status === 'signal' && (
                   <span className="tag bg-alert-red text-white tabular-nums">{t('wind.signalActive', { level: liveSignal.level })}</span>
                 )}
@@ -80,7 +80,7 @@ export function HomeView() {
               {liveSignal.status === 'signal' ? (
                 <div className="mt-1.5 mb-3 space-y-1">
                   <p className="font-semibold">
-                    {liveSignal.cyclone} &middot; {liveSignal.bulletinNumber}
+                    {liveSignal.cyclone}, {liveSignal.bulletinNumber}
                   </p>
                   <p className="text-sm text-muted">{t('wind.issued', { time: manilaDateTime(liveSignal.issuedAt) })}</p>
                 </div>

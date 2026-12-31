@@ -95,3 +95,9 @@ describe('check-in messages and validation', () => {
     })
   })
 })
+
+it('safe somewhere else says so in the message and survives the link', () => {
+  const c: CheckIn = { name: 'Ana', place: 'Ateneo dorm', status: 'safe_elsewhere', lang: 'en', at: AT }
+  expect(checkInMessage(c)).toContain('Ana is SAFE AWAY FROM HOME, at Ateneo dorm')
+  expect(decodeCheckIn(encodeCheckIn(c))).toEqual(c)
+})

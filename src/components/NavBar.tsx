@@ -1,26 +1,55 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import type { CSSProperties } from 'react'
 import { useSettings } from '@/lib/settings'
+import { NavIcon } from './NavIcon'
 
 const TABS = [
-  { href: '/', key: 'nav.home', icon: 'M-10 1L-2 -8L11 1M-7 -1V10H8V-1' },
-  { href: '/shelters/', key: 'nav.shelters', icon: 'M-13 0Q0 -14 13 0M-9 -2V10M9 -2V10M-14 10H14' },
-  { href: '/reports/', key: 'nav.reports', icon: 'M0 -10V8M-4 -6H0M-4 -1H0M-4 4H0M-13 10q3 -4 6.5 0t6.5 0t6.5 0t6.5 0' },
-  { href: '/safe/', key: 'nav.safe', icon: 'M0 10C-15 0 -9 -10 0 -4C9 -10 15 0 0 10Z' },
+  { href: '/', key: 'nav.home', icon: 'hut' },
+  { href: '/shelters/', key: 'nav.shelters', icon: 'center' },
+  { href: '/reports/', key: 'nav.reports', icon: 'post' },
+  { href: '/safe/', key: 'nav.safe', icon: 'person' },
 ] as const
+
+/**
+ * The top edge of the bar, with x = 0 in the middle of the open tab. The dip is an arc 5.5px outside the lamp
+ * (radius 23, center 6px below the edge), and 12px corners that meet both the arc and the edge without a kink.
+ */
+const EDGE = 'M-800 .5H-40A12 12 0 0 1 -28.2 10.7A28.5 28.5 0 0 0 28.2 10.7A12 12 0 0 1 40 .5H800'
 
 /** During the guide, `only` is the one tab that can be used. */
 export function NavBar({ only }: { only?: string }) {
   const { t } = useSettings()
   const path = usePathname().replace(/\/?$/, '/')
+  const open = TABS.findIndex((tab) => tab.href === path)
   return (
     <nav
       aria-label={t('nav.label')}
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:static md:border-t-0 md:border-b"
+      style={{ '--open': open } as CSSProperties}
+      className="fixed inset-x-0 bottom-0 z-10 pb-[env(safe-area-inset-bottom)] md:static md:border-b md:border-line md:bg-card"
     >
-      <div className="mx-auto grid max-w-5xl grid-cols-4 md:flex md:gap-1 md:px-4">
-        {TABS.map(({ href, key, icon }) => {
-          const active = path === href
+      {/* One lamp, as in the logo, moves to the open tab, and the bar dips to hold it. The page never shows through the dip. */}
+      {open < 0 ? (
+        <div className="absolute inset-0 border-t border-line bg-card md:hidden" />
+      ) : (
+        <div aria-hidden="true" className="pointer-events-none md:hidden">
+          <div className="absolute inset-0 overflow-hidden bg-bg">
+            <div className="nav-glide">
+              <svg width="1" height="1" className="absolute top-0 left-[12.5%] overflow-visible">
+                <path d={`${EDGE}V400H-800Z`} fill="var(--card)" />
+                <path d={EDGE} fill="none" stroke="var(--line)" />
+              </svg>
+            </div>
+          </div>
+          <div className="nav-glide">
+            {/* The clear border is drawn when a phone replaces all colors with its own. */}
+            <span data-lamp className="absolute -top-[17px] left-[12.5%] -ml-[23px] size-[46px] rounded-full border border-transparent bg-[#ffc24a] bg-origin-border shadow-[0_0_0_5.5px_var(--bg)]" />
+          </div>
+        </div>
+      )}
+      <div className="relative mx-auto grid max-w-5xl grid-cols-4 md:flex md:gap-1 md:px-4">
+        {TABS.map(({ href, key, icon }, i) => {
+          const active = i === open
           return (
             <Link
               key={href}
@@ -28,15 +57,15 @@ export function NavBar({ only }: { only?: string }) {
               data-tour={href}
               inert={only !== undefined && only !== href}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-center text-sm leading-tight transition-[color,transform] duration-150 active:scale-[0.96] md:min-h-13 md:flex-row md:gap-2 md:px-4 ${
+              className={`group relative flex min-h-16 flex-col items-center gap-0.5 pt-[10px] text-center text-sm leading-tight transition-colors duration-150 md:min-h-13 md:flex-row md:gap-2 md:px-4 md:pt-0 ${
                 active
-                  ? 'font-bold text-brand before:absolute before:inset-x-5 before:top-0 before:h-[3px] before:bg-brand md:before:inset-x-0 md:before:top-auto md:before:bottom-0'
+                  ? 'font-bold text-fg md:text-brand md:before:absolute md:before:inset-x-0 md:before:bottom-0 md:before:h-[3px] md:before:bg-brand'
                   : 'font-medium text-muted hover:text-fg'
               }`}
             >
-              <svg width="30" height="26" viewBox="-15 -13 30 26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d={icon} />
-              </svg>
+              <span className={`nav-icon ${active ? 'is-open' : ''}`}>
+                <NavIcon name={icon} open={active} />
+              </span>
               {t(key)}
             </Link>
           )

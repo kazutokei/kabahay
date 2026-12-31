@@ -22,6 +22,8 @@ export interface CircleMemberPayload {
   accuracy?: number
   battery?: number
   at: number
+  /** When they said this status themselves. Automatic updates change `at`, never this. */
+  statusAt?: number
 }
 
 export interface CircleMember extends CircleMemberPayload {
@@ -39,8 +41,9 @@ export interface CircleConfig {
   durationHours: DurationHours
   shareUntil: number | null // epoch ms, null when durationHours === 0
   lastSentAt: number | null
-  /** What this person last chose to tell their family. Nothing is chosen for them. */
+  /** What this person last chose to tell their circle. Nothing is chosen for them. */
   status: SafetyStatus | null
+  statusAt: number | null
   /** Until when the relay may still hold their last update. null when it holds nothing. */
   visibleUntil: number | null
   cachedMembers: CircleMember[]
@@ -62,9 +65,9 @@ export function loadCircle(): CircleConfig | null {
     if (!raw) return null
     const parsed = JSON.parse(raw) as CircleConfig
     if (!parsed?.circleId || !parsed?.secretKey || !parsed?.memberId || !parsed?.memberToken) return null
-    const old = { ...parsed, status: parsed.status ?? null, visibleUntil: parsed.visibleUntil ?? (parsed.lastSentAt ? parsed.lastSentAt + MAX_HOURS * HOUR : null) }
-    // Saved by a version that did not keep the status: ask again instead of guessing.
-    return old.sharing && !old.status ? { ...old, sharing: false, shareUntil: null } : old
+    const old = { ...parsed, status: parsed.status ?? null, statusAt: parsed.statusAt ?? null, visibleUntil: parsed.visibleUntil ?? (parsed.lastSentAt ? parsed.lastSentAt + MAX_HOURS * HOUR : null) }
+    // Saved by a version that did not keep the status or its time: ask again instead of guessing.
+    return old.sharing && !(old.status && old.statusAt) ? { ...old, sharing: false, shareUntil: null } : old
   } catch {
     return null
   }
@@ -121,6 +124,7 @@ export function joinCircleConfig(circleId: string, secretKey: string): CircleCon
     shareUntil: null,
     lastSentAt: null,
     status: null,
+    statusAt: null,
     visibleUntil: null,
     cachedMembers: [],
   }

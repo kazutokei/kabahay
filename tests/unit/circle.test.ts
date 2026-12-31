@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { effectiveIntervalMs } from '@/lib/circle'
 import { decryptCirclePayload, encryptCirclePayload, formatInviteCode, formatInviteLink, generateCircleKey, parseCircleInvite, randomToken } from '@/lib/circle-crypto'
 
-describe('Family Circle E2E crypto', () => {
+describe('My Circle E2E crypto', () => {
   test('round-trips AES-GCM-256 payload and rejects tampered data or wrong key', async () => {
     const key = generateCircleKey()
     const wrongKey = generateCircleKey()

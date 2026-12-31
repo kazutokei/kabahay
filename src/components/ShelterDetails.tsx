@@ -24,11 +24,12 @@ export function FullnessBar({ s, className = '' }: { s: NearShelter; className?:
   )
 }
 
-/** Address and what the center offers. */
+/** Address, the exact count, and what the center offers. Lists show only the bar and the word: in a storm a count is soon out of date. */
 export function ShelterDetails({ s, t }: { s: NearShelter; t: T }) {
   return (
     <>
       <p>{s.address}</p>
+      <p className="mt-1 text-muted tabular-nums">{t('shelter.families', { n: s.occupiedFamilies, total: s.maxFamilies })}</p>
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
         {s.amenities.map((a) => {
           const Icon = ICON[a]

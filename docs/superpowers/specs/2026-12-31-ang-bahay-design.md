@@ -183,3 +183,15 @@ New lines are written in English, Taglish and Bisaya. New Bisaya lines join the 
 ## Left to the builder
 
 Exact spacing, drawing details, file layout, how scenes are loaded, and the order of work.
+
+## Addendum: every picture is a reading
+
+The home scene set the rule, and the other screens now follow it: a drawing is allowed only when it shows something the app knows, and the words beside it always say the same thing.
+
+- **Reports:** a street with a jeepney, a person and a flood post, drawn to scale. The water stands at the deepest recent report in the barangay. With no reports the street is dry, and the text says this does not prove the streets are dry. If the phone blocks saved data, no claim is made.
+- **My Circle:** each person is a house. A lit window means news in the last 4 hours, a red roof means they need help. The headline names whoever needs help first, then whoever has been quiet.
+- **Shelters:** kilometer posts along one road, nearest first. The bar and the word say if there is space; the exact count is in the details. Centers over 30 km away wait behind one tap.
+- **Report types:** four drawn scenes. **Go-bag:** a bag whose twelve things light up when packed. **Rain:** falls from the top, over day and night hours.
+- **Tabs:** the logo's lamp moves to the open tab, and the bar dips to hold it. Phones only; no motion in Ultra-Lite or with Reduce Motion.
+- **Lists** are rows under a place name, not boxes. **Dark mode** is the night navy of the drawings.
+- **Ultra-Lite** has none of the drawings and loses no information.

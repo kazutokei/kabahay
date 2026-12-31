@@ -40,7 +40,7 @@ export default function Page() {
       </p>
       <h2>Other services</h2>
       <p>
-        Weather comes from Open-Meteo, storm signals from PAGASA, recent flood reports from MapaKalamidad and maps from OpenStreetMap. Family Circle runs
+        Weather comes from Open-Meteo, storm signals from PAGASA, recent flood reports from MapaKalamidad and maps from OpenStreetMap. My Circle runs
         on Cloudflare. Their own terms apply, and they may be unavailable. The{' '}
         <a href="/privacy/">Privacy Policy</a> explains what they receive.
       </p>

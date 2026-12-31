@@ -1,9 +1,10 @@
 import type { T } from '@/lib/i18n'
-import { manilaTime } from '@/lib/time'
+import { isNight, manilaTime } from '@/lib/time'
 import { rainLevel, type Hour } from '@/lib/weather'
 
-const BAR = { none: 'bg-field/70', yellow: 'bg-[#eab308]', orange: 'bg-alert-orange', red: 'bg-alert-red' }
+const BAR = { none: 'bg-[#6f9cc0]', yellow: 'bg-[#eab308]', orange: 'bg-alert-orange', red: 'bg-alert-red' }
 
+/** Rain falls from the top: the longer the drop, the heavier the hour. Behind it, light hours are day and dark hours are night. */
 export function RainChart({ hours, lite, t }: { hours: Hour[]; lite: boolean; t: T }) {
   const peak = hours.reduce((a, b) => (b.rainMm > a.rainMm ? b : a))
   const top = Math.max(10, peak.rainMm)
@@ -28,11 +29,11 @@ export function RainChart({ hours, lite, t }: { hours: Hour[]; lite: boolean; t:
       ) : (
         <>
           <div aria-hidden="true" className="mt-2">
-            <div className="flex h-24 items-end gap-1.5 border-b border-line pb-px">
-              {hours.map((h) => (
-                <div key={h.endsAt} title={line(h)} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                  {h === peak && <span className="text-sm font-bold whitespace-nowrap tabular-nums">{mm(h)} mm</span>}
-                  <div className={`w-full rounded-t-[3px] ${BAR[rainLevel(h.rainMm)]}`} style={{ height: `${Math.max(4, (h.rainMm / top) * 76)}%` }} />
+            <div className="isolate flex h-28 overflow-hidden rounded-md">
+              {hours.map((h, i) => (
+                <div key={h.endsAt} title={line(h)} className={`flex h-full min-w-0 flex-1 flex-col items-center gap-0.5 px-[3px] ${isNight(h.endsAt - 1) ? 'bg-[#16293f] text-white' : 'bg-[#cddfea] text-navy'}`}>
+                  <div className={`w-full rounded-b-full ${BAR[rainLevel(h.rainMm)]}`} style={{ height: `${Math.max(3, (h.rainMm / top) * 76)}%` }} />
+                  {h === peak && <span className={`relative z-10 rounded-sm bg-inherit px-0.5 text-sm font-bold whitespace-nowrap tabular-nums ${i < 2 ? 'self-start' : i > hours.length - 3 ? 'self-end' : ''}`}>{mm(h)} mm</span>}
                 </div>
               ))}
             </div>

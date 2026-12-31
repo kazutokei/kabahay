@@ -6,6 +6,7 @@ import { ageParts, ageText, manilaDateTime } from '../lib/time'
 const HTML_LANG: Record<Lang, string> = { en: 'en', taglish: 'fil', bisaya: 'ceb' }
 const HEADLINE: Record<SafetyStatus, CardKey> = {
   safe_home: 'card.safeHome',
+  safe_elsewhere: 'card.safeAway',
   evacuation_center: 'card.evac',
   need_assistance: 'card.help',
 }

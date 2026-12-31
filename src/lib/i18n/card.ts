@@ -3,6 +3,7 @@ import { draft, fill, ok, translate, type Lang, type Params, type Reviewed } fro
 /** The only lines the standalone status card needs. Kept apart so the card stays tiny. */
 export const cardEn = {
   'card.safeHome': '{name} is safe at home',
+  'card.safeAway': '{name} is safe, away from home',
   'card.evac': '{name} is at an evacuation center',
   'card.help': '{name} needs help',
   'card.where': 'Where',
@@ -27,6 +28,7 @@ export type CardKey = keyof typeof cardEn
 
 export const cardTaglish: Record<CardKey, string> = {
   'card.safeHome': 'Safe si {name} sa bahay',
+  'card.safeAway': 'Safe si {name}, wala sa bahay',
   'card.evac': 'Nasa evacuation center si {name}',
   'card.help': 'Kailangan ng tulong ni {name}',
   'card.where': 'Saan',
@@ -50,6 +52,7 @@ export const cardTaglish: Record<CardKey, string> = {
 
 export const cardBisaya: Record<CardKey, Reviewed> = {
   'card.safeHome': ok('Luwas si {name}, naa sa balay'),
+  'card.safeAway': draft('Luwas si {name}, wala sa balay'),
   'card.evac': draft('Naa si {name} sa evacuation center'),
   'card.help': draft('Nagkinahanglan og tabang si {name}'),
   'card.where': ok('Asa'),

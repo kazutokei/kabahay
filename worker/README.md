@@ -1,6 +1,6 @@
-# Silong Family Circle Relay (Cloudflare Worker + D1)
+# KaBahay My Circle Relay (Cloudflare Worker + D1)
 
-Free-tier, zero-knowledge relay for Silong's **Family Circle** feature.
+Free-tier, zero-knowledge relay for KaBahay's **My Circle** feature.
 
 ## Security & Rate Limiting Built In
 - **End-to-end encrypted:** Clients encrypt with `AES-GCM-256` using a secret key kept in the invite link `#hash`. The Worker never sees names, statuses, or coordinates.

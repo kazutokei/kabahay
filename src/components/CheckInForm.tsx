@@ -26,6 +26,7 @@ import { Notice } from './Notice'
 const NAME_KEY = 'silong.name.v1'
 const HEADLINE: Record<SafetyStatus, CardKey> = {
   safe_home: 'card.safeHome',
+  safe_elsewhere: 'card.safeAway',
   evacuation_center: 'card.evac',
   need_assistance: 'card.help',
 }
@@ -59,6 +60,8 @@ export function CheckInForm() {
   const savedName = useSyncExternalStore(noopSubscribe, readSavedName, () => '')
   const [typedName, setTypedName] = useState<string | null>(null)
   const [place, setPlace] = useState<string | null>(null)
+  /** Where they are when not at home. Kept apart, so it is never sent as "safe at home". */
+  const [awayPlace, setAwayPlace] = useState('')
   const [status, setStatus] = useState<SafetyStatus | null>(null)
   const [battery, setBattery] = useState('')
   const [note, setNote] = useState('')
@@ -94,7 +97,8 @@ export function CheckInForm() {
   }, [])
 
   const name = typedName ?? savedName
-  const currentPlace = place ?? defaultPlace
+  const away = status === 'safe_elsewhere'
+  const currentPlace = away ? awayPlace : (place ?? defaultPlace)
   const clearError = (field: keyof CheckIn) => {
     if (!errors[field]) return
     setErrors((prev) => {
@@ -269,7 +273,7 @@ export function CheckInForm() {
   }
 
   const help = status === 'need_assistance'
-  const askName = changing || !savedName
+  const askName = changing || away || !savedName
   return (
     <form aria-label={t('safe.title')} noValidate onSubmit={submit} className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <fieldset aria-describedby="safe-status-error">
@@ -293,6 +297,7 @@ export function CheckInForm() {
                 onChange={() => {
                   setStatus(s)
                   setChooseError(false)
+                  clearError('place')
                 }}
               />
               <span className="title relative max-w-[55%] min-w-min text-[1.375rem] lite:max-w-none">{t(`safe.${s}`)}</span>
@@ -321,7 +326,7 @@ export function CheckInForm() {
           />
         </Field>
       )}
-      {changing ? (
+      {changing || away ? (
         <Field id="safe-place" label={t('safe.place')} error={messageError('place')}>
           <input
             id="safe-place"
@@ -332,7 +337,8 @@ export function CheckInForm() {
             aria-describedby="safe-place-error"
             value={currentPlace}
             onChange={(e) => {
-              setPlace(e.target.value)
+              if (away) setAwayPlace(e.target.value)
+              else setPlace(e.target.value)
               clearError('place')
             }}
           />

@@ -14,7 +14,8 @@ async function watchMap(page: Page) {
   })
   return seen
 }
-const cards = (page: Page) => page.getByRole('article')
+/** All of them, including those waiting behind "Farther away". */
+const cards = (page: Page) => page.locator('article')
 
 test('every center is marked as sample data, nearest first', async ({ page }) => {
   await withSettings(page, { barangayId: 'lahug' })
@@ -24,7 +25,7 @@ test('every center is marked as sample data, nearest first', async ({ page }) =>
   await expect(cards(page).first()).toContainText('Brgy. Lahug, Cebu City')
   await expect(page.getByText('Sample data. Confirm with your barangay.')).toHaveCount(1)
   await expect(page.getByText('Sample data. Confirm with your barangay.')).toBeVisible()
-  await expect(page.getByRole('heading', { name: /^Sample / })).toHaveCount(14)
+  await expect(page.locator('article :is(h2, h3)', { hasText: /Sample / })).toHaveCount(14)
   await expect(page.getByText('Distances from Brgy. Lahug, Cebu City')).toBeVisible()
 })
 
@@ -154,6 +155,9 @@ test('the large center has space, even when a full one is nearer', async ({ page
   await page.goto('/shelters/')
   await expect(page.getByText('Nearest with space')).toBeVisible()
   await expect(cards(page).first()).toContainText('Sample High School')
+  // The exact count is only in the details: the bar and the word already say if there is space.
+  await expect(page.locator('main')).not.toContainText('of 220 families')
+  await cards(page).first().getByRole('button', { name: 'See details' }).click()
   await expect(cards(page).first()).toContainText('143 of 220 families')
   await expect(cards(page).nth(1)).toContainText('Full')
   await expect(page.locator('[data-part="person"]')).toHaveCount(7)
@@ -196,3 +200,27 @@ test('Ultra-Lite never loads drawings', async ({ page }) => {
   await expect(page.locator('.silong-art').first()).toBeVisible()
   expect(drawings).toBeGreaterThan(0)
 })
+
+test('centers too far to walk to wait behind one tap, unless someone is searching', async ({ page }) => {
+  await withSettings(page, { mode: 'demo' })
+  await page.goto('/shelters/')
+  const far = page.locator('details', { hasText: 'over 30 km away' })
+  await expect(far.locator('article').first()).toBeHidden()
+  await far.locator('summary').click()
+  await expect(far.locator('article').first()).toBeVisible()
+  await page.reload()
+  await page.getByText('Filters', { exact: true }).click()
+  await pickOption(page.getByLabel('City'), 'Cebu City')
+  await expect(cards(page).first()).toBeVisible()
+})
+
+for (const lang of ['en', 'taglish', 'bisaya']) {
+  test(`button labels stay on one line on the nearest center: ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await withSettings(page, { lang, mode: 'demo' })
+    await page.goto('/shelters/')
+    const buttons = cards(page).first().locator('.btn')
+    await expect(buttons).toHaveCount(2)
+    for (const box of await buttons.evaluateAll((all) => all.map((el) => el.getBoundingClientRect().height))) expect(box).toBeLessThan(56)
+  })
+}

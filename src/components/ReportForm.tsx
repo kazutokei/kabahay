@@ -4,8 +4,8 @@ import { saveReport } from '@/lib/report-store'
 import { CATEGORIES, LIMITS, validateReport, type Category, type NewReport, type ReportErrors } from '@/lib/reports'
 import { useSettings } from '@/lib/settings'
 import { BarangaySelect } from './BarangaySelect'
-import { CATEGORY_ICON } from './categories'
 import { DepthPicker } from './DepthPicker'
+import { ProblemArt } from './Drawings'
 import { Field } from './Field'
 import { LocalOnly } from './LocalOnly'
 
@@ -82,24 +82,23 @@ export function ReportForm({ step, draft: report, onDraft, onNext, onBack, onSav
       </div>
 
       {now === 'what' && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
-          {CATEGORIES.map((c) => {
-            const Icon = CATEGORY_ICON[c]
-            return (
+        <div className="grid gap-3">
+          {CATEGORIES.map((c) => (
               <button
                 key={c}
                 type="button"
-                className="title flex min-h-36 flex-col items-center justify-center gap-3 rounded-lg border border-line bg-card p-3 text-xl transition-[background-color,border-color,transform] duration-150 hover:bg-panel active:scale-[0.98]"
+                className="choice title bg-navy text-left text-2xl"
                 onClick={() => {
                   change({ category: c })
                   onNext()
                 }}
               >
-                <Icon size={44} strokeWidth={1.6} className="text-brand" aria-hidden="true" />
-                {t(`report.${c}`)}
+                <span className="absolute inset-0">
+                  <ProblemArt kind={c} />
+                </span>
+                <span className="relative max-w-[55%]">{t(`report.${c}`)}</span>
               </button>
-            )
-          })}
+            ))}
         </div>
       )}
 

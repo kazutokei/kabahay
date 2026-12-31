@@ -1,11 +1,11 @@
 import { useId } from 'react'
 import { DEPTHS, FLOOD, type FloodDepth } from '@/lib/reports'
-import { At, Drawing, Fade, Line } from './shapes'
+import { At, Drawing, Fade, LIGHT, Line } from './shapes'
 
 const TALL = 64 // inches: an average Filipino adult
 
 /** An adult with no face, standing on 0,0. */
-function Adult({ height, raised }: { height: number; raised?: boolean }) {
+export function Adult({ height, raised }: { height: number; raised?: boolean }) {
   const skin = '#8d5a3b'
   const k = height / 300
   return (
@@ -27,7 +27,7 @@ function Adult({ height, raised }: { height: number; raised?: boolean }) {
   )
 }
 
-function Water({ id, y, width, bottom }: { id: string; y: number; width: number; bottom: number }) {
+export function Water({ id, y, width, bottom }: { id: string; y: number; width: number; bottom: number }) {
   return (
     <>
       <defs>
@@ -94,6 +94,19 @@ export function Gauge({ depth }: { depth?: FloodDepth }) {
         <Line key={d} d={`M${post + 16} ${level(d)}H${post + 26}L${width} ${24 + i * 48}`} color={d === depth ? '#0c1b2e' : '#ffffff'} width={d === depth ? 2.5 : 1.5} />
       ))}
     </Drawing>
+  )
+}
+
+/** Someone standing beside a map pin: safe, but not at home. */
+export function AtPin() {
+  return (
+    <>
+      <path d="M244 116C236 98 222 90 222 74A22 22 0 1 1 266 74C266 90 252 98 244 116Z" fill={LIGHT} />
+      <circle cx="244" cy="74" r="8.5" fill="#122638" />
+      <At x={302} y={118}>
+        <Adult height={88} />
+      </At>
+    </>
   )
 }
 

@@ -153,3 +153,51 @@ test('asking the phone for more contrast makes quiet text stronger', async ({ pa
   await page.emulateMedia({ contrast: 'more' })
   expect(await muted()).not.toBe(before)
 })
+
+test('the lamp sits on the open tab, and its icon rises into it', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await withSettings(page)
+  await page.goto('/')
+  const middle = (box: { x: number; y: number; width: number; height: number } | null) => [box!.x + box!.width / 2, box!.y + box!.height / 2]
+  for (const name of ['Home', "I'm Safe", 'Shelters', 'Reports']) {
+    const tab = page.getByRole('link', { name, exact: true })
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-current', 'page')
+    await expect(async () => {
+      const lamp = middle(await page.locator('[data-lamp]').boundingBox())
+      const icon = middle(await tab.locator('svg').boundingBox())
+      expect(Math.abs(lamp[0] - icon[0])).toBeLessThan(1)
+      expect(Math.abs(lamp[1] - icon[1])).toBeLessThan(1)
+    }).toPass({ timeout: 3000 })
+  }
+})
+
+test('the lamp does not glide for people who turned motion off, or in Ultra-Lite', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await withSettings(page, { lite: true })
+  await page.goto('/')
+  const time = () => page.locator('.nav-glide').last().evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))
+  expect(await time()).toBe(0)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByLabel('Ultra-Lite').uncheck()
+  await expect.poll(time).toBeGreaterThan(0.2)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await time()).toBeLessThan(0.001)
+})
+
+test('wide screens keep the plain bar', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await withSettings(page)
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
+  await expect(page.locator('[data-lamp]')).toBeHidden()
+})
+
+test('only the open tab has a solid icon', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/')
+  const solid = () => page.locator('nav a').evaluateAll((all) => all.filter((el) => getComputedStyle(el.querySelector('g.nav-face')!).opacity === '1').map((el) => el.textContent))
+  await expect.poll(solid).toEqual(['Home'])
+  await page.getByRole('link', { name: 'Reports', exact: true }).click()
+  await expect.poll(solid).toEqual(['Reports'])
+})

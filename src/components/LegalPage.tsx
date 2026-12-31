@@ -12,7 +12,7 @@ export function LegalPage({ children }: { children: ReactNode }) {
         <ArrowLeft size={18} aria-hidden="true" />
         {t('legal.back')}
       </Link>
-      <article lang="en" className="card legal mt-1">
+      <article lang="en" className="legal mt-1">
         {children}
       </article>
     </div>

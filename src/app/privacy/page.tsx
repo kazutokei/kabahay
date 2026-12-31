@@ -14,7 +14,7 @@ export default function Page() {
       <ul>
         <li>Your settings: barangay, language, display choices, and your agreement to these policies</li>
         <li>Your go-bag list, reports, votes, and the name you use in I&apos;m Safe</li>
-        <li>If you use Family Circle: its invite, your sharing choices, and the last updates from your family</li>
+        <li>If you use My Circle: its invite, your sharing choices, and the last updates from the people in it</li>
         <li>The last weather forecast and warnings, so they work offline</li>
       </ul>
       <p>In this version, report sync is a simulation on your own phone. Your reports are not sent to us or to anyone else.</p>
@@ -30,23 +30,28 @@ export default function Page() {
           <strong>Include my GPS location</strong>, in I&apos;m Safe, puts your position in the message and link you make. You choose who gets them.
         </li>
         <li>
-          <strong>Share my location</strong>, in Family Circle, sends your position to your circle, then again at the interval you choose while that
+          <strong>Share my location</strong>, in My Circle, sends your position to your circle, then again at the interval you choose while that
           screen is open, until you stop or the time you chose runs out.
         </li>
       </ul>
-      <h2>Family Circle</h2>
+      <h2>My Circle</h2>
       <p>
-        When you share, your name, status, barangay, position, battery level and the time are locked (encrypted) on your phone, then sent to a small
+        When you share, your name, status and when you chose it, barangay, position, battery level and the time are locked (encrypted) on your phone, then sent to a small
         server that KaBahay runs on Cloudflare. The key is in the invite. The server never receives it, so it cannot read your update. Anyone who has
-        the invite can, so send it only to family you trust.
+        the invite can, so send it only to people you trust.
       </p>
       <ul>
         <li>Only your latest update is kept. It stops being shown when your sharing time ends or within 72 hours, and is then erased.</li>
         <li>If KaBahay is closed or has no signal when your sharing time ends, your last update can stay up to an hour longer.</li>
         <li>&ldquo;Stop sharing&rdquo; and &ldquo;Leave circle&rdquo; erase it right away. If there is no signal, KaBahay tells you it is still there.</li>
         <li>To stop abuse, the server counts requests using a scrambled form of your IP address, kept for a few hours.</li>
-        <li>Family who already saw your update may still have it saved on their phones.</li>
+        <li>People who already saw your update may still have it saved on their phones.</li>
       </ul>
+      <h2>Your camera</h2>
+      <p>
+        KaBahay uses the camera only while you scan a circle QR code. Your phone asks you first. Pictures are read on your phone and are not
+        saved or sent.
+      </p>
       <h2>What other services receive</h2>
       <p>Like any website, each service you connect to can see your IP address and basic browser details.</p>
       <ul>
@@ -64,7 +69,7 @@ export default function Page() {
           <strong>MapaKalamidad</strong> is asked for recent flood reports. It does not receive your reports.
         </li>
         <li>
-          <strong>Cloudflare</strong> runs the Family Circle server, only if you use Family Circle.
+          <strong>Cloudflare</strong> runs the My Circle server, only if you use My Circle.
         </li>
         <li>
           <strong>The company hosting KaBahay</strong> may keep standard visit logs, if you use the website.
@@ -79,7 +84,7 @@ export default function Page() {
       </p>
       <h2>Deleting your data</h2>
       <p>
-        Open Settings and choose &ldquo;Delete my data&rdquo;, clear this site&apos;s data in your browser, or uninstall the app. &ldquo;Delete my data&rdquo; also erases your Family Circle update from the server; with the
+        Open Settings and choose &ldquo;Delete my data&rdquo;, clear this site&apos;s data in your browser, or uninstall the app. &ldquo;Delete my data&rdquo; also erases your circle update from the server; with the
         other ways, stop sharing first. We cannot read or recover your data for you.
       </p>
       <h2>Your rights</h2>

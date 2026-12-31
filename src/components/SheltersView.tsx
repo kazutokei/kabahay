@@ -171,20 +171,24 @@ export function SheltersView() {
           </div>
         )
       )}
-      {(['nearby', 'farther'] as const).map(
-        (group) =>
-          groups[group].length > 0 && (
-            <section key={group} aria-labelledby={group}>
-              <h2 id={group} className="border-b border-line pb-2 font-bold">
-                {t(`shelter.${group}`)}
-              </h2>
-              <div className="grid items-start gap-x-8 md:grid-cols-2">
-                {groups[group].map((s) => (
-                  <ShelterRow key={s.id} s={s} t={t} />
-                ))}
-              </div>
-            </section>
-          ),
+      {groups.nearby.length > 0 && (
+        <section aria-labelledby="nearby">
+          <h2 id="nearby" className="place">
+            {t('shelter.nearby')}
+          </h2>
+          {groups.nearby.map((s) => (
+            <ShelterRow key={s.id} s={s} t={t} />
+          ))}
+        </section>
+      )}
+      {/* Too far to reach on foot in a storm, so these wait behind one tap unless someone is searching. */}
+      {groups.farther.length > 0 && (
+        <details open={activeFilters > 0 || !nearest || nearest.km > NEARBY_KM}>
+          <summary className="min-h-12 content-center font-bold">{t('shelter.farther')}</summary>
+          {groups.farther.map((s) => (
+            <ShelterRow key={s.id} s={s} t={t} />
+          ))}
+        </details>
       )}
     </>
   )

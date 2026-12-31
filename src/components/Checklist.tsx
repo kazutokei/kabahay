@@ -1,9 +1,15 @@
-import { Backpack, ChevronDown } from 'lucide-react'
+import { Baby, Banknote, BatteryCharging, BookUser, BriefcaseMedical, ChevronDown, Droplet, Flashlight, IdCard, Megaphone, Shirt, SoapDispenserDroplet, Utensils, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { BAG, useChecklist } from '@/lib/checklist'
+import { BAG, useChecklist, type BagItem } from '@/lib/checklist'
 import type { T } from '@/lib/i18n'
 import { Disclosure } from './Disclosure'
 
+const ICON: Record<BagItem, LucideIcon> = {
+  water: Droplet, food: Utensils, light: Flashlight, firstaid: BriefcaseMedical, power: BatteryCharging, ids: IdCard,
+  cash: Banknote, whistle: Megaphone, clothes: Shirt, hygiene: SoapDispenserDroplet, family: Baby, contacts: BookUser,
+}
+
+/** The bag itself: each thing lights up once it is packed. */
 export function Checklist({ t }: { t: T }) {
   const { done, toggle } = useChecklist()
   const [open, setOpen] = useState(false)
@@ -15,28 +21,32 @@ export function Checklist({ t }: { t: T }) {
   }, [])
 
   return (
-    <section id="go-bag" className="card">
+    <section id="go-bag" className="scroll-mt-4">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="go-bag-list"
         onClick={() => setOpen(!open)}
-        className="-m-4 block w-[calc(100%+2rem)] rounded-lg p-4 text-left transition-transform duration-150 active:scale-[0.99]"
+        className="go-bag"
       >
         <span className="flex items-center gap-2.5">
-          <Backpack size={18} className="flex-none text-brand" aria-hidden="true" />
-          <span className="h2">{t('bag.title')}</span>
-          <span className="ml-auto text-sm font-semibold text-muted tabular-nums">{t('bag.progress', { n: done.length, total: BAG.length })}</span>
-          <ChevronDown size={18} className={`flex-none text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <span className="title text-xl">{t('bag.title')}</span>
+          <span className="ml-auto font-semibold tabular-nums">{t('bag.progress', { n: done.length, total: BAG.length })}</span>
+          <ChevronDown size={20} className={`flex-none transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
         </span>
-        <span className="mt-3 flex gap-1 lite:hidden" aria-hidden="true">
-          {BAG.map((item, i) => (
-            <span key={item} className={`h-2 flex-1 rounded-[3px] transition-colors duration-200 ${i < done.length ? 'bg-brand' : 'bg-panel'}`} />
-          ))}
+        <span className="mt-3 grid grid-cols-6 gap-2 lite:hidden" aria-hidden="true">
+          {BAG.map((item) => {
+            const Icon = ICON[item]
+            return (
+              <span key={item} data-packed={done.includes(item) || undefined} className="go-bag-item">
+                <Icon size={22} strokeWidth={1.9} />
+              </span>
+            )
+          })}
         </span>
       </button>
       <Disclosure id="go-bag-list" open={open}>
-        <ul className="mt-6 divide-y divide-line">
+        <ul className="mt-2 divide-y divide-line">
           {BAG.map((item) => (
             <li key={item}>
               <label className="flex min-h-12 cursor-pointer items-center gap-3 py-1">

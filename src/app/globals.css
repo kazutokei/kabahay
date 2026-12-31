@@ -40,24 +40,26 @@
   --t-fast: 150ms;
   --t-mid: 210ms;
   --t-slow: 280ms;
+  --t-glide: 340ms;
 }
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #09090b;
-  --fg: #fafafa;
-  --muted: #b0b0ba;
-  --line: #27272e;
-  --field: #71717a;
-  --card: #141418;
-  --panel: #1f2433;
+  /* The same night as the drawings. */
+  --bg: #08131f;
+  --fg: #f1f6fa;
+  --muted: #a9bacb;
+  --line: #24384c;
+  --field: #6d859c;
+  --card: #0f1e2e;
+  --panel: #1b3048;
   --notice: #272009;
   --on-notice: #fde68a;
   --notice-line: #854d0e;
   --water: #60a5fa;
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2309090b' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9bacb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308131f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
   --brand: #8db4ff;
-  --on-brand: #09090b;
+  --on-brand: #08131f;
   --head: #0c1b2e;
 }
 
@@ -69,9 +71,9 @@
     --field: #334155;
   }
   [data-theme='dark'] {
-    --muted: #e4e4e7;
-    --line: #8a8a94;
-    --field: #c0c0c8;
+    --muted: #dfe8f0;
+    --line: #8499ad;
+    --field: #bccad7;
   }
 }
 
@@ -82,12 +84,14 @@
   --t-fast: 0ms;
   --t-mid: 0ms;
   --t-slow: 0ms;
+  --t-glide: 0ms;
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
     --t-fast: 0ms;
     --t-mid: 0ms;
     --t-slow: 0ms;
+  --t-glide: 0ms;
   }
   *,
   *::before,
@@ -268,6 +272,48 @@
   .h2 {
     @apply text-lg leading-snug font-bold tracking-tight;
   }
+  /* Names the place or group that the rows under it belong to. */
+  .place {
+    @apply border-b-2 border-fg pb-1.5 text-lg leading-snug font-bold;
+  }
+  /* Centers stand along one road, nearest first. */
+  .road {
+    @apply relative border-b border-line last:border-b-0;
+  }
+  .road::before {
+    @apply absolute inset-y-0 left-[29px] w-[3px] bg-line content-[''];
+  }
+  [data-lite] .road::before {
+    display: none;
+  }
+  /* A Philippine kilometer post. Its paint is the same in both themes. */
+  .km-post {
+    @apply relative flex h-17 w-15 flex-none flex-col items-center justify-end rounded-t-[30px] rounded-b-[4px] border border-[#8296a8] pb-1.5 leading-none text-navy;
+    background: linear-gradient(#ffc24a 1.25rem, #ffffff 1.25rem);
+  }
+  .go-bag {
+    @apply relative mt-5 block w-full rounded-t-[26px] rounded-b-lg bg-navy p-4 pt-5 text-left text-white dark:bg-panel;
+    transition: transform var(--t-fast) var(--ease);
+  }
+  [data-theme='dark'] .go-bag::before {
+    border-color: var(--panel);
+  }
+  .go-bag:active {
+    transform: scale(0.99);
+  }
+  /* The handle. */
+  .go-bag::before {
+    @apply absolute bottom-full left-1/2 h-4 w-24 -translate-x-1/2 rounded-t-[14px] border-[6px] border-b-0 border-(--color-navy) content-[''];
+  }
+  .go-bag-item {
+    @apply grid aspect-square place-items-center rounded-md border border-dashed border-white/35 text-white/60;
+    transition:
+      background-color var(--t-mid) var(--ease),
+      color var(--t-mid) var(--ease);
+  }
+  .go-bag-item[data-packed] {
+    @apply border-solid border-[#ffc24a] bg-[#ffc24a] text-navy;
+  }
   .check {
     @apply size-6 flex-none appearance-none rounded-[4px] border-2 border-field bg-card bg-center bg-no-repeat;
     transition:
@@ -357,9 +403,35 @@
     outline: 3px solid var(--brand);
     outline-offset: -2px;
   }
+  /* As wide as the bar, so moving by a quarter of itself is moving by one tab. Only transforms change, to stay smooth on slow phones. */
+  .nav-glide {
+    @apply absolute inset-0;
+    transform: translateX(calc(var(--open) * 25%));
+    transition: transform var(--t-glide) var(--ease);
+  }
+  .nav-icon {
+    transition:
+      transform var(--t-glide) var(--ease),
+      color var(--t-fast);
+  }
+  /* The outline turns solid as the lamp gets there. */
+  .nav-face {
+    transition: opacity calc(var(--t-glide) / 3) calc(var(--t-glide) / 5);
+  }
+  @media (width < 768px) {
+    /* Up from its place in the row to the middle of the lamp. */
+    .nav-icon.is-open {
+      transform: translateY(-17px);
+      color: #0c1b2e;
+      /* Dark only once the lamp is behind it. */
+      transition:
+        transform var(--t-glide) var(--ease),
+        color calc(var(--t-glide) / 5) calc(var(--t-glide) / 4);
+    }
+  }
   /* The main action, held just above the tabs until the end of the page. */
   .in-reach {
-    @apply sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-5 min-h-14 shadow-[0_0_0_6px_var(--bg),0_1rem_0_6px_var(--bg)] md:bottom-4 md:self-center md:px-8;
+    @apply sticky bottom-[calc(4.5rem+17px+env(safe-area-inset-bottom))] z-5 min-h-14 shadow-[0_0_0_6px_var(--bg),0_1.75rem_0_6px_var(--bg)] md:bottom-4 md:self-center md:px-8;
   }
   .chip {
     @apply min-h-11 flex-none rounded-md px-3.5 text-sm whitespace-nowrap;

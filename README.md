@@ -18,7 +18,7 @@ When a typhoon arrives, signal and power usually go first. Silong saves itself t
 - **911:** the same red button in the same corner of every screen.
 - **Shelters:** the nearest sample evacuation center with space first, then the rest by distance, with filters and an optional map.
 - **Reports:** flood, power, water and road problems, reported in short steps. Pick a flood depth on a person drawn to scale.
-- **I'm Safe:** tap a picture, then "Tell my family". You get a ready-to-send message, plus a link to a 10 KB status card that needs no app.
+- **I'm Safe:** tap a picture, then "Share how I am". You get a ready-to-send message, plus a link to a 10 KB status card that needs no app.
 - **Ultra-Lite:** no map, brand fonts or drawings, for weak signal and low battery.
 - **First launch:** one short setup screen with 911 always in reach, then a 7-step guide that can be replayed from Settings.
 - **Your data:** a [Privacy Policy](src/app/privacy/page.tsx), [Terms](src/app/terms/page.tsx) and a "Delete my data" button.

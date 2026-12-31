@@ -1,7 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { decryptCirclePayload, formatInviteCode, generateCircleKey, randomToken } from '../../src/lib/circle-crypto'
+import { decryptCirclePayload, encryptCirclePayload, formatInviteCode, generateCircleKey, randomToken } from '../../src/lib/circle-crypto'
+import { bisaya } from '../../src/lib/i18n/bisaya'
+import { en } from '../../src/lib/i18n/en'
 import { withSettings } from './helpers'
+
+const DRAFTS = Object.fromEntries(Object.entries(bisaya).filter(([, line]) => !line.reviewed).map(([key, line]) => [en[key as keyof typeof en], line.text]))
 
 interface Row { memberId: string; ciphertext: string; updatedAt: number; expiresAt: number }
 
@@ -30,11 +34,11 @@ async function openCircle(page: Page) {
   await page.context().grantPermissions(['geolocation'])
   await page.context().setGeolocation({ latitude: 14.65, longitude: 121.1 })
   await page.goto('/safe/')
-  await page.getByRole('tab', { name: 'Family Circle' }).click()
+  await page.getByRole('tab', { name: 'My Circle' }).click()
 }
 async function startCircle(page: Page) {
   await openCircle(page)
-  await page.getByRole('button', { name: 'Start a Family Circle' }).click()
+  await page.getByRole('button', { name: 'Start a circle' }).click()
   await page.getByLabel('Your name').fill('Ana')
 }
 const share = (page: Page) => page.getByRole('button', { name: 'Share my location' })
@@ -66,11 +70,11 @@ test('an update that fails says so and can be tried again', async ({ page }) => 
   await page.getByRole('radio', { name: 'Safe at home' }).check()
   relay.broken = true
   await share(page).click()
-  await expect(page.getByText('Not sent. Your family cannot see this update yet.')).toBeVisible()
+  await expect(page.getByText('Not sent. Your circle cannot see this update yet.')).toBeVisible()
   relay.broken = false
   await page.getByRole('button', { name: 'Update now' }).click()
   await expect(page.getByRole('article')).toContainText('Ana')
-  await expect(page.getByText('Not sent. Your family cannot see this update yet.')).toHaveCount(0)
+  await expect(page.getByText('Not sent. Your circle cannot see this update yet.')).toHaveCount(0)
 })
 
 test('stopping while the phone is still finding the location sends nothing', async ({ page }) => {
@@ -100,10 +104,10 @@ test('if stopping cannot remove the last location, it says so and tries again', 
   await expect(page.getByRole('article')).toBeVisible()
   relay.broken = true
   await stop(page).click()
-  const warning = page.getByText('Your family can still see your last location.')
+  const warning = page.getByText('Your circle can still see your last location.')
   await expect(warning).toBeVisible()
   await page.reload()
-  await page.getByRole('tab', { name: 'Family Circle' }).click()
+  await page.getByRole('tab', { name: 'My Circle' }).click()
   await expect(warning).toBeVisible()
   relay.broken = false
   await page.getByRole('button', { name: 'Remove it now' }).click()
@@ -153,7 +157,7 @@ test('leaving asks first, because the invite is needed to come back', async ({ p
   expect(await saved(page)).not.toBeNull()
   await page.getByRole('button', { name: 'Leave circle' }).click()
   await page.getByRole('button', { name: 'Yes, leave' }).click()
-  await expect(page.getByRole('button', { name: 'Start a Family Circle' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start a circle' })).toBeVisible()
   expect(await saved(page)).toBeNull()
 })
 
@@ -212,10 +216,10 @@ test('without signal, Delete my data warns first and can still clear the phone',
   expect(await saved(page)).toBeNull()
 })
 
-test('the policy says what Family Circle sends', async ({ page }) => {
+test('the policy says what My Circle sends', async ({ page }) => {
   await withSettings(page)
   await page.goto('/privacy/')
-  await expect(page.getByRole('heading', { name: 'Family Circle' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'My Circle' })).toBeVisible()
   await expect(page.locator('main')).not.toContainText('KaBahay does not send it anywhere')
 })
 
@@ -224,12 +228,12 @@ test('the two views can be switched with the arrow keys', async ({ page }) => {
   await page.goto('/safe/')
   await page.getByRole('tab', { name: 'Send update' }).focus()
   await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('tab', { name: 'Family Circle' })).toBeFocused()
-  await expect(page.getByRole('tabpanel', { name: 'Family Circle' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'My Circle' })).toBeFocused()
+  await expect(page.getByRole('tabpanel', { name: 'My Circle' })).toBeVisible()
 })
 
 for (const theme of ['light', 'dark']) {
-  test(`WCAG AA and 44px targets: Family Circle, ${theme}`, async ({ page }) => {
+  test(`WCAG AA and 44px targets: My Circle, ${theme}`, async ({ page }) => {
     await fakeRelay(page)
     await withSettings(page, { theme })
     await page.setViewportSize({ width: 360, height: 740 })
@@ -243,7 +247,7 @@ for (const theme of ['light', 'dark']) {
     }
     await openCircle(page)
     await check('start')
-    await page.getByRole('button', { name: 'Start a Family Circle' }).click()
+    await page.getByRole('button', { name: 'Start a circle' }).click()
     await page.getByRole('button', { name: 'Sharing options' }).click()
     await share(page).click()
     await check('before sharing, with an error')
@@ -265,4 +269,139 @@ test('an invite code can be typed in', async ({ page }) => {
   await page.getByLabel('Invite link or code').fill(formatInviteCode(randomToken(18), generateCircleKey()))
   await page.getByRole('button', { name: 'Join circle' }).click()
   await expect(page.getByLabel('Your name')).toBeVisible()
+})
+
+const NOON = Date.UTC(2026, 11, 31, 4)
+const HOUR = 3_600_000
+/** Puts another person's update on the relay, then gets it. */
+async function addMember(page: Page, relay: Awaited<ReturnType<typeof fakeRelay>>, update: object) {
+  const { secretKey } = await saved(page)
+  const memberId = randomToken(16)
+  const ciphertext = await encryptCirclePayload(secretKey, { name: 'Ben', status: 'safe_home', place: 'Brgy. Tumana, Marikina City', ...update })
+  relay.rows.set(memberId, { memberId, ciphertext, updatedAt: NOON, expiresAt: NOON + 72 * HOUR })
+  await page.getByRole('button', { name: 'Refresh' }).click()
+  return page.getByRole('article').filter({ hasText: 'Ben' })
+}
+
+test('an old "safe" never looks new just because the location is new', async ({ page }) => {
+  const relay = await fakeRelay(page)
+  await page.clock.install({ time: NOON })
+  await withSettings(page)
+  await startCircle(page)
+  const ben = await addMember(page, relay, { at: NOON - 2 * 60_000, statusAt: NOON - 5 * HOUR, lat: 10.3, lng: 123.9 })
+  await expect(ben).toContainText('Said this 5 h ago')
+  await expect(ben).toContainText('Location sent 2 min ago')
+})
+
+test('the area from Settings is never shown as where someone is', async ({ page }) => {
+  const relay = await fakeRelay(page)
+  await page.clock.install({ time: NOON })
+  await withSettings(page)
+  await startCircle(page)
+  await expect(page.getByText(/No new update does not always mean danger/)).toHaveCount(0)
+  const ben = await addMember(page, relay, { at: NOON - 3 * HOUR, statusAt: NOON - 3 * HOUR })
+  await expect(ben).toContainText('Area set in the app: Brgy. Tumana, Marikina City')
+  await expect(ben).toContainText('No exact location was shared.')
+  await expect(ben).toContainText('Last update 3 h ago. Their app may be closed or have no signal.')
+  // Whoever is watching is told what silence means, and whose weather Home shows.
+  await expect(page.getByText(/No new update does not always mean danger/)).toBeVisible()
+  await expect(page.getByText(/The weather on Home is only for Brgy. Tumana/)).toBeVisible()
+})
+
+test('automatic updates keep the time the status was said, and the app asks again after a while', async ({ page }) => {
+  const relay = await fakeRelay(page)
+  await page.clock.install({ time: NOON })
+  await withSettings(page)
+  await startCircle(page)
+  await page.getByRole('radio', { name: 'Safe at home' }).check()
+  await share(page).click()
+  await expect(page.getByRole('article')).toBeVisible()
+  const { secretKey } = await saved(page)
+  const last = async () => (await decryptCirclePayload<{ at: number; statusAt: number }>(secretKey, relay.puts.at(-1)!.ciphertext))!
+  const first = await last()
+  // One jump. Running every timer on the way would also use up the time allowed for sending.
+  await page.clock.fastForward(16 * 60_000)
+  await expect.poll(() => relay.puts.length).toBe(2)
+  expect((await last()).statusAt).toBe(first.statusAt)
+  expect((await last()).at).toBeGreaterThan(first.at)
+  const ask = page.getByText(/You said "Safe at home" 4 h ago. Is that still right\?/)
+  await expect(ask).toHaveCount(0)
+  await page.clock.fastForward(4 * HOUR)
+  await expect(ask).toBeVisible()
+  await expect.poll(() => relay.puts.length).toBe(3)
+  expect((await last()).statusAt).toBe(first.statusAt)
+  await expect(page.getByRole('button', { name: 'Update now' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Yes, still right' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect.poll(() => relay.puts.length).toBe(4)
+  expect((await last()).statusAt).toBeGreaterThan(first.statusAt + 4 * HOUR)
+})
+
+test('a changed status says it is not sent until it is', async ({ page }) => {
+  const relay = await fakeRelay(page)
+  await withSettings(page)
+  await startCircle(page)
+  await page.getByRole('radio', { name: 'Safe somewhere else' }).check()
+  await share(page).click()
+  await expect(page.getByRole('article')).toContainText('Safe somewhere else')
+  await page.getByRole('radio', { name: 'I need help' }).check()
+  const notYet = page.getByText('Not sent yet. Tap Update now to send it.')
+  await expect(notYet).toBeVisible()
+  await page.getByRole('button', { name: 'Update now' }).click()
+  await expect(page.getByRole('article')).toContainText('I need help')
+  await expect(notYet).toHaveCount(0)
+  expect(relay.puts).toHaveLength(2)
+})
+
+for (const lang of ['en', 'taglish', 'bisaya'] as const) {
+  test(`button labels stay on one line: ${lang}`, async ({ page }) => {
+    await fakeRelay(page)
+    await page.setViewportSize({ width: 360, height: 740 })
+    await withSettings(page, { lang })
+    await page.context().grantPermissions(['geolocation'])
+    await page.context().setGeolocation({ latitude: 14.65, longitude: 121.1 })
+    await page.goto('/safe/')
+    // Bisaya lines still waiting for approval show in English, so the drafts are put in by hand.
+    const wrapped = (what: string) => page.locator('main .btn').evaluateAll((all, swaps) => all.flatMap((el) => {
+      const words = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())
+      if (!words) return []
+      const draft = swaps[words.textContent!.trim()]
+      if (draft) words.textContent = draft
+      const range = document.createRange()
+      range.selectNodeContents(words)
+      const lines = new Set([...range.getClientRects()].map((box) => Math.round(box.top)))
+      return lines.size > 1 ? [words.textContent] : []
+    }), lang === 'bisaya' ? DRAFTS : {}).then((found) => expect(found, what).toEqual([]))
+    await page.locator('#tab-circle').click()
+    await wrapped('start')
+    await page.reload()
+    await page.locator('#tab-circle').click()
+    await page.locator('main .btn-main').click()
+    await page.locator('#circle-name').fill('Ana')
+    await page.locator('input[name="circle-status"]').first().check()
+    await page.locator('main .btn-main').click()
+    await expect(page.getByRole('article')).toBeVisible()
+    await wrapped('sharing')
+  })
+}
+
+test('the street of houses says who needs help first, then who has been quiet', async ({ page }) => {
+  const relay = await fakeRelay(page)
+  await page.clock.install({ time: NOON })
+  await withSettings(page)
+  await startCircle(page)
+  const headline = (text: string) => page.getByRole('heading', { name: text, exact: true })
+  await expect(headline('No one here yet.')).toBeVisible()
+  await addMember(page, relay, { at: NOON, statusAt: NOON - HOUR })
+  await expect(headline('Everyone has checked in.')).toBeVisible()
+  // The phone is still sending its location, but Cora has not said anything for hours.
+  await addMember(page, relay, { name: 'Cora', at: NOON, statusAt: NOON - 5 * HOUR })
+  await expect(headline('No recent word: Cora')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Cora/ }).locator('[data-part="lit"]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Ben/ }).locator('[data-part="lit"]')).toHaveCount(1)
+  await addMember(page, relay, { name: 'Dindo', status: 'need_assistance', at: NOON, statusAt: NOON })
+  await expect(headline('Needs help: Dindo')).toBeVisible()
+  await expect(page.getByRole('article').first()).toContainText('Dindo')
+  await page.getByRole('button', { name: /^Cora/ }).click()
+  await expect(page.getByRole('article').filter({ hasText: 'Cora' })).toBeFocused()
 })

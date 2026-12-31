@@ -1,6 +1,6 @@
 import type { Lang } from './i18n/core'
 
-export const SAFETY_STATUSES = ['safe_home', 'evacuation_center', 'need_assistance'] as const
+export const SAFETY_STATUSES = ['safe_home', 'safe_elsewhere', 'evacuation_center', 'need_assistance'] as const
 export type SafetyStatus = (typeof SAFETY_STATUSES)[number]
 
 export interface CheckIn {
