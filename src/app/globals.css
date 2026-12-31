@@ -76,6 +76,7 @@
   --color-mark: var(--mark);
   --color-navy: #0c1b2e;
   --color-light: #ffc24a;
+  --color-call: #c9252d;
   --color-safe: #047857;
   --color-alert-red: #dc2626;
   --color-alert-orange: #f97316;
@@ -98,7 +99,7 @@
   }
   [data-new] main,
   [data-new] nav,
-  [data-new] .roof-body {
+  [data-new] .head-name {
     visibility: hidden;
   }
   body {
@@ -130,6 +131,11 @@
   [data-lite] body,
   [data-lite] .title {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  /* Grows with the phone's text size, but never so much that it pushes 911 off a small screen. */
+  .head-text {
+    font-size: min(1.1875rem, 6vw);
+    overflow-wrap: anywhere;
   }
   .btn {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-panel px-4 text-center font-semibold text-brand transition-colors;

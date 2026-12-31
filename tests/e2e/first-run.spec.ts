@@ -28,7 +28,7 @@ test('first launch asks for language, barangay and agreement, with 911 always th
   await page.getByLabel('Your barangay').selectOption('ermita')
   await page.getByRole('button', { name: 'Agree and start' }).click()
   await expect(guide(page)).toBeVisible()
-  await expect(page.getByRole('heading', { level: 1, name: 'Brgy. Ermita, Manila', includeHidden: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ermita, Manila. Change', includeHidden: true })).toBeVisible()
   await expect.poll(() => weather.length).toBeGreaterThan(0)
 })
 
@@ -61,7 +61,7 @@ test('the guide points at real things, tabs can be tapped, and it does not come 
   await expect(guide(page)).toHaveCount(0)
   await expect(page).toHaveURL('/')
   await page.reload()
-  await expect(page.getByRole('link', { name: 'Alerts', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
   await expect(guide(page)).toHaveCount(0)
 })
 

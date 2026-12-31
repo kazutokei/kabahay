@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { withSettings } from './helpers'
+import { statusLine, withSettings } from './helpers'
 
 test('every tab opens offline after one visit, by link and by address', async ({ page, context }) => {
   await withSettings(page)
@@ -7,7 +7,7 @@ test('every tab opens offline after one visit, by link and by address', async ({
   await expect(page.getByText('Ready to use offline')).toBeVisible()
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('status', { name: 'Offline' })).toBeVisible()
+  await expect(statusLine(page)).toContainText('Offline')
   for (const name of ['Shelters', 'Reports', "I'm Safe"]) {
     await page.getByRole('link', { name, exact: true }).click()
     await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page')
@@ -21,11 +21,14 @@ test('every tab opens offline after one visit, by link and by address', async ({
 test('losing and regaining signal changes the status', async ({ page, context }) => {
   await withSettings(page)
   await page.goto('/')
-  await expect(page.getByRole('status', { name: 'Online' })).toBeVisible()
+  const panel = page.locator('[data-tour="conn"]')
+  await expect(panel).toContainText('Online')
   await context.setOffline(true)
-  await expect(page.getByRole('status', { name: 'Offline' })).toBeVisible()
+  await expect(panel).toContainText('Offline')
+  await expect(statusLine(page)).toContainText('Offline')
   await context.setOffline(false)
-  await expect(page.getByRole('status', { name: 'Online' })).toBeVisible()
+  await expect(panel).toContainText('Online')
+  await expect(statusLine(page)).toHaveCount(0)
 })
 
 test('the whole journey: load, lose signal, use every tab, report, reconnect, delivered once', async ({ page, context }) => {
@@ -35,7 +38,7 @@ test('the whole journey: load, lose signal, use every tab, report, reconnect, de
   await context.setOffline(true)
   for (const path of ['/shelters/', '/safe/', '/', '/reports/']) {
     await page.goto(path)
-    await expect(page.getByRole('status', { name: 'Offline' })).toBeVisible()
+    await expect(statusLine(page)).toContainText('Offline')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
   await page.getByRole('button', { name: 'Report a problem' }).click()
@@ -47,7 +50,7 @@ test('the whole journey: load, lose signal, use every tab, report, reconnect, de
   await expect(mine).toContainText('Queued: will send when online')
   await page.goto('/safe/')
   await context.setOffline(false)
-  await expect(page.getByRole('status', { name: 'Online' })).toBeVisible()
+  await expect(statusLine(page)).toHaveCount(0)
   await page.goto('/reports/')
   await expect(mine).toContainText('Synced (demo)')
   await expect(mine).toHaveCount(1)

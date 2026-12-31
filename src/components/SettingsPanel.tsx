@@ -2,9 +2,12 @@ import { X } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { eraseMyData } from '@/lib/erase'
+import type { Lang } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { BarangaySelect } from './BarangaySelect'
+import { Chips } from './Chips'
 import { Toggle } from './Toggle'
+import { LANGS } from './Welcome'
 
 export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay(): void }) {
   const { settings, update, t } = useSettings()
@@ -34,6 +37,9 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
           value={settings.barangayId}
           onChange={(barangayId) => update({ barangayId, barangayChosen: true })}
         />
+        <div className="mt-4">
+          <Chips<Lang> name="lang" legend={t('settings.language')} options={LANGS} value={settings.lang} onChange={(lang) => update({ lang, bisayaOffered: true })} />
+        </div>
         <div className="mt-2 divide-y divide-line">
           <Toggle label={t('settings.lite')} help={t('settings.liteHelp')} on={settings.lite} onChange={(lite) => update({ lite })} />
           <Toggle

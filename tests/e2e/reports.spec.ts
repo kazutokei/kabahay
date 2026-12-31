@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { withSettings } from './helpers'
+import { savedForOffline, statusLine, withSettings } from './helpers'
 
 const cards = (page: Page) => page.getByRole('article')
 const mine = (page: Page) => cards(page).filter({ hasText: 'Yours' })
@@ -17,10 +17,10 @@ async function writeReport(page: Page, summary = 'Knee-deep water on our street'
 
 test('a report written offline waits, survives a reload, and is delivered exactly once', async ({ page, context }) => {
   await withSettings(page)
+  await savedForOffline(page)
   await page.goto('/reports/')
-  await expect(page.getByText('Ready to use offline')).toBeVisible()
   await context.setOffline(true)
-  await expect(page.getByRole('status', { name: 'Offline' })).toBeVisible()
+  await expect(statusLine(page)).toContainText('Offline')
   await writeReport(page)
   await expect(mine(page)).toContainText('Queued: will send when online')
   await expect(page.getByText('1 queued')).toBeVisible()
@@ -127,12 +127,12 @@ test('a saved report is confirmed and shown, even if a filter would hide it', as
 
 test('two open tabs deliver one report once', async ({ page, context }) => {
   await withSettings(page)
+  await savedForOffline(page)
   await page.goto('/reports/')
-  await expect(page.getByText('Ready to use offline')).toBeVisible()
   const other = await context.newPage()
   await other.goto('/reports/')
   await context.setOffline(true)
-  await expect(page.getByRole('status', { name: 'Offline' })).toBeVisible()
+  await expect(statusLine(page)).toContainText('Offline')
   await writeReport(page)
   await expect(mine(page)).toContainText('Queued: will send when online')
   await other.reload()

@@ -6,6 +6,7 @@ import { useSettings } from '@/lib/settings'
 import { ageText } from '@/lib/time'
 import { clockLooksWrong, isStale, nextHours } from '@/lib/weather'
 import { DemoCards, LiveCards } from './AdvisoryCards'
+import { ConnectionBar } from './ConnectionBar'
 import { Checklist } from './Checklist'
 import { Hotlines } from './Hotlines'
 import { Notice } from './Notice'
@@ -26,6 +27,8 @@ export function AlertsView() {
   return (
     <div className="grid items-start gap-3 md:grid-cols-[3fr_2fr] md:gap-4">
       <div className="grid min-w-0 gap-3 md:gap-4">
+        <h1 className="title text-2xl">{t('nav.home')}</h1>
+        <ConnectionBar />
         {wrongClock && (
           <Notice>
             <p className="font-semibold">{t('wx.clock')}</p>

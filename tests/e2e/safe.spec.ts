@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { withSettings } from './helpers'
+import { savedForOffline, withSettings } from './helpers'
 
 test('creates and copies a check-in offline, and the card keeps details out of server requests', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await withSettings(page, { barangayId: 'lahug', lang: 'bisaya' })
+  await savedForOffline(page)
   await page.goto('/safe/')
-  await expect(page.getByText('Ready to use offline')).toBeVisible()
 
   await context.setOffline(true)
   await page.getByLabel('Your name').fill('Kent')
@@ -67,11 +67,11 @@ test('Need Assistance warns that Silong does not alert rescuers and shows 911 in
   await page.getByLabel('Your name').fill('Marco')
   await page.getByRole('radio', { name: 'I need help' }).check()
   await expect(page.getByText('Silong does not alert rescuers.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
+  await expect(page.locator('main').getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
 
   await page.getByRole('button', { name: 'Create message' }).click()
   await expect(page.getByText('Silong does not alert rescuers.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
+  await expect(page.locator('main').getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
 
   const href = await page.getByRole('link', { name: 'Open status card' }).getAttribute('href')
   expect(href).toMatch(/^http:\/\/localhost:4173\/card\.html#1\./)

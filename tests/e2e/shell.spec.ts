@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { withSettings } from './helpers'
+import { statusLine, withSettings } from './helpers'
 
 const TABS = ['/', '/shelters/', '/reports/', '/safe/']
 
 test('all four tabs open from the navigation', async ({ page }) => {
   await withSettings(page)
   await page.goto('/')
-  for (const [name, path] of [['Shelters', '/shelters/'], ['Reports', '/reports/'], ["I'm Safe", '/safe/'], ['Alerts', '/']]) {
+  for (const [name, path] of [['Shelters', '/shelters/'], ['Reports', '/reports/'], ["I'm Safe", '/safe/'], ['Home', '/']]) {
     await page.getByRole('link', { name, exact: true }).click()
     await expect(page).toHaveURL(path)
     await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page')
@@ -15,11 +15,12 @@ test('all four tabs open from the navigation', async ({ page }) => {
 })
 
 test('choosing a Cebuano area offers Bisaya once and never switches by itself', async ({ page }) => {
-  await withSettings(page, { barangayChosen: false })
+  await withSettings(page)
   await page.goto('/')
-  await page.getByLabel('Choose your barangay').selectOption('lahug')
-  await expect(page.getByRole('heading', { name: 'Brgy. Lahug, Cebu City' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Alerts', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Tumana, Marikina City. Change' }).click()
+  await page.getByLabel('Barangay', { exact: true }).selectOption('lahug')
+  await expect(page.getByRole('button', { name: 'Lahug, Cebu City. Change' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Yes, use Bisaya' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ceb')
   await expect(page.getByRole('link', { name: 'Luwas ko' })).toBeVisible()
@@ -68,4 +69,68 @@ test('no page asks for a file that does not exist', async ({ page }) => {
   await withSettings(page)
   await page.goto('/', { waitUntil: 'networkidle' })
   expect(missing).toEqual([])
+})
+
+test('911 is on every tab, in the same place', async ({ page }) => {
+  await withSettings(page)
+  const boxes = []
+  for (const path of [...TABS, '/privacy/']) {
+    await page.goto(path)
+    const call = page.locator('header').locator('a[href="tel:911"]')
+    await expect(call, path).toHaveCount(1)
+    await expect(call).toHaveAccessibleName('Call 911')
+    boxes.push((await call.boundingBox())!)
+  }
+  for (const box of boxes) {
+    expect(Math.abs(box.x - boxes[0].x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(box.y - boxes[0].y)).toBeLessThanOrEqual(1)
+  }
+})
+
+test('language is changed in Settings', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/')
+  await expect(page.locator('header select')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('radio', { name: 'Bisaya' }).check()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ceb')
+})
+
+test('tapping the barangay opens Settings', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Tumana, Marikina City. Change' }).click()
+  await expect(page.getByLabel('Barangay', { exact: true })).toBeFocused()
+})
+
+test('the status line shows only when needed', async ({ page, context }) => {
+  await withSettings(page)
+  await page.goto('/')
+  await expect(page.getByText('Ready to use offline')).toBeVisible()
+  await expect(statusLine(page)).toHaveCount(0)
+  await context.setOffline(true)
+  for (const path of TABS) {
+    await page.goto(path)
+    await expect(statusLine(page), path).toContainText('Offline')
+  }
+})
+
+test('large text at 360px does not hide 911', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 })
+  await withSettings(page, { lang: 'taglish', barangayId: 'subangdaku', bisayaOffered: true })
+  for (const path of TABS) {
+    await page.goto(path)
+    await page.addStyleTag({ content: 'html { font-size: 200% }' })
+    if (!['/shelters/', '/reports/'].includes(path)) expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360)
+    const items = await page.locator('header :is(a, button, h1)').evaluateAll((all) => all.map((el) => {
+      const r = el.getBoundingClientRect()
+      return { call: el.matches('a[href="tel:911"]'), left: r.left, right: r.right, cut: el.scrollWidth > el.clientWidth + 1 }
+    }))
+    const call = items.find((i) => i.call)!
+    expect(call.right).toBeLessThanOrEqual(360)
+    for (const item of items) {
+      expect(item.cut, path).toBe(false)
+      if (!item.call) expect(item.right, path).toBeLessThanOrEqual(call.left)
+    }
+  }
 })

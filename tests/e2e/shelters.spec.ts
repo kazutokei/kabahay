@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { withSettings } from './helpers'
+import { savedForOffline, withSettings } from './helpers'
 
 const TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
 
@@ -85,8 +85,8 @@ test('the map loads only when asked, and Ultra-Lite removes it', async ({ page }
 test('Ultra-Lite never downloads the map, even in the background', async ({ page }) => {
   const seen = await watchMap(page)
   await withSettings(page, { lite: true })
+  await savedForOffline(page)
   await page.goto('/shelters/')
-  await expect(page.getByText('Ready to use offline')).toBeVisible()
   await expect(cards(page)).toHaveCount(14)
   await expect(page.getByRole('button', { name: /map/i })).toHaveCount(0)
   expect(seen).toEqual({ tiles: 0, code: 0 })
@@ -105,8 +105,8 @@ test('Ultra-Lite never downloads the map, even in the background', async ({ page
 
 test('offline, the list works and the map explains itself', async ({ page, context }) => {
   await withSettings(page)
+  await savedForOffline(page)
   await page.goto('/shelters/')
-  await expect(page.getByText('Ready to use offline')).toBeVisible()
   await context.setOffline(true)
   await page.reload()
   await expect(cards(page)).toHaveCount(14)

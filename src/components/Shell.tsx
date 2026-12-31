@@ -5,11 +5,13 @@ import { useConnection } from '@/lib/connection'
 import { useKeepForecast } from '@/lib/forecast-store'
 import { htmlLang } from '@/lib/i18n'
 import { useKeepReports } from '@/lib/report-store'
+import { useOfflineReady } from '@/lib/offline-ready'
 import { LEGAL_VERSION, shouldOfferBisaya, useSettings } from '@/lib/settings'
 import { useSaveFailed } from '@/lib/storage-health'
 import { Header } from './Header'
 import { NavBar } from './NavBar'
 import { SettingsPanel } from './SettingsPanel'
+import { StatusLine } from './StatusLine'
 import { isTab, Tour, TOUR } from './Tour'
 import { Welcome } from './Welcome'
 
@@ -32,6 +34,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const loaded = useSyncExternalStore(never, () => true, () => false)
   useKeepForecast(barangay, loaded && agreed && mode === 'live', reachable)
   useKeepReports(mode, reachable)
+  // Start saving the app for offline use on whichever page opens first.
+  useOfflineReady()
 
   useEffect(() => {
     const root = document.documentElement
@@ -40,6 +44,11 @@ export function Shell({ children }: { children: ReactNode }) {
     root.toggleAttribute('data-lite', lite)
     root.removeAttribute('data-new')
   }, [lang, theme, lite])
+
+  const changePlace = () => {
+    setOpenPath(path)
+    requestAnimationFrame(() => document.getElementById('settings-barangay')?.focus())
+  }
 
   const replay = () => {
     setOpenPath(null)
@@ -74,7 +83,8 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           </div>
         )}
-        <Header open={open} onToggle={() => setOpenPath(open ? null : path)} />
+        <Header open={open} onSettings={() => setOpenPath(open ? null : path)} onPlace={changePlace} />
+        <StatusLine />
         {open && <SettingsPanel onClose={() => setOpenPath(null)} onReplay={replay} />}
       </div>
       <NavBar only={touring ? (isTab(TOUR[step]) ? TOUR[step].target : '') : undefined} />

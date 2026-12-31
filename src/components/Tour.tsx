@@ -38,7 +38,7 @@ export function Tour({ step, onStep, onClose }: { step: number; onStep(step: num
   const current = TOUR[step]
   const last = step === TOUR.length - 1
 
-  // The first steps point at the Alerts page.
+  // The first steps point at the Home.
   const needsHome = !isTab(current) && !last && path !== '/'
   useEffect(() => {
     if (needsHome) router.push('/')
