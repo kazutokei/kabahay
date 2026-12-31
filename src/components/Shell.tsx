@@ -2,6 +2,7 @@
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useConnection } from '@/lib/connection'
+import { restoreEarlyInput } from '@/lib/early-input'
 import { useKeepForecast } from '@/lib/forecast-store'
 import { htmlLang } from '@/lib/i18n'
 import { useKeepReports } from '@/lib/report-store'
@@ -50,6 +51,8 @@ export function Shell({ children }: { children: ReactNode }) {
     root.toggleAttribute('data-lite', lite)
     root.removeAttribute('data-new')
   }, [lang, theme, lite])
+
+  useEffect(restoreEarlyInput, [])
 
   const changePlace = () => {
     setOpenPath(path)

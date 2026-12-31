@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Shell } from '@/components/Shell'
+import { EARLY_INPUT } from '@/lib/early-input'
 import { BASE } from '@/lib/native'
 import { LEGAL_VERSION, SETTINGS_KEY } from '@/lib/settings-key'
 import './globals.css'
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: EARLY }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_INPUT + EARLY }} />
       </head>
       <body>
         <Shell>{children}</Shell>

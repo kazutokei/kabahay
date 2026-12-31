@@ -4,6 +4,23 @@ export const DEFAULTS = {
   barangayId: 'tumana', barangayChosen: true, lang: 'en', lite: false, theme: 'light', mode: 'live', bisayaOffered: false, agreed: '2026-12-31', tourDone: true,
 }
 
+/** After opening a page, wait for its code. Tests about not waiting use waitUntil: 'commit' (see slow-start.spec.ts). */
+function waitUntilAwake(page: Page) {
+  const goto = page.goto.bind(page)
+  const reload = page.reload.bind(page)
+  const awake = () => page.waitForFunction(() => !('__early' in window), undefined, { timeout: 10_000 }).catch(() => {})
+  page.goto = async (url, options) => {
+    const reply = await goto(url, options)
+    if (options?.waitUntil !== 'commit') await awake()
+    return reply
+  }
+  page.reload = async (options) => {
+    const reply = await reload(options)
+    await awake()
+    return reply
+  }
+}
+
 /** Start with saved settings. Later changes made in the app are kept across reloads. */
 export async function withSettings(page: Page, patch: Partial<typeof DEFAULTS> = {}) {
   await page.addInitScript((s) => {
@@ -11,6 +28,7 @@ export async function withSettings(page: Page, patch: Partial<typeof DEFAULTS> =
   }, { ...DEFAULTS, ...patch })
   await mockLiveReports(page, [])
   await mockSignals(page)
+  waitUntilAwake(page)
 }
 
 /** The storm signals file KaBahay publishes. By default it says PAGASA could not be checked. */
