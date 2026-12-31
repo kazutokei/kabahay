@@ -1,133 +1,140 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<p align="center">
+  <img src="assets/icon.svg" alt="KaBahay logo" width="110" />
+</p>
 
-# KaBahay
+<h1 align="center">KaBahay</h1>
 
-_Malayo man o malapit, magkaBahay._ (Far or near, one home.)
+<h3 align="center">Malayo man o malapit, magkaBahay.</h3>
+<p align="center"><em>Far or near, one home.</em></p>
 
-**[Open KaBahay](https://kazutokei.github.io/kabahay/)**
+<p align="center">
+  <a href="https://kazutokei.github.io/kabahay/"><strong>Live App → kazutokei.github.io/kabahay</strong></a>
+</p>
 
-**Typhoon help that works offline.** A phone-first web and Android app for Philippine barangays, in English, Taglish and Bisaya.
+KaBahay is a typhoon help app for Philippine families. Check the storm, find an evacuation center, and tell your people you are safe. It saves itself to your phone on the first visit, so it still opens when the signal is gone. Use it in English, Taglish or Bisaya.
 
-> **KaBahay is a portfolio project, not an emergency service.** The list of evacuation centers is incomplete, reports never leave your device, and rain levels are estimates. In danger, call 911. For official warnings, use [PAGASA](https://www.pagasa.dost.gov.ph/).
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home during a demo storm, telling you to stay inside" width="31%" />
+  <img src="docs/screenshots/shelters.png" alt="Shelters, showing the nearest evacuation center first" width="31%" />
+  <img src="docs/screenshots/safe.png" alt="I'm Safe, with pictures for safe at home, somewhere else and at an evacuation center" width="31%" />
+</p>
 
-When a typhoon arrives, signal and power usually go first. KaBahay saves itself to the phone on the first visit, so every tab still opens with no connection.
+<p align="center"><sub>Home, Shelters and I'm Safe. The screenshots use Barangay Tumana in Marikina and a made-up storm as the example.</sub></p>
 
-| Home (demo storm) | Shelters | Reports | Flood depth, dark | I'm Safe | Ultra-Lite |
-|---|---|---|---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Shelters](docs/screenshots/shelters.png) | ![Reports](docs/screenshots/reports.png) | ![Choosing a flood depth](docs/screenshots/report-flood.png) | ![I'm Safe](docs/screenshots/safe.png) | ![Ultra-Lite](docs/screenshots/ultra-lite.png) |
+> **KaBahay is not an emergency service.** In danger, call **911**. For official warnings, follow [PAGASA](https://www.pagasa.dost.gov.ph/) and your barangay.
 
-## What it does
+## Home
 
-- **Home:** one short message about what to do, over a house whose sky follows the forecast. Below it: rain, wind, a go-bag checklist and emergency numbers.
-- **911:** the same red button in the same corner of every screen.
-- **Shelters:** the nearest real evacuation center first, then the rest by distance, with an optional map. Where none is listed nearby, it says so. It cannot tell if a center is open or full, so it always says to call the barangay first.
-- **Reports:** flood, power, water and road problems, reported in short steps. Pick a flood depth on a person drawn to scale.
-- **I'm Safe:** tap a picture, then "Share how I am". You get a ready-to-send message, plus a link to a 10 KB status card that needs no app.
-- **Ultra-Lite:** no map, brand fonts or drawings, for weak signal and low battery.
-- **First launch:** one short setup screen with 911 always in reach, then a 7-step guide that can be replayed from Settings.
-- **Your data:** a [Privacy Policy](src/app/privacy/page.tsx), [Terms](src/app/terms/page.tsx) and a "Delete my data" button.
-- **Storm Simulator:** a made-up Signal #3 typhoon, always marked as a demo.
+One short message tells you what to do now. Below it are the wind signal, the rain for the next 12 hours, a go-bag checklist and emergency numbers. The sky over the house changes with the forecast, and the red 911 button stays in the same corner of every screen.
 
-## How a report survives losing signal
+Want to see it in a typhoon? Turn on the **Storm Simulator** in Settings. It is always marked as a demo.
 
-```mermaid
-flowchart LR
-  A[Write report] --> B[Saved on the phone<br/>with its own ID]
-  B --> C{Really online?}
-  C -- No --> D[Queued] --> C
-  C -- Yes --> E[Send]
-  E -- Failed --> D
-  E -- Confirmed --> F[Synced]
-```
+## Shelters
 
-A report leaves the queue only after delivery is confirmed. Sending the same ID twice never creates a second report. `navigator.onLine` is not trusted alone, so a tiny request checks the connection first.
+See the nearest listed evacuation center first, then the rest by distance, with a map if you want one. KaBahay can't tell if a center is open or full, so call your barangay before you go.
 
-In this version the "server" is simulated on the same device. It sits behind one interface, [`report-server.ts`](src/lib/report-server.ts), so a real one can replace it.
+## Reports
 
-## Measured size
+Note a flood, power, water or road problem in a few taps. For floods, pick the depth on a person drawn to scale. Your reports stay on your phone. Recent public flood reports come from [MapaKalamidad](https://mapakalamidad.ph/).
 
-Compressed transfer from KaBahay's own server, measured with `npm run sizes` on 2026-12-31. Weather data and map tiles are extra.
+<p align="center">
+  <img src="docs/screenshots/reports.png" alt="Reports, with recent problems near you" width="31%" />
+  <img src="docs/screenshots/report-flood.png" alt="Choosing a flood depth on a drawn person, in dark mode" width="31%" />
+  <img src="docs/screenshots/ultra-lite.png" alt="Ultra-Lite, a plain version without drawings" width="31%" />
+</p>
 
-| Page | First visit | Ultra-Lite |
-|---|---|---|
-| Home | 235.3 KB | 210.7 KB |
-| Shelters | 235.6 KB | 211.0 KB |
-| Reports | 234.4 KB | 209.8 KB |
-| I'm Safe | 234.4 KB | 209.8 KB |
+<p align="center"><sub>Reports, choosing a flood depth in dark mode, and Ultra-Lite.</sub></p>
 
-Saving the whole app for offline use is 357.3 KB. The status card is 9.7 KB (3.7 KB compressed).
+## I'm Safe and My Circle
 
-## Run it
+- **I'm Safe:** Tap the picture that fits, then **Share how I am**. You get a message ready to send, with a link to a small status card that opens without the app.
+- **My Circle:** Invite people you trust by link or QR code, then see how they are and where they last shared from. Updates are locked on your phone before they are sent, so the server can't read them. They stop showing within 72 hours, then are erased.
 
-Needs Node 20.9 or newer. There are no accounts, API keys or database.
+## Made for bad signal
+
+- **Works offline:** After the first visit, every tab opens with no connection.
+- **Ultra-Lite:** Turns off the map, drawings and brand fonts to save data and battery.
+- **Small:** The first visit is about 280 KB, and the whole app saved for offline use is about 440 KB. Weather and map tiles are extra.
+
+## Privacy
+
+There are no accounts. Your checklist, reports and settings stay on your phone, and **Settings → Delete my data** erases them. A status link can be read by anyone who has it, so send it only to people you trust. Read the [Privacy Policy](https://kazutokei.github.io/kabahay/privacy/) and [Terms](https://kazutokei.github.io/kabahay/terms/).
+
+## Good to know
+
+- **Nine barangays for now:** five in Metro Manila, three in Metro Cebu and one in Cagayan de Oro.
+- **The evacuation center list is incomplete.** It comes from OpenStreetMap volunteers, and some areas have very few entries.
+- **Storm signals can be late.** They are copied from PAGASA's bulletin page. If KaBahay can't read the page, or its copy is more than 6 hours old, it says so instead of guessing.
+- **Rain levels are estimates** from a forecast, not PAGASA warnings.
+- **"I need help" does not alert rescuers.** It only prepares a message or updates your circle.
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **App** (`src/`) | Next.js static export, React 19, TypeScript, Tailwind CSS 4, IndexedDB, Leaflet |
+| **Offline** (`scripts/`) | Hand-written service worker |
+| **My Circle server** (`worker/`) | Cloudflare Workers, D1 |
+| **Android** (`src-tauri/`) | Tauri 2, Rust |
+| **Tests** (`tests/`) | Vitest, Playwright, axe |
+| **Hosting** | GitHub Pages, published by GitHub Actions |
+
+## Local Development
+
+You need **Node.js** 20.9 or newer. No API keys are needed.
 
 ```bash
+git clone https://github.com/kazutokei/kabahay.git
+cd kabahay
 npm install
-npm run dev        # development; offline mode is not active here
-npm run build      # finished site in out/
-npm start          # serve out/ at http://localhost:4173
+npm run dev
 ```
+
+Offline mode works only in the finished build:
 
 ```bash
-npm run check                      # lint, types, unit tests
-npx playwright install chromium    # once
-npm run e2e                        # browser tests, after npm run build
-npm run bisaya                     # refresh the translation wording list
-npm run centers                    # refresh the evacuation centers from OpenStreetMap; read the diff
+npm run build    # finished site in out/
+npm start        # http://localhost:4173
 ```
 
-### Android app
+### Useful scripts
 
-The same pages run inside [Tauri 2](https://tauri.app), a small Rust shell. It hands phone calls and outside links to Android, and the app's files are already on the phone, so even the first launch works offline.
+- `npm run check`: code style, types and unit tests
+- `npm run e2e`: browser tests. Run `npx playwright install chromium` once and `npm run build` first
+- `npm run sizes`: measure the finished build
+- `npm run centers`: refresh the evacuation centers from OpenStreetMap
+- `npm run bisaya`: refresh the [translation list](docs/bisaya-review.md). Corrections are welcome
 
-You need Rust with its Android targets, JDK 17, and Google's command-line tools. Android Studio is not required.
+### Settings for a build
+
+| Variable | What it does |
+| :--- | :--- |
+| `NEXT_PUBLIC_BASE_PATH` | Folder the site is served from, such as `/kabahay` |
+| `NEXT_PUBLIC_SITE_URL` | Public address used for status card links in the Android app |
+| `NEXT_PUBLIC_CIRCLE_API` | Your own My Circle server. See the [server guide](worker/README.md) |
+
+### Android
+
+You need Rust, JDK 17 and Google's command-line tools. Set `JAVA_HOME`, `ANDROID_HOME` and `NDK_HOME`, then:
 
 ```bash
 rustup target add aarch64-linux-android armv7-linux-androideabi
 sdkmanager platform-tools platforms/android-36 build-tools/36.0.0 ndk/28.2.13676358
-# set JAVA_HOME, ANDROID_HOME and NDK_HOME, then:
-npm run apk        # small APK for 32-bit and 64-bit phones; sign it before installing
+npm run apk      # sign the APK before installing it
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` to the public website before building to turn on status card links in the app.
+## Deployment
 
-**Hosting:** every push to `master` is checked, built and published to GitHub Pages by [`publish.yml`](.github/workflows/publish.yml), which also refreshes the storm signals. For any other static host, upload `out/` to the root of an HTTPS address, or set `NEXT_PUBLIC_BASE_PATH` (such as `/kabahay`) before building for a folder. HTTPS is required for offline use and location. Serve `sw.js` without long caching so updates arrive.
+Every push to `master` is checked, built and published by [`publish.yml`](.github/workflows/publish.yml). The Cloudflare worker starts the same workflow every 15 minutes to refresh the storm signals.
 
-To check a published copy: `PUBLISHED_URL=https://kazutokei.github.io/kabahay/ npx playwright test published`
-
-## Design
-
-The look is called *Ang Bahay*, the house: a home on stilts with its light left on. Its sky changes with the forecast, and its blue roof matches the logo. Drawings load separately and never carry information that is not also in words. See the [design notes](docs/superpowers/specs/2026-12-31-ang-bahay-design.md).
-
-## Built with
-
-Next.js (static export), React, TypeScript, Tailwind CSS, IndexedDB, a hand-written service worker, and Leaflet only when the map is opened. Tauri 2 and Rust for Android. The status card uses no framework. Tested with Vitest, Playwright and axe.
-
-Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Automated checks cannot catch everything, and it has not been tested with screen reader users.
-
-## Limits
-
-- **Evacuation centers are only as complete as OpenStreetMap.** Many are mapped in Batangas, Pampanga and Marikina, and almost none around Cebu City. No official public list with locations was found.
-- **Storm signals can be late.** They are copied from PAGASA's bulletin page about every 15 minutes, but GitHub can start a check late. If the page cannot be read or is older than 6 hours, KaBahay says so and links to PAGASA instead of guessing.
-- **Rain colors are estimates** made from hourly Open-Meteo forecasts using PAGASA's hourly thresholds. They are not PAGASA warnings.
-- **Reports are not shared with anyone.** Send real flood reports through [MapaKalamidad](https://mapakalamidad.ph/).
-- **"I need help" does not alert rescuers.** It only prepares a message.
-- **Status links are readable by anyone who has them.** Details sit after the `#`, so they are not sent to the web server.
-- **On the web, the first visit needs a connection,** and a browser may clear saved data when storage is low.
-- **Bisaya wording is open to corrections.** Every line has a number in the [wording list](docs/bisaya-review.md).
-- **Open-Meteo's free service is for non-commercial use only.**
+To use another static host, upload `out/` to an HTTPS address and serve `sw.js` without long caching.
 
 ## Sources
 
-- Wind signals: [what they mean](https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal) and the [live bulletin](https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin), both PAGASA
-- Flood depths: the MMDA flood gauge, as reported by [Rappler](https://www.rappler.com/nation/weather/36829-mmda-releases-standard-flood-measurements/) and [Philkotse](https://philkotse.com/market-news/mmda-flood-guide-11003). Not checked against an MMDA page.
-- Weather: [Open-Meteo](https://open-meteo.com/). Maps and [evacuation centers](src/lib/centers-data.json): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL.
-- Flood reports: [MapaKalamidad](https://mapakalamidad.ph/). A report is shown under a barangay only within 2 km of its center.
-- Fonts: [Archivo](public/fonts/OFL.txt) and [Atkinson Hyperlegible Next](public/fonts/OFL-atkinson.txt), made for low-vision readers, both under the SIL Open Font License.
-- Drawings: made for KaBahay in code.
-
-Coast Guard and NDRRMC hotlines are left out because their numbers could not be confirmed on an official page.
-
-This project is unrelated to [Ronjae-Calvin1/SILONG](https://github.com/Ronjae-Calvin1/SILONG), a separate project for Batangas City. KaBahay was first called Silong.
-
-Created in [T3 Code](https://t3.codes).
+- **Storm signals:** [PAGASA](https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin)
+- **Weather:** [Open-Meteo](https://open-meteo.com/), free for non-commercial use
+- **Maps and evacuation centers:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL
+- **Public flood reports:** [MapaKalamidad](https://mapakalamidad.ph/)
+- **Flood depths:** the MMDA flood gauge, as reported by [Rappler](https://www.rappler.com/nation/weather/36829-mmda-releases-standard-flood-measurements/) and [Philkotse](https://philkotse.com/market-news/mmda-flood-guide-11003)
+- **Fonts:** [Archivo](public/fonts/OFL.txt) and [Atkinson Hyperlegible Next](public/fonts/OFL-atkinson.txt), under the SIL Open Font License
+- **Drawings:** made for KaBahay. See the [design notes](docs/superpowers/specs/2026-12-31-ang-bahay-design.md)
