@@ -6,6 +6,10 @@ export type Amenity = (typeof AMENITIES)[number]
 export const STATUSES = ['open', 'nearly_full', 'full'] as const
 export type ShelterStatus = (typeof STATUSES)[number]
 
+/** Which building to draw. */
+export type ShelterKind = 'court' | 'school' | 'hall'
+export const shelterKind = (name: string): ShelterKind => (/Court|Gym/.test(name) ? 'court' : /School/.test(name) ? 'school' : 'hall')
+
 export interface Shelter extends LatLng {
   id: string
   name: string
