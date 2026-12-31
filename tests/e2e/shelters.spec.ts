@@ -36,7 +36,7 @@ test('filters combine, and an empty result can be cleared', async ({ page }) => 
   await expect(page.getByText('No centers match these filters.')).toBeVisible()
   await page.getByRole('button', { name: 'Clear filters' }).first().click()
   await expect(cards(page)).toHaveCount(14)
-  await page.getByLabel('Status').selectOption('full')
+  await page.getByRole('radio', { name: 'Full', exact: true }).check()
   await expect(cards(page)).toHaveCount(3)
 })
 

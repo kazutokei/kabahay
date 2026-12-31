@@ -6,7 +6,9 @@ import { useReports } from '@/lib/report-store'
 import { CATEGORIES, freshness, type Category, type Report } from '@/lib/reports'
 import { useSettings } from '@/lib/settings'
 import { BarangaySelect } from './BarangaySelect'
-import { PageTitle } from './PageTitle'
+import { CATEGORY_ICON } from './categories'
+import { Chips } from './Chips'
+import { Notice } from './Notice'
 import { ReportCard } from './ReportCard'
 import { ReportForm } from './ReportForm'
 
@@ -23,61 +25,65 @@ export function ReportsView() {
   const older = shown.filter((r) => freshness(r, now) === 'older')
   const card = (r: Report) => <ReportCard key={r.id} r={r} mine={votes.get(r.id)} now={now} t={t} />
 
+  if (writing) return <ReportForm onDone={() => setWriting(false)} />
   return (
     <>
-      <div>
-        <PageTitle k="report.title" />
-        <p className="mt-2 font-semibold">{t('report.local')}</p>
-        <a className="link gap-1.5" href="https://mapakalamidad.ph/" target="_blank" rel="noreferrer">
-          {t('report.real')}
-          <ExternalLink size={16} className="flex-none" aria-hidden="true" />
-        </a>
-      </div>
+      <Notice>
+        <div className="flex flex-col gap-0.5 md:flex-row md:items-center md:justify-between md:gap-4">
+          <p className="font-semibold">{t('report.local')}</p>
+          <a
+            className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4 md:-my-2"
+            href="https://mapakalamidad.ph/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('report.real')}
+            <ExternalLink size={15} className="flex-none" aria-hidden="true" />
+          </a>
+        </div>
+      </Notice>
 
       {status === 'blocked' && (
-        <p role="alert" className="panel error">
+        <p role="alert" className="card error">
           {t('report.loadFailed')}
         </p>
       )}
 
-      {writing ? (
-        <ReportForm onDone={() => setWriting(false)} />
-      ) : (
-        <button type="button" className="btn btn-main" onClick={() => setWriting(true)}>
-          <Plus size={20} aria-hidden="true" />
-          {t('report.new')}
-        </button>
-      )}
-
-      <section aria-label={t('filter.title')} className="grid grid-cols-2 gap-3">
-        <div>
-          <label htmlFor="filter-barangay" className="mb-1 block font-semibold">
-            {t('filter.barangay')}
-          </label>
-          <BarangaySelect id="filter-barangay" value={barangayId} onChange={setBarangayId} allLabel={t('filter.all')} />
+      <div className="card grid gap-3">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <button type="button" className="btn btn-main w-full md:order-2 md:w-auto md:px-5" onClick={() => setWriting(true)}>
+            <Plus size={18} aria-hidden="true" />
+            {t('report.new')}
+          </button>
+          <div className="md:order-1 md:w-72">
+            <label htmlFor="filter-barangay" className="sr-only">
+              {t('filter.barangay')}
+            </label>
+            <BarangaySelect id="filter-barangay" value={barangayId} onChange={setBarangayId} allLabel={`${t('filter.barangay')}: ${t('filter.all')}`} />
+          </div>
         </div>
-        <div>
-          <label htmlFor="filter-category" className="mb-1 block font-semibold">
-            {t('filter.category')}
-          </label>
-          <select id="filter-category" className="field" value={category} onChange={(e) => setCategory(e.target.value as Category | '')}>
-            <option value="">{t('filter.all')}</option>
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {t(`report.${c}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-      </section>
+        <section aria-label={t('filter.title')}>
+          <Chips<Category | ''>
+            name="category"
+            legend={t('filter.category')}
+            hideLegend
+            value={category}
+            onChange={setCategory}
+            options={[
+              { value: '', label: t('filter.all') },
+              ...CATEGORIES.map((c) => ({ value: c, label: t(`report.${c}`), Icon: CATEGORY_ICON[c] })),
+            ]}
+          />
+        </section>
+      </div>
 
       {status === 'loading' && <p role="status">{t('app.loading')}</p>}
       {status === 'ready' && shown.length === 0 && (
-        <div className="panel">
+        <div className="card">
           <p className="mb-3 font-semibold">{t('report.empty')}</p>
           <button
             type="button"
-            className="btn"
+            className="btn btn-outline"
             onClick={() => {
               setBarangayId('')
               setCategory('')
@@ -87,11 +93,11 @@ export function ReportsView() {
           </button>
         </div>
       )}
-      {recent.length > 0 && <div className="grid gap-3">{recent.map(card)}</div>}
+      {recent.length > 0 && <div className="grid gap-3 md:grid-cols-2 md:gap-4">{recent.map(card)}</div>}
       {older.length > 0 && (
-        <details>
-          <summary className="flex min-h-12 items-center font-bold">{t('report.older', { n: older.length })}</summary>
-          <div className="mt-2 grid gap-3">{older.map(card)}</div>
+        <details className="card">
+          <summary className="-m-4 flex min-h-12 items-center px-4 font-bold">{t('report.older', { n: older.length })}</summary>
+          <div className="mt-4 grid gap-3 md:grid-cols-2 md:gap-4">{older.map(card)}</div>
         </details>
       )}
     </>

@@ -12,35 +12,53 @@
 
 :root {
   color-scheme: light;
-  --bg: #ffffff;
+  --bg: #eef2f7;
+  --card: #ffffff;
   --fg: #0b1220;
   --muted: #4a5568;
-  --line: #c5cddb;
-  --field: #6b7688;
-  --panel: #eef3fc;
+  --line: #d1dae6;
+  --field: #64748b;
+  --panel: #e6eefc;
+  --notice: #fef3c7;
+  --on-notice: #451a03;
+  --notice-line: #eab308;
+  --water: #2563eb;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a5568' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
   --brand: #0b47c2;
   --on-brand: #ffffff;
   --head: #0b47c2;
-  --rib: #093a9f;
+  --rib: #093ea9;
   --mark: #ffffff;
 }
 [data-theme='dark'] {
   color-scheme: dark;
   --bg: #09090b;
-  --fg: #ffffff;
-  --muted: #d4d4d8;
-  --line: #3f3f46;
-  --field: #8b8b95;
-  --panel: #18181b;
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --line: #27272e;
+  --field: #71717a;
+  --card: #141418;
+  --panel: #1f2433;
+  --notice: #272009;
+  --on-notice: #fde68a;
+  --notice-line: #854d0e;
+  --water: #60a5fa;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2309090b' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
   --brand: #8db4ff;
   --on-brand: #09090b;
-  --head: #09090b;
-  --rib: #1c1c21;
+  --head: #0b1120;
+  --rib: #10192e;
   --mark: #8db4ff;
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-notice: var(--notice);
+  --color-on-notice: var(--on-notice);
+  --color-notice-line: var(--notice-line);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -55,9 +73,18 @@
   --color-alert-orange: #f97316;
   --color-alert-yellow: #facc15;
   --radius-md: 6px;
+  --radius-lg: 8px;
 }
 
 @layer base {
+  html {
+    scroll-padding-bottom: 6.5rem;
+  }
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-bottom: 2rem;
+    }
+  }
   body {
     background: var(--bg);
     color: var(--fg);
@@ -87,27 +114,105 @@
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-brand px-4 text-center font-bold text-brand;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-panel px-4 text-center font-semibold text-brand transition-colors;
+  }
+  .btn-outline {
+    @apply border border-line bg-transparent text-fg hover:bg-panel;
   }
   .btn-main {
-    @apply bg-brand text-on-brand;
+    @apply bg-brand font-bold text-on-brand;
   }
   .btn-call {
-    @apply border-fg bg-fg text-bg;
+    @apply bg-fg font-bold text-card;
+  }
+  /* A button that sits on the page itself instead of inside a card. */
+  .btn-card {
+    @apply border border-line bg-card text-fg hover:bg-panel;
   }
   .btn:disabled {
     @apply opacity-60;
   }
   .field {
-    @apply min-h-12 w-full rounded-md border border-field bg-bg px-3 text-base text-fg;
+    @apply min-h-12 w-full rounded-md border border-field bg-card px-3 text-base text-fg;
   }
-  .panel {
-    @apply rounded-md border border-line p-4;
+  select.field,
+  .select {
+    appearance: none;
+    background-image: var(--chevron);
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.1rem;
+    padding-right: 2.25rem;
+    text-overflow: ellipsis;
+  }
+  .card {
+    @apply rounded-lg border border-line bg-card p-4;
+  }
+  .h2 {
+    @apply text-lg leading-snug font-bold tracking-tight;
+  }
+  .label-xs {
+    @apply text-xs font-bold tracking-wide uppercase;
+  }
+  .check {
+    @apply size-6 flex-none appearance-none rounded-[4px] border-2 border-field bg-card bg-center bg-no-repeat;
+  }
+  .check:checked {
+    @apply border-brand bg-brand;
+    background-image: var(--tick);
+  }
+  .switch {
+    @apply relative h-8 w-13 flex-none cursor-pointer appearance-none rounded-full bg-field transition-colors;
+  }
+  .switch::before {
+    @apply absolute top-1 left-1 size-6 rounded-full bg-card transition-[left];
+    content: '';
+  }
+  .switch:checked {
+    @apply bg-brand;
+  }
+  .switch:checked::before {
+    left: 1.5rem;
+  }
+  /* A radio button or checkbox that fills its label. */
+  .pick {
+    @apply relative flex cursor-pointer items-center justify-center gap-1.5 border border-line bg-card font-semibold transition-colors;
+  }
+  .pick input {
+    @apply absolute inset-0 size-full cursor-pointer opacity-0;
+  }
+  .pick:has(:checked) {
+    @apply border-brand bg-brand text-on-brand;
+  }
+  /* Depth tiles keep a light surface when selected so the water graphic stays readable. */
+  .pick-soft:has(:checked) {
+    @apply border-2 border-brand bg-panel text-fg;
+  }
+  .pick:has(:focus-visible) {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .chip {
+    @apply min-h-11 flex-none rounded-md px-3.5 text-sm whitespace-nowrap;
+  }
+  .tag {
+    @apply inline-flex flex-none items-center gap-1 rounded-[4px] px-2 py-0.5 text-xs font-bold;
   }
   .link {
-    @apply inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-2;
+    @apply inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4;
   }
   .error {
     @apply text-sm font-semibold text-[#b91c1c] dark:text-[#fca5a5];
+  }
+  .on-head-select {
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  .roof {
+    background:
+      linear-gradient(180deg, var(--head) 0%, var(--head) 38%, transparent 100%),
+      repeating-linear-gradient(90deg, var(--rib) 0, var(--head) 14px, var(--rib) 28px);
+  }
+  [data-lite] .roof {
+    background: var(--head);
   }
 }

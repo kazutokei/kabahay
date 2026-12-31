@@ -3,7 +3,7 @@ import type { Report } from './reports'
 type Row = [barangayId: string, category: Report['category'], depth: Report['floodDepth'], location: string, summary: string, minutesAgo: number, still: number, subsided: number]
 
 const SAMPLES: Row[] = [
-  ['tumana', 'flood', 'half_tire', 'Near the bridge approach', 'Water is slowly going down. Drive with care.', 40, 3, 1],
+  ['tumana', 'flood', 'half_tire', 'Near the bridge approach', 'Water is slowly going down.', 40, 3, 1],
   ['tumana', 'power', undefined, 'Riverside streets', 'No power since this morning.', 150, 5, 0],
   ['malanday', 'flood', 'gutter', 'Main road by the covered court', 'Clogged drain. Still passable.', 95, 1, 2],
   ['malanday', 'road', undefined, 'Side street behind the market', 'Fallen branch blocking one lane.', 260, 2, 0],

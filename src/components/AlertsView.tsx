@@ -8,7 +8,7 @@ import { isStale, nextHours } from '@/lib/weather'
 import { DemoCards, LiveCards } from './AdvisoryCards'
 import { Checklist } from './Checklist'
 import { Hotlines } from './Hotlines'
-import { PlaceBar } from './PlaceBar'
+import { Notice } from './Notice'
 import { RainChart } from './RainChart'
 
 export function AlertsView() {
@@ -19,36 +19,54 @@ export function AlertsView() {
   const forecast = demo ? demoForecast(barangay.id, now) : live.barangayId === barangay.id ? live.forecast : null
   const hours = forecast ? nextHours(forecast, now) : []
   const waiting = !now || (!demo && !forecast && live.loading)
+  const stale = !demo && !!forecast && isStale(forecast, now)
+  const refresh = () => void refreshForecast(barangay, true)
 
   return (
-    <>
-      <PlaceBar />
-      {waiting ? (
-        <p role="status" className="panel">
-          {t('app.loading')}
-        </p>
-      ) : demo && forecast ? (
-        <DemoCards forecast={forecast} now={now} t={t} />
-      ) : (
-        <LiveCards forecast={forecast} now={now} t={t} />
-      )}
-      {!waiting && hours.length > 0 && <RainChart hours={hours} lite={settings.lite} t={t} />}
-      {!waiting && !demo && (
-        <div>
-          {forecast && isStale(forecast, now) && <p className="error">{t('wx.stale')}</p>}
-          <div className="flex flex-wrap items-center gap-x-4 text-muted">
-            {forecast && <span>{t('wx.updated', { age: ageText(t, forecast.fetchedAt, now) })}</span>}
-            <button type="button" className="link" disabled={live.loading} onClick={() => void refreshForecast(barangay, true)}>
-              {live.loading ? t('app.loading') : t('wx.refresh')}
-            </button>
-            <a className="link" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+    <div className="grid items-start gap-3 md:grid-cols-[3fr_2fr] md:gap-4">
+      <div className="grid min-w-0 gap-3 md:gap-4">
+        {stale && (
+          <Notice>
+            <p className="font-semibold">{t('wx.stale')}</p>
+          </Notice>
+        )}
+        {waiting ? (
+          <p role="status" className="card min-h-44 text-muted">
+            {t('app.loading')}
+          </p>
+        ) : demo && forecast ? (
+          <DemoCards forecast={forecast} now={now} t={t} />
+        ) : (
+          <LiveCards forecast={forecast} now={now} t={t} onRefresh={refresh} loading={live.loading} />
+        )}
+        {!waiting && hours.length > 0 && (
+          <div className="card">
+            <RainChart hours={hours} lite={settings.lite} t={t} />
+            {!demo && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2 text-xs text-muted sm:text-sm">
+                {forecast && <span>{t('wx.updated', { age: ageText(t, forecast.fetchedAt, now) })}</span>}
+                <button type="button" className="link text-sm" disabled={live.loading} onClick={refresh}>
+                  {live.loading ? t('app.loading') : t('wx.refresh')}
+                </button>
+                <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+                  {t('wx.credit')}
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+        {!waiting && !demo && hours.length === 0 && (
+          <p className="px-1 text-xs text-muted">
+            <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
               {t('wx.credit')}
             </a>
-          </div>
-        </div>
-      )}
-      <Checklist t={t} />
-      <Hotlines t={t} />
-    </>
+          </p>
+        )}
+      </div>
+      <div className="grid min-w-0 gap-3 md:gap-4">
+        <Checklist t={t} />
+        <Hotlines t={t} />
+      </div>
+    </div>
   )
 }

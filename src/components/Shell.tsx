@@ -1,4 +1,5 @@
 'use client'
+import { usePathname } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useConnection } from '@/lib/connection'
 import { useKeepForecast } from '@/lib/forecast-store'
@@ -11,7 +12,9 @@ import { SettingsPanel } from './SettingsPanel'
 
 export function Shell({ children }: { children: ReactNode }) {
   const { settings, canSave, update, t, barangay } = useSettings()
-  const [open, setOpen] = useState(false)
+  const path = usePathname()
+  const [openPath, setOpenPath] = useState<string | null>(null)
+  const open = openPath === path
   const { lang, theme, lite, mode } = settings
   const { reachable } = useConnection()
   useKeepForecast(barangay, mode === 'live', reachable)
@@ -26,24 +29,33 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <Header open={open} onToggle={() => setOpen(!open)} />
       {mode === 'demo' && (
-        <p role="status" className="bg-alert-yellow px-4 py-2 text-center text-sm font-bold text-[#0b0b0c]">
-          {t('demo.banner')}
-        </p>
+        <div role="status" className="sticky top-0 z-20 border-b border-[#ca8a04] bg-alert-yellow text-[#0b0b0c]">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-1 text-sm font-bold">
+            <span>{t('demo.banner')}</span>
+            <button
+              type="button"
+              onClick={() => update({ mode: 'live' })}
+              className="min-h-11 shrink-0 rounded-md px-2.5 text-xs font-bold underline underline-offset-4"
+            >
+              {t('demo.off')}
+            </button>
+          </div>
+        </div>
       )}
-      {open && <SettingsPanel onClose={() => setOpen(false)} />}
+      <Header open={open} onToggle={() => setOpenPath(open ? null : path)} />
+      {open && <SettingsPanel onClose={() => setOpenPath(null)} />}
       <NavBar />
-      <main className="mx-auto flex max-w-3xl flex-col gap-5 px-4 pt-4 pb-28 md:pb-10">
-        {!canSave && <p className="panel error">{t('settings.cannotSave')}</p>}
+      <main className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-4 pb-28 md:gap-4 md:pt-6 md:pb-12">
+        {!canSave && <p className="card error">{t('settings.cannotSave')}</p>}
         {shouldOfferBisaya(settings) && (
-          <section className="panel bg-panel">
-            <h2 className="font-bold">{t('offer.title')}</h2>
+          <section className="card">
+            <h2 className="h2">{t('offer.title')}</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="btn btn-main" onClick={() => update({ lang: 'bisaya', bisayaOffered: true })}>
                 {t('offer.yes')}
               </button>
-              <button type="button" className="btn" onClick={() => update({ bisayaOffered: true })}>
+              <button type="button" className="btn btn-outline" onClick={() => update({ bisayaOffered: true })}>
                 {t('offer.no')}
               </button>
             </div>

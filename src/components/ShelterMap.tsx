@@ -38,11 +38,11 @@ export default function ShelterMap({ shelters, from, label, describe }: Props) {
     for (const s of shelters) {
       const text = document.createElement('span')
       text.textContent = describe(s)
-      L.circleMarker([s.lat, s.lng], { radius: 11, color: '#fff', weight: 2, fillColor: COLOR[s.status], fillOpacity: 1 })
+      L.circleMarker([s.lat, s.lng], { radius: 14, color: '#fff', weight: 2, fillColor: COLOR[s.status], fillOpacity: 1 })
         .bindPopup(text)
         .addTo(pins.current!)
     }
   }, [shelters, describe])
 
-  return <div ref={box} role="region" aria-label={label} className="isolate z-0 h-80 rounded-md border border-line" />
+  return <div ref={box} role="region" aria-label={label} className="isolate z-0 h-80 rounded-lg border border-line" />
 }
