@@ -2,4 +2,100 @@
 
 # Silong
 
+**Typhoon help that works offline.** A phone-first web app for Philippine barangays, in English, Taglish and Bisaya.
+
+> **Silong is a portfolio project, not an emergency service.** Evacuation centers are samples, reports never leave your device, and rain levels are estimates. In danger, call 911. For official warnings, use [PAGASA](https://www.pagasa.dost.gov.ph/).
+
+When a typhoon arrives, signal and power usually go first. Silong saves itself to the phone on the first visit, so every tab still opens with no connection.
+
+| Alerts (demo storm) | Reports | I'm Safe | Shelters, dark | Ultra-Lite |
+|---|---|---|---|---|
+| ![Alerts](docs/screenshots/alerts.png) | ![Reports](docs/screenshots/reports.png) | ![I'm Safe](docs/screenshots/safe.png) | ![Shelters](docs/screenshots/shelters-dark.png) | ![Ultra-Lite](docs/screenshots/ultra-lite.png) |
+
+## What it does
+
+- **Alerts:** rain and wind for the next 12 hours, a go-bag checklist, and one-tap 911 and Red Cross 143.
+- **Shelters:** sample evacuation centers sorted by distance, with filters and an optional map.
+- **Reports:** flood, power, water and road reports, with flood depth drawn to scale against a person.
+- **I'm Safe:** a ready-to-send message, plus a link to a 10 KB status card that needs no app.
+- **Ultra-Lite:** no map, brand font or decoration, for weak signal and low battery.
+- **Storm Simulator:** a made-up Signal #3 typhoon, always marked as a demo.
+
+## How a report survives losing signal
+
+```mermaid
+flowchart LR
+  A[Write report] --> B[Saved on the phone<br/>with its own ID]
+  B --> C{Really online?}
+  C -- No --> D[Queued] --> C
+  C -- Yes --> E[Send]
+  E -- Failed --> D
+  E -- Confirmed --> F[Synced]
+```
+
+A report leaves the queue only after delivery is confirmed. Sending the same ID twice never creates a second report. `navigator.onLine` is not trusted alone, so a tiny request checks the connection first.
+
+In this version the "server" is simulated on the same device. It sits behind one interface, [`report-server.ts`](src/lib/report-server.ts), so a real one can replace it.
+
+## Measured size
+
+Compressed transfer from Silong's own server, measured with `npm run sizes` on 2026-12-31. Weather data and map tiles are extra.
+
+| Page | First visit | Ultra-Lite |
+|---|---|---|
+| Alerts | 211.9 KB | 202.5 KB |
+| Shelters | 213.5 KB | 204.1 KB |
+| Reports | 211.9 KB | 202.5 KB |
+| I'm Safe | 211.4 KB | 202.0 KB |
+
+Saving the whole app for offline use is 281.2 KB. The status card is 10.1 KB (3.9 KB compressed).
+
+## Run it
+
+Needs Node 20.9 or newer. There are no accounts, API keys or database.
+
+```bash
+npm install
+npm run dev        # development; offline mode is not active here
+npm run build      # finished site in out/
+npm start          # serve out/ at http://localhost:4173
+```
+
+```bash
+npm run check                      # lint, types, unit tests
+npx playwright install chromium    # once
+npm run e2e                        # browser tests, after npm run build
+npm run bisaya                     # refresh the translation review list
+```
+
+**Hosting:** upload `out/` to any static host, at the root of an HTTPS address. HTTPS is required for offline use and location. Serve `sw.js` without long caching so updates arrive.
+
+## Built with
+
+Next.js (static export), React, TypeScript, Tailwind CSS, IndexedDB, a hand-written service worker, and Leaflet only when the map is opened. The status card uses no framework. Tested with Vitest, Playwright and axe.
+
+Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Automated checks cannot catch everything, and it has not been tested with screen reader users.
+
+## Limits
+
+- **No live storm signals.** Silong links to PAGASA instead of guessing.
+- **Rain colors are estimates** made from hourly Open-Meteo forecasts using PAGASA's hourly thresholds. They are not PAGASA warnings.
+- **Reports are not shared with anyone.** Send real flood reports through [MapaKalamidad](https://mapakalamidad.ph/).
+- **"I need help" does not alert rescuers.** It only prepares a message.
+- **Status links are readable by anyone who has them.** Details sit after the `#`, so they are not sent to the web server.
+- **The first visit needs a connection,** and a browser may clear saved data when storage is low.
+- **Bisaya is under review.** Lines a fluent speaker has not approved show in English. See the [review list](docs/bisaya-review.md).
+- **Open-Meteo's free service is for non-commercial use only.**
+
+## Sources
+
+- Wind signals: [PAGASA](https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal)
+- Flood depths: the MMDA flood gauge, as reported by [Rappler](https://www.rappler.com/nation/weather/36829-mmda-releases-standard-flood-measurements/) and [Philkotse](https://philkotse.com/market-news/mmda-flood-guide-11003). Not checked against an MMDA page.
+- Weather: [Open-Meteo](https://open-meteo.com/). Maps: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Font: Archivo, under the [SIL Open Font License](public/fonts/OFL.txt).
+
+Coast Guard and NDRRMC hotlines are left out because their numbers could not be confirmed on an official page.
+
+This project is unrelated to [Ronjae-Calvin1/SILONG](https://github.com/Ronjae-Calvin1/SILONG), a separate project for Batangas City with the same name.
+
 Created in [T3 Code](https://t3.codes).

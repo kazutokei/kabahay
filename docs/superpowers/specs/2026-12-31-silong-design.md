@@ -65,7 +65,7 @@ The user asked for branding that feels modern, local, simple and effective. Dire
 - **Colors:** Signal blue `#0B47C2`, Yero blue `#093A9F`, Night blue `#8DB4FF` (dark-mode actions), Night `#09090B`, Ink `#0B1220`, white.
 - **Alert colors** are reserved for alerts and status, never branding. Safe panels use `#047857` so white text stays readable.
 - **Type:** Archivo Expanded 800 for the logo and titles only, self-hosted and subsetted, with a system fallback. Ultra-Lite and the status card do not load it. All other text uses the phone's font.
-- **Shape:** 6px corners, flat color, no shadows.
+- **Shape:** 8px cards, 6px controls, thin borders, flat color, no shadows. Revised after the UI/UX audit.
 
 ## App shell
 
