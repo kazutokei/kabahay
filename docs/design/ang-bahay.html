@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>KaBahay: Ang Bahay, refined</title>
+<meta name="claude:search" content="A refined, professional version of an illustrated typhoon safety phone app. Six drawn screens: home in a storm, home on a clear day, flood depth with a street gauge, shelters, reports and a family check-in. Tap flood levels and check-in choices to try them. App mockup.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:#e3e9ee;color:#0c1b2e;font:17px/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;overflow-x:clip}
+main{padding:44px max(16px,calc(50vw - 590px)) 64px}
+h1{font:700 clamp(32px,4.6vw,48px)/1.05 Archivo,sans-serif;font-stretch:112%;margin:0 0 10px;text-wrap:balance}
+p{margin:0;max-width:60ch}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px 32px;margin-top:32px}
+figure{margin:0 auto;width:100%;max-width:372px}
+figure svg{display:block;width:100%;border-radius:36px;box-shadow:0 0 0 7px #0a1220,0 24px 40px -18px #0c1b2e88;background:#fff}
+figcaption{margin-top:18px;text-align:center;font-weight:600}
+[data-k]{cursor:pointer;outline:none}[data-k]:focus-visible .fr{stroke:#0b47c2;stroke-width:4}
+text{user-select:none}
+</style></head><body><main>
+<h1>Ang Bahay, refined</h1><p>Same idea, calmer hand. One warm light in a cool, quiet picture, with the facts set clearly below it. All storms, centers and reports here are made up.</p>
+<div class="g" id="g"></div></main>
+<script>{
+const A="Archivo,sans-serif",H="'Atkinson Hyperlegible Next',sans-serif",N='#0c1b2e',M='#4b5b6e',B='#0b47c2',LT='#ffcf70';
+const T=(x,y,s,z,f=N,o={})=>`<text x="${x}" y="${y}" font-size="${z}" fill="${f}" font-family="${o.h?A:H}" font-weight="${o.w||500}" text-anchor="${o.a||'start'}" style="${o.h?'font-stretch:'+(o.s||110)+'%;letter-spacing:-.01em':''}">${s}</text>`;
+const R=(x,y,w,h,f,r=0,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,c,w,e='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const grad=(id,a,x2=0)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="1">${a.map(([o,c,q])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${q??1}"/>`).join('')}</linearGradient>`;
+const tap=(k,v,l,on,s)=>`<g data-k="${k}" data-v="${v}" role="button" tabindex="0" aria-label="${l}" aria-pressed="${on}">${s}</g>`;
+const mark=(x,y,s,c,d='#ffc24a')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M5 39L25 13L59 39" fill="none" stroke="${c}" stroke-width="10"/><circle cx="29" cy="47" r="8" fill="${d}"/></g>`;
+const phone=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${P('M4 1c1-1 3-1 4 1l2 4c0 1 0 2-1 3l-1 1c1 3 3 5 6 6l1-1c1-1 2-1 3-1l4 2c2 1 2 3 1 4-2 3-5 3-8 2C8 19 3 14 1 8 0 5 1 3 4 1Z',c)}</g>`;
+const call=R(266,20,76,44,'#c9252d',12)+phone(277,32,.85,'#fff')+T(300,48,'911',18,'#fff',{h:1,w:700});
+const head=(t,c)=>mark(16,20,.6,c)+T(62,48,t,18,c,{h:1,w:650})+call;
+const ic=[c=>L('M-10 1L-2 -8L11 1M-7 -1V10H8V-1',c,2),c=>L('M-13 0Q0 -14 13 0M-9 -2V10M9 -2V10M-14 10H14',c,2),c=>L('M0 -10V8M-4 -6H0M-4 -1H0M-4 4H0M-13 10q3 -4 6.500 0t6.500 0t6.500 0t6.500 0',c,2),c=>L('M0 10C-15 0 -9 -10 0 -4C9 -10 15 0 0 10Z',c,2)];
+const nav=on=>R(0,672,360,68,'#fff')+R(0,672,360,1,'#d5dde5')+['Home','Shelters','Reports','I\u2019m Safe'].map((n,i)=>`<g transform="translate(${46+i*89.5} 694)">${ic[i](i==on?B:M)}</g>`+T(46+i*89.5,724,n,14,i==on?B:M,{a:'middle',w:i==on?700:500})+(i==on?R(24+i*89.5,672,44,3,B):'')).join('');
+/* palm made of real leaflets */
+function palm(x,y,s,wind,c,tr){let o=L(wind?'M0 0Q4 -80 44 -128':'M0 0Q-8 -80 4 -140',tr,7);const ox=wind?44:4,oy=wind?-128:-140;const an=wind?[-62,-38,-16,6,30,54,78]:[-168,-140,-112,-68,-40,-12,14,166];
+for(const a of an){const r=a*Math.PI/180,n=15,len=wind?78:68;let px=ox,py=oy,sp=`M${ox} ${oy}`,lf='';for(let i=1;i<=n;i++){const t=i/n,qx=ox+Math.cos(r)*len*t+(wind?24*t*t:0),qy=oy+Math.sin(r)*len*t+(wind?20:44)*t*t;sp+=`L${qx.toFixed(1)} ${qy.toFixed(1)}`;const dx=qx-px,dy=qy-py,q=Math.hypot(dx,dy),l=17*Math.sin(Math.PI*(t*.86+.1));if(i>1)for(const k of[1,-1]){const ux=dx/q,uy=dy/q;lf+=`M${qx.toFixed(1)} ${qy.toFixed(1)}l${(ux*l*.75-uy*k*l*.6).toFixed(1)} ${(uy*l*.75+ux*k*l*.6+3).toFixed(1)}`}px=qx;py=qy}o+=L(sp,c,2)+L(lf,c,2.3)}return `<g transform="translate(${x} ${y}) scale(${s})">${o}</g>`}
+/* hero house, roof has the logo's off-center peak */
+function house(x,y,s,p){const w=p.lit;return `<g transform="translate(${x} ${y}) scale(${s})">
+${[16,58,112,160].map(a=>R(a,104,5,58,p.post)).join('')}${L('M18 112L58 158M112 158L162 112',p.post,2)}
+${R(10,42,160,62,p.wall)}${R(10,42,160,9,'#000',0,'opacity=".22"')}${Array.from({length:7},(_,i)=>R(10,56+i*7,160,1,'#000',0,'opacity=".1"')).join('')}
+${R(24,58,58,32,w?LT:p.glass)}${L('M43.300 58V90M62.700 58V90M24 74H82',p.wall,2)}${w?`<g fill="#6b4320"><circle cx="53" cy="77" r="4.500"/><path d="M45 90q1 -8 8 -8t8 8Z"/></g>`:''}
+${R(104,56,24,48,p.door)}${R(140,60,18,20,w?LT:p.glass)}${L('M149 60V80',p.wall,2)}
+${R(4,103,174,4,p.post)}${L('M104 107L92 160M126 107L114 160M101 120H123M98 134H120M95 148H117',p.post,2.500)}
+${P('M-14 46L62 -14L74 -14L74 46Z',p.r1)}${P('M62 -14L74 -14L196 46H60Z',p.r2)}${Array.from({length:14},(_,i)=>L(`M${66+i*2.2} -11L${70+i*9.500} 45`,p.rib,1)).join('')}${Array.from({length:7},(_,i)=>L(`M${62-i*1.500} -11L${54-i*10} 45`,p.rib,1)).join('')}
+${R(-15,45,212,3.500,p.rib)}</g>`}
+const tiny=(x,y,s,c,l)=>`<g transform="translate(${x} ${y}) scale(${s})">${P('M0 12L9 0L30 12V26H0Z',c)}${R(6,15,6,5,l)}${R(18,15,6,5,l)}</g>`;
+const W={storm:{sky:[[0,'#0d1b30'],[.55,'#27435f'],[1,'#567791']],h:['#3d5d78','#2b4963','#1b354c','#122638'],post:'#0d1a28',wall:'#33485c',glass:'#1d3042',door:'#1b2c3d',r1:'#2c62c9',r2:'#1b469d',rib:'#153a86',palm:'#0c1e2c',tr:'#0c1e2c',lit:1},
+clear:{sky:[[0,'#8fc1dd'],[.6,'#cfe5ec'],[1,'#f3ead6']],h:['#a9c6cd','#7fa9a8','#568a7c','#38705e'],post:'#4b3a2e',wall:'#d8c3a0',glass:'#7f9fb0',door:'#6d5138',r1:'#2f6be0',r2:'#0b47c2',rib:'#093a9f',palm:'#24543f',tr:'#5d4a3a',lit:0}};
+function scene(k,id){const p=W[k],st=k=='storm';let rain='';for(let i=0;i<120;i++){const x=(i*97)%390,y=(i*61)%430;rain+=`M${x} ${y}l-5 17`}
+return `<defs>${grad(id+'s',p.sky)}${grad(id+'w',[[0,'#38607e'],[1,'#122a40']])}<radialGradient id="${id}g"><stop offset="0" stop-color="${LT}" stop-opacity=".5"/><stop offset="1" stop-color="${LT}" stop-opacity="0"/></radialGradient><filter id="${id}b" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="13"/></filter></defs><clipPath id="${id}c">${R(0,0,360,486,'#000')}</clipPath><g clip-path="url(#${id}c)">${R(0,0,360,486,`url(#${id}s)`)}
+${st?`<g filter="url(#${id}b)" fill="#122136">${[[60,176,120,24],[290,160,130,30],[190,206,110,18]].map(e=>`<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}" opacity=".8"/>`).join('')}</g>`:`<circle cx="286" cy="206" r="24" fill="#fff6dc"/><g filter="url(#${id}b)" fill="#fff"><ellipse cx="80" cy="214" rx="90" ry="12" opacity=".8"/><ellipse cx="250" cy="250" rx="90" ry="9" opacity=".7"/></g>`}
+${P('M0 306L40 280L84 300L150 246L206 290L256 262L312 300L360 276V486H0Z',p.h[0])}${P('M0 340Q70 306 140 334T280 326T360 336V486H0Z',p.h[1])}
+${[[18,322,.7],[52,314,.6],[92,320,.75],[268,316,.6],[300,320,.7],[332,324,.6]].map(t=>tiny(t[0],t[1],t[2],p.h[2],st?LT:p.h[0])).join('')}
+${P('M0 386Q90 340 190 368T360 356V486H0Z',p.h[2])}${P('M0 430Q120 398 230 412T360 404V486H0Z',p.h[3])}
+${palm(st?34:60,440,st?.94:.98,st,p.palm,p.tr)}${st?`<ellipse cx="208" cy="368" rx="110" ry="70" fill="url(#${id}g)"/>`:''}${house(150,298,.96,p)}
+${st?R(0,440,360,50,`url(#${id}w)`)+L('M176 452H226M184 462H216M168 472H230',LT,2,'opacity=".55"')+L('M20 456H74M262 462H330M96 474H140','#7ea4bf',1.500,'opacity=".6"')+L(rain,'#cfe2f0',1,'opacity=".33"'):P('M236 452Q240 470 214 486H282Q276 466 256 450Z','#c9b78f')}</g>`}
+const bars=[36,38,40,34,29,24,20,15,12,9,6,4],bc=v=>v>=30?'#c9252d':v>=15?'#e07a12':v>=7.5?'#e0ab00':'#8aa0b3';
+function sheet(m,hrs,note){return R(0,468,360,210,'#fff',18)+m.map(([l,v,u,c],i)=>(i?R(16+i*110,488,1,48,'#d5dde5'):'')+T(24+i*110+(i?6:-4),500,l,14,M)+`<text x="${24+i*110+(i?6:-4)}" y="531" font-family="${A}" font-weight="700" font-size="27" fill="${c||N}" style="font-stretch:106%">${v}<tspan font-size="14" font-weight="500" font-family="${H}" fill="${M}" dx="4">${u}</tspan></text>`).join('')
++R(20,550,320,1,'#d5dde5')+T(20,574,note,15,N,{w:600})+hrs.map((v,i)=>R(20+i*27,640-v*1.2,21,Math.max(v*1.2,2),bc(v),2)).join('')+['Now','6 PM','10 PM','2 AM'].map((n,i)=>T([20,128,236,340][i],660,n,14,M,{a:i==3?'end':'start'})).join('')}
+const storm=scene('storm','a')+head('Tumana','#fff')+T(20,116,'Stay inside.',42,'#fff',{h:1,w:700})+T(20,144,'Keep away from windows.',18,'#e6eef5')+sheet([['Wind signal','3',''],['Wind','95','km/h'],['Go-bag','3/8','packed']],bars,'Heavy rain until about 8 PM')+nav(0);
+const clear=scene('clear','b')+head('Tumana',N)+T(20,116,'Good day to pack.',32,N,{h:1,w:700})+T(20,144,'No heavy rain or strong wind expected.',17,N)+sheet([['Rain','0','mm'],['Wind','8','km/h'],['Go-bag','3/8','packed']],[0,0,0,1,1,2,1,0,0,0,0,0],'Dry for the next 12 hours')+nav(0);
+/* adult figure, no face, 300 tall */
+const man=(x,y,h,o={})=>{const k=h/300,s=o.skin||'#8d5a3b',sh=o.shirt||'#e9eef3',pt=o.pants||'#1d3148';return `<g transform="translate(${x-50*k} ${y-300*k}) scale(${k})">
+${o.up?P('M29 62Q14 40 17 4L25 2Q27 34 41 56ZM71 62Q86 40 83 4L75 2Q73 34 59 56Z',s):P('M27 60Q18 90 17 118L14 154Q17 162 22 155L28 120L36 84ZM73 60Q82 90 83 118L86 154Q83 162 78 155L72 120L64 84Z',s)}
+${P('M33 210L35 288H46L49 210ZM67 210L65 288H54L51 210Z',s)}${P('M32 288H47V297H26Q26 291 32 288ZM68 288H53V297H74Q74 291 68 288Z','#0c1b2e')}
+${P('M31 134H69L71 216H52.500L50 160L47.500 216H29Z',pt)}${P('M41 49Q50 55 59 49Q74 52 79 64L82 98L71 101L69 88V140H31V88L29 101L18 98L21 64Q26 52 41 49Z',sh)}
+${P('M44 36H56V50Q50 56 44 50Z',s)}<ellipse cx="50" cy="23" rx="13.500" ry="17" fill="${s}"/>${P('M36 24Q33 3 50 3Q67 3 64 24Q62 14 56 12Q44 16 38 14Q36 18 36 24Z','#15191f')}</g>`};
+const st={d:2,s:0};
+const D=[['Ankle-deep','Vehicles can pass slowly',.06],['Knee-deep','Small vehicles can\u2019t pass',.27],['Waist-deep','No vehicles can pass',.54],['Chest-deep','No vehicles can pass',.74]];
+const water=(id,x,y,w,h)=>`<defs>${grad(id,[[0,'#5b8fb4',.72],[1,'#1b4766',.94]])}</defs>${R(x,y,w,h,`url(#${id})`)}${R(x,y,w,2,'#e4f1f9')}`;
+function flood(){const f=548,h=386,d=D[st.d],ly=f-h*d[2];let g='';for(let i=0;i<13;i++)g+=R(196,f-(i+1)*30.500,22,30.500,i%2?'#fff':'#c9252d');
+return `<defs>${grad('fs',[[0,'#a9c3d3'],[1,'#dfe9ee']])}</defs>`+R(0,0,360,740,'url(#fs)')+P('M0 300H46V250H92V286H150V230H214V290H270V246H330V280H360V548H0Z','#93b0c1')+P('M0 380H60V340H130V372H240V334H320V366H360V548H0Z','#7d9db1')+R(0,f,360,10,'#5d6b76')
++g+R(196,f-396.500,22,396.500,'none',0,'stroke="#0c1b2e" stroke-width="1.500"')+man(106,f,h,{shirt:'#f2f5f7'})+water('fw',0,ly,360,f-ly+10)
++head('How deep is it?',N)+T(20,92,'Tap the level that matches.',17,N)
++D.map((q,i)=>{const y=Math.min(f-h*q[2],516),on=i==st.d;return tap('d',i,q[0],on,L(`M220 ${y}H242`,on?N:'#fff',2)+`<rect class="fr" x="242" y="${y-23}" width="104" height="46" rx="10" fill="${on?N:'#fff'}" stroke="${on?'#fff':'#9fb1c0'}" stroke-width="1.500"/>`+T(294,y+6,q[0].split('-')[0],18,on?'#fff':N,{a:'middle',w:600}))}).join('')
++R(0,556,360,120,'#fff')+T(20,594,d[0],26,N,{h:1,w:700})+T(20,622,d[1],17,st.d?'#a81d25':'#17653f',{w:600})+T(20,648,'Riverside, Tumana',15,M)+R(236,586,104,54,B,12)+T(288,620,'Send',20,'#fff',{h:1,w:700,a:'middle'})+nav(2)}
+/* shelters */
+function court(x,y,s,fill){let pe='';for(let i=0;i<10;i++)pe+=`<g transform="translate(${30+i*20.500} 88)" fill="#5a3a20" opacity="${i<fill?1:.16}"><circle cx="0" cy="0" r="4.500"/><path d="M-7 20Q-7 6 0 6T7 20Z"/></g>`;return `<g transform="translate(${x} ${y}) scale(${s})">${R(14,46,222,62,'#ffd98a')}${R(14,46,222,14,'#000',0,'opacity=".14"')}${pe}${[6,78,160,234].map(a=>R(a,38,6,72,'#24394e')).join('')}${P('M-12 44Q95 -26 122 -18L250 44Z','#2c62c9')}${P('M122 -18L250 44H112Z','#1b469d')}${Array.from({length:9},(_,i)=>L(`M${110+i*2} -17L${8+i*28} 43`,'#153a86',1)).join('')}${R(-14,43,268,4,'#153a86')}${R(-8,108,258,5,'#101f30')}</g>`}
+const bld=(x,y,k)=>`<g transform="translate(${x} ${y})">${R(0,0,72,64,'#dfe7ed',10)}${k?R(12,28,48,24,'#f2dcae')+P('M8 29L18 16H56L64 29Z','#17653f')+[18,30,42].map(a=>R(a,34,7,8,'#6b5232')).join('')+L('M36 16V7','#24394e',1.500)+P('M36 7h9v5h-9Z','#c9252d'):R(10,28,52,24,'#e7e2d6')+P('M6 29L30 14L66 29Z','#0b47c2')+R(32,36,9,16,'#6d5138')+R(17,35,9,8,'#7f9fb0')+R(47,35,9,8,'#7f9fb0')}</g>`;
+const row=(y,k,n,d,a,b,c)=>bld(20,y,k)+T(106,y+22,n,18,N,{h:1,w:650})+T(106,y+43,d,15,M)+R(106,y+54,130,6,'#dfe7ed',3)+R(106,y+54,130*a,6,c,3)+T(340,y+60,b,15,c,{a:'end',w:700})+L(`M333 ${y+10}l6 6l-6 6`,M,2);
+const shel=`<defs>${grad('ss',[[0,'#0d1b30'],[1,'#4b6d88']])}</defs>`+R(0,0,360,330,'url(#ss)')+P('M0 210L60 176L120 200L200 160L270 196L360 172V330H0Z','#2b4963')+P('M0 262Q180 236 360 262V330H0Z','#122638')+head('Shelters','#fff')+T(20,104,'Nearest with space',16,'#dbe7f0')+court(52,190,1.02,6)
++R(0,318,360,360,'#fff',18)+T(20,356,'Covered Court',26,N,{h:1,w:700})+T(20,382,'0.4 km away. 64 of 110 families.',16,M)+R(20,398,154,48,B,12)+T(97,428,'See details',17,'#fff',{a:'middle',w:700})+R(186,398,154,48,'#fff',12,`stroke="${B}" stroke-width="2"`)+T(263,428,'Show map',17,B,{a:'middle',w:700})
++R(20,466,320,1,'#d5dde5')+row(482,1,'Elementary School','1.0 km away',.9,'Almost full','#a85500')+R(20,560,320,1,'#d5dde5')+row(574,0,'Barangay Hall','1.6 km away',1,'Full','#a81d25')+T(180,662,'Sample centers. Confirm with your barangay.',14,M,{a:'middle'})+nav(1);
+/* reports */
+const rep=(y,lv,a,b,c,co,id)=>`<clipPath id="${id}">${R(16,y,92,128,'#000',12)}</clipPath><g clip-path="url(#${id})">${R(16,y,92,128,'#c9d9e3')}${P(`M16 ${y+50}H40V${y+34}H70V${y+56}H108V${y+128}H16Z`,'#a9c0ce')}${man(62,y+126,116,{shirt:'#f2f5f7'})}${water(id+'w',16,y+126-116*lv,92,140)}</g>`+T(122,y+22,a,20,N,{h:1,w:700})+T(122,y+45,b,16,co,{w:600})+T(122,y+66,c,15,M)+R(122,y+80,104,44,'#e8eff9',10)+T(174,y+107,'Still there',15.5,B,{a:'middle',w:700})+R(234,y+80,106,44,'#fff',10,'stroke="#9fb1c0" stroke-width="1.500"')+T(287,y+107,'Gone',15.5,N,{a:'middle',w:600});
+const reps=R(0,0,360,740,'#fff')+R(0,0,360,82,'#122638')+head('Reports','#fff')+['All','Flood','Power','Water','Road'].map((n,i)=>T(24+[0,48,114,186,256][i],114,n,17,i?M:N,{w:i?500:700})).join('')+R(20,126,30,3,B)+R(0,128,360,1,'#d5dde5')
++rep(144,.74,'Chest-deep','No vehicles can pass','Riverside, 5 min ago','#a81d25','r1')+R(16,285,328,1,'#d5dde5')+rep(298,.54,'Waist-deep','No vehicles can pass','Main road, 11 min ago','#a81d25','r2')+R(16,439,328,1,'#d5dde5')+rep(452,.27,'Knee-deep','Small vehicles can\u2019t pass','Creek, 18 min ago','#a85500','r3')
++R(16,598,328,58,B,14)+T(180,634,'Report a problem',20,'#fff',{h:1,w:700,a:'middle'})+nav(2);
+/* safe */
+function safe(){const op=[['Safe at home','Everyone can relax'],['At a center','Say which one in a note'],['I need help','Call 911 first']];
+return R(0,0,360,740,'#f3f6f8')+R(0,0,360,82,'#122638')+head('I\u2019m Safe','#fff')+T(20,122,'How are you?',32,N,{h:1,w:700})+op.map(([a,b],i)=>{const y=142+i*146,on=i==st.s,id='q'+i;return tap('s',i,a,on,`<clipPath id="${id}">${R(16,y,328,134,'#000',16)}</clipPath><defs>${grad(id+'g',i==2?[[0,'#5d1219'],[1,'#b3323a']]:[[0,'#0f2036'],[1,'#3f627e']])}</defs><g clip-path="url(#${id})">${R(16,y,328,134,`url(#${id}g)`)}${P(`M16 ${y+104}Q180 ${y+82} 344 ${y+100}V${y+134}H16Z`,i==2?'#3e0b10':'#122638')}${i==0?house(200,y+36,.66,W.storm):i==1?court(186,y+46,.58,6):P(`M196 ${y+134}L262 ${y+86}L272 ${y+86}L344 ${y+122}V${y+134}Z`,'#1b469d')+man(267,y+90,78,{up:1,shirt:'#f2f5f7'})}</g>`+T(34,y+42,a,23,'#fff',{h:1,w:700})+(on?`<circle cx="46" cy="${y+100}" r="14" fill="#fff"/>`+L(`M39.500 ${y+100}l4.500 5l9 -10`,B,3.500):`<circle cx="46" cy="${y+100}" r="13" fill="none" stroke="#fff" stroke-width="2"/>`)+`<rect class="fr" x="16" y="${y}" width="328" height="134" rx="16" fill="none" stroke="${on?B:'none'}" stroke-width="4"/>`)}).join('')
++R(16,594,328,60,st.s==2?'#c9252d':B,14)+T(180,631,st.s==2?'Call 911':'Tell my family',21,'#fff',{h:1,w:700,a:'middle'})+nav(3)}
+const g=document.getElementById('g');
+const draw=()=>{g.innerHTML=[[storm,'Home, in a storm'],[clear,'Home, clear day'],[flood(),'Report a flood'],[shel,'Shelters'],[reps,'Reports'],[safe(),'Tell my family']].map(([s,l])=>`<figure><svg viewBox="0 0 360 740" role="group" aria-label="${l}">${s}</svg><figcaption>${l}</figcaption></figure>`).join('')};
+draw();
+const go=e=>{const b=e.target.closest('[data-k]');if(!b)return;const{k,v}=b.dataset;st[k]=+v;draw();g.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true})};
+g.addEventListener('click',go);g.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest('[data-k]')){e.preventDefault();go(e)}});
+}</script></body></html>

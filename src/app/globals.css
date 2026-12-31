@@ -1,0 +1,899 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant short (@media (max-height: 740px));
+@custom-variant lite (&:where([data-lite], [data-lite] *));
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-next.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bg: #f3f6f8;
+  --card: #ffffff;
+  --fg: #0c1b2e;
+  --muted: #4b5b6e;
+  --line: #d5dde5;
+  --field: #64748b;
+  --panel: #e8eff9;
+  --notice: #fef3c7;
+  --on-notice: #451a03;
+  --notice-line: #eab308;
+  --water: #2563eb;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5b6e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+  --brand: #0b47c2;
+  --on-brand: #ffffff;
+  --head: #0c1b2e;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 150ms;
+  --t-mid: 210ms;
+  --t-slow: 280ms;
+  --t-glide: 340ms;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  /* The same night as the drawings. */
+  --bg: #08131f;
+  --fg: #f1f6fa;
+  --muted: #a9bacb;
+  --line: #24384c;
+  --field: #6d859c;
+  --card: #0f1e2e;
+  --panel: #1b3048;
+  --notice: #272009;
+  --on-notice: #fde68a;
+  --notice-line: #854d0e;
+  --water: #60a5fa;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9bacb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308131f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+  --brand: #8db4ff;
+  --on-brand: #08131f;
+  --head: #0c1b2e;
+}
+
+/* For people who ask their phone for stronger contrast. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #2b3a4c;
+    --line: #64748b;
+    --field: #334155;
+  }
+  [data-theme='dark'] {
+    --muted: #dfe8f0;
+    --line: #8499ad;
+    --field: #bccad7;
+  }
+}
+
+/* Ultra-Lite uses the phone's own lettering and turns off motion to save battery. */
+[data-lite] {
+  --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: var(--body);
+  --t-fast: 0ms;
+  --t-mid: 0ms;
+  --t-slow: 0ms;
+    --t-glide: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-mid: 0ms;
+    --t-slow: 0ms;
+  --t-glide: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@theme inline {
+  --font-body: var(--body);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-notice: var(--notice);
+  --color-on-notice: var(--on-notice);
+  --color-notice-line: var(--notice-line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-panel: var(--panel);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-head: var(--head);
+  --color-navy: #0c1b2e;
+  --color-call: #c9252d;
+  --color-safe: #047857;
+  --color-alert-red: #dc2626;
+  --color-alert-orange: #f97316;
+  --color-alert-yellow: #facc15;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+/* Registered so they can move smoothly. */
+@property --hole {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --warm {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer base {
+  html {
+    scroll-padding-bottom: 6.5rem;
+  }
+  /* The floating button takes room above the tabs too. */
+  html:has(.in-reach) {
+    scroll-padding-bottom: 10rem;
+  }
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-bottom: 2rem;
+    }
+    html:has(.in-reach) {
+      scroll-padding-bottom: 6rem;
+    }
+  }
+  [data-tour] {
+    scroll-margin-top: 80px;
+  }
+  /* The night the opening starts in, so nothing white flashes before it. */
+  [data-new] body,
+  [data-new] header {
+    background: #0b1730;
+  }
+  /* Hidden for the opening. If the app is slow to start, 911 shows by itself. */
+  [data-new] header {
+    animation: opening-911 300ms 1500ms both;
+  }
+  [data-new] main,
+  [data-new] nav,
+  [data-new] .head-name {
+    visibility: hidden;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body);
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .on-head :focus-visible {
+    outline-color: #ffffff;
+  }
+}
+
+@layer components {
+  .title {
+    font-family: var(--display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  /* Reaches the edges of a phone screen. */
+  .bleed {
+    @apply -mx-4 -mt-4 md:mx-0 md:mt-0;
+  }
+  /* Room for the drawing: more on tall phones, and never less than the house needs. */
+  .hero {
+    --art: max(clamp(205px, 100svh - 480px, 310px), 58vw);
+    padding-bottom: var(--art);
+  }
+  .hero-art {
+    aspect-ratio: 360 / 240;
+  }
+  /* The sky stays plain behind the words, so rain and hills never cross them. */
+  .hero-words {
+    background: linear-gradient(var(--sky) calc(100% - 24px), transparent);
+  }
+  [data-lite] .hero-words {
+    background: none;
+  }
+  @media (min-width: 768px) {
+    .hero {
+      --art: 420px;
+    }
+  }
+  [data-lite] .hero {
+    padding-bottom: 1.5rem;
+  }
+  /* First launch shows the whole drawing, moon included, under the words. */
+  /* The words, then room for the house. The last step has more to read, so its house is smaller. */
+  .welcome {
+    padding-bottom: clamp(7rem, 100svh - 35.5rem, 20rem);
+    transition: padding var(--t-slow) var(--ease);
+  }
+  .welcome[data-step='2'] {
+    padding-bottom: clamp(5rem, 100svh - 41rem, 16rem);
+  }
+  [data-lite] .welcome {
+    padding-bottom: 0.75rem;
+  }
+  /* On a short phone the ground makes way, so the roof and windows stay in view. */
+  @media (max-height: 740px) {
+    .welcome .hero-art {
+      transform: translateY(2.5rem);
+    }
+    .welcome[data-step='2'] .hero-art {
+      transform: translateY(5.5rem);
+    }
+  }
+  .welcome rect,
+  .welcome path {
+    transition: fill 500ms ease-out;
+  }
+  .welcome .glow {
+    animation: kabahay-glow 900ms ease-out both;
+  }
+  @keyframes kabahay-glow {
+    from {
+      opacity: 0;
+    }
+  }
+  /*
+   * Opening, first launch only, 3.45 seconds. It acts out the brand line.
+   *   0.1s  rain, and lights far and near
+   *   0.7s  the lights fly together into one lamp
+   *   1.7s  the roof lands over it and the rain stops
+   *   1.8s  the name, then the line that it finishes
+   *   2.75s the light spreads and shows the house
+   */
+  .opening {
+    @apply fixed inset-0 z-40 overflow-hidden text-white;
+  }
+  .opening-dark {
+    @apply absolute inset-0;
+    --hole: -160px;
+    --warm: 0;
+    background:
+      radial-gradient(circle at var(--x) var(--y), rgb(255 194 74 / var(--warm)) 0, transparent calc(var(--hole) + 400px)),
+      var(--sky);
+    mask-image: radial-gradient(circle at var(--x) var(--y), transparent var(--hole), #000 calc(var(--hole) + 160px));
+    animation:
+      opening-warm 900ms linear 1200ms both,
+      opening-spread 700ms cubic-bezier(0.5, 0, 0.75, 0.6) 2750ms forwards;
+  }
+  .opening-rain {
+    @apply absolute inset-0 size-full;
+    animation: opening-rain 1950ms linear both;
+  }
+  .opening-rain g {
+    animation: opening-fall 650ms linear 3 both;
+  }
+  /* Across and down are timed differently, so each light flies in a curve. */
+  .opening-light {
+    @apply absolute size-0;
+    left: var(--x);
+    top: var(--y);
+    animation:
+      opening-appear 350ms ease-out calc(80ms + var(--i) * 45ms) backwards,
+      opening-across 560ms cubic-bezier(0.6, -0.25, 0.7, 1) calc(650ms + var(--i) * 45ms + var(--n) * 28ms) both;
+    opacity: calc(1 - var(--n) * 0.35);
+  }
+  .opening-light b {
+    @apply absolute block rounded-full;
+    inset: calc(var(--size) / -2);
+    width: var(--size);
+    height: var(--size);
+    background: radial-gradient(circle, #ffe9bd 0 18%, rgb(255 194 74 / 0.75) 32%, transparent 70%);
+    animation: opening-down 560ms cubic-bezier(0.75, 0, 0.9, 0.7) calc(650ms + var(--i) * 45ms + var(--n) * 28ms) both;
+  }
+  .opening-ring {
+    @apply absolute size-40 rounded-full border-2 border-[#ffc24a];
+    left: calc(var(--x) - 5rem);
+    top: calc(var(--y) - 5rem);
+    animation: opening-ring 620ms ease-out 1690ms both;
+  }
+  .opening-mark {
+    @apply absolute whitespace-nowrap;
+    transform-origin: 0 0;
+    animation: opening-settle 700ms var(--ease) 2750ms both;
+  }
+  .opening-mark svg {
+    overflow: visible;
+    animation: opening-center 700ms var(--ease) 2750ms both;
+  }
+  .opening-mark :is(path, circle) {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .opening-mark path {
+    animation: opening-roof 480ms linear 1480ms both;
+  }
+  .opening-mark circle {
+    transform-origin: center;
+    animation: opening-lamp 820ms linear 1200ms both;
+  }
+  .opening-name {
+    animation:
+      opening-name 380ms var(--ease) 1780ms both,
+      opening-center 380ms var(--ease) 2120ms both;
+  }
+  .opening-mark .brand-line {
+    animation: opening-line 380ms ease-out 2230ms both;
+  }
+  .opening-rise {
+    animation: opening-rise 600ms var(--ease) 2850ms both;
+  }
+  /* 911 waits for the house, so nothing competes with the logo. A tap brings it at once. */
+  .opening-911 {
+    animation: opening-911 300ms ease-out 2850ms both;
+  }
+  @keyframes opening-warm {
+    from {
+      --warm: 0;
+    }
+    50% {
+      --warm: 0.35;
+    }
+    62% {
+      --warm: 0.75;
+    }
+    to {
+      --warm: 0.5;
+    }
+  }
+  @keyframes opening-spread {
+    to {
+      --hole: 130vmax;
+    }
+  }
+  @keyframes opening-rain {
+    from,
+    to {
+      opacity: 0;
+    }
+    15%,
+    85% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes opening-fall {
+    from {
+      transform: translate(0, 0);
+    }
+    to {
+      transform: translate(0, 800px);
+    }
+  }
+  @keyframes opening-appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes opening-across {
+    from {
+      transform: translateX(var(--dx));
+    }
+  }
+  @keyframes opening-down {
+    from {
+      transform: translateY(var(--dy));
+    }
+    90% {
+      opacity: 1;
+    }
+    to {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+  }
+  @keyframes opening-ring {
+    from {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.8;
+    }
+    to {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+  /* The lamp grows as each light arrives, is pressed by the landing roof, and springs back. */
+  @keyframes opening-lamp {
+    from {
+      transform: scale(0);
+    }
+    20% {
+      transform: scale(0.55);
+    }
+    45% {
+      transform: scale(1.15);
+    }
+    58% {
+      transform: scale(1.1);
+    }
+    66% {
+      transform: scale(1.3, 0.7);
+    }
+    82% {
+      transform: scale(0.92, 1.1);
+    }
+  }
+  @keyframes opening-roof {
+    from {
+      transform: translateY(-420px) rotate(-14deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    45% {
+      transform: none;
+      animation-timing-function: ease-out;
+    }
+    58% {
+      transform: translateY(4px) scale(1.06, 0.86);
+      animation-timing-function: ease-in-out;
+    }
+    78% {
+      transform: translateY(-3px) scale(0.98, 1.05);
+      animation-timing-function: ease-in-out;
+    }
+  }
+  /* Rises from behind its own baseline. */
+  @keyframes opening-name {
+    from {
+      translate: 0 100%;
+      clip-path: inset(-20% -5% 100% -5%);
+    }
+    to {
+      translate: 0 0;
+      clip-path: inset(-20% -5% -25% -5%);
+    }
+  }
+  /* Lights up from left to right. */
+  @keyframes opening-line {
+    from {
+      clip-path: inset(-20% 105% -25% -5%);
+    }
+    to {
+      clip-path: inset(-20% -5% -25% -5%);
+    }
+  }
+  @keyframes opening-settle {
+    from {
+      transform: var(--from);
+    }
+  }
+  @keyframes opening-center {
+    from {
+      transform: translateX(var(--middle));
+    }
+  }
+  @keyframes opening-rise {
+    from {
+      transform: translateY(60%);
+    }
+  }
+  @keyframes opening-911 {
+    from {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  .light {
+    @apply size-2.5 rounded-full border border-field;
+    transition: background-color var(--t-slow) var(--ease);
+  }
+  .light[data-on] {
+    @apply border-[#8a5a00] bg-[#ffc24a] dark:border-[#ffc24a];
+  }
+  .door {
+    @apply short:min-h-15 flex min-h-17 w-full items-center gap-4 rounded-lg border border-line bg-bg px-4 text-left;
+    transition:
+      border-color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .door:active {
+    transform: scale(0.985);
+  }
+  @media (hover: hover) {
+    .door:hover {
+      border-color: var(--brand);
+    }
+  }
+  /* The white sheet that slides over the bottom of a picture. */
+  .panel {
+    @apply relative -mx-4 -mt-4 rounded-t-[16px] border-b border-line bg-card p-4 md:mx-0 md:mt-0 md:rounded-lg md:border;
+  }
+  /* Grows with the phone's text size, but never so much that it pushes 911 off a small screen. */
+  .head-text {
+    font-size: min(1.1875rem, 6vw);
+    overflow-wrap: anywhere;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-panel px-4 text-center font-semibold text-brand;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease),
+      opacity var(--t-fast) var(--ease);
+  }
+  .btn:not(:disabled):active {
+    transform: scale(0.98);
+  }
+  .btn-outline {
+    @apply border border-line bg-transparent text-fg hover:bg-panel;
+  }
+  .btn-line {
+    @apply border-2 border-brand bg-transparent;
+  }
+  .btn-main {
+    @apply bg-brand font-bold text-on-brand;
+  }
+  /* A button that sits on the page itself instead of inside a card. */
+  .btn-card {
+    @apply border border-line bg-card text-fg hover:bg-panel;
+  }
+  .btn:disabled {
+    @apply opacity-60;
+  }
+  .field {
+    @apply min-h-12 w-full rounded-md border border-field bg-card px-3 text-base text-fg;
+    transition:
+      border-color var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease),
+      box-shadow var(--t-fast) var(--ease);
+  }
+  select.field,
+  .select {
+    appearance: none;
+    background-image: var(--chevron);
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.1rem;
+    padding-right: 2.25rem;
+    text-overflow: ellipsis;
+  }
+  .card {
+    @apply rounded-lg border border-line bg-card p-4;
+  }
+  .h2 {
+    @apply text-lg leading-snug font-bold tracking-tight;
+  }
+  /* Names the place or group that the rows under it belong to. */
+  .place {
+    @apply border-b-2 border-fg pb-1.5 text-lg leading-snug font-bold;
+  }
+  /* Centers stand along one road, nearest first. */
+  .road {
+    @apply relative border-b border-line last:border-b-0;
+  }
+  .road::before {
+    @apply absolute inset-y-0 left-[29px] w-[3px] bg-line content-[''];
+  }
+  [data-lite] .road::before {
+    display: none;
+  }
+  /* A Philippine kilometer post. Its paint is the same in both themes. */
+  .km-post {
+    @apply relative flex h-17 w-15 flex-none flex-col items-center justify-end rounded-t-[30px] rounded-b-[4px] border border-[#8296a8] pb-1.5 leading-none text-navy;
+    background: linear-gradient(#ffc24a 1.25rem, #ffffff 1.25rem);
+  }
+  .go-bag {
+    @apply relative mt-5 block w-full rounded-t-[26px] rounded-b-lg bg-navy p-4 pt-5 text-left text-white dark:bg-panel;
+    transition: transform var(--t-fast) var(--ease);
+  }
+  [data-theme='dark'] .go-bag::before {
+    border-color: var(--panel);
+  }
+  .go-bag:active {
+    transform: scale(0.99);
+  }
+  /* The handle. */
+  .go-bag::before {
+    @apply absolute bottom-full left-1/2 h-4 w-24 -translate-x-1/2 rounded-t-[14px] border-[6px] border-b-0 border-(--color-navy) content-[''];
+  }
+  .go-bag-item {
+    @apply grid aspect-square place-items-center rounded-md border border-dashed border-white/35 text-white/60;
+    transition:
+      background-color var(--t-mid) var(--ease),
+      color var(--t-mid) var(--ease);
+  }
+  .go-bag-item[data-packed] {
+    @apply border-solid border-[#ffc24a] bg-[#ffc24a] text-navy;
+  }
+  .check {
+    @apply size-6 flex-none appearance-none rounded-[4px] border-2 border-field bg-card bg-center bg-no-repeat;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .check:active {
+    transform: scale(0.92);
+  }
+  .check:checked {
+    @apply border-brand bg-brand;
+    background-image: var(--tick);
+  }
+  .switch {
+    @apply relative h-8 w-13 flex-none cursor-pointer appearance-none rounded-full bg-field;
+    transition: background-color var(--t-mid) var(--ease);
+  }
+  .switch::before {
+    @apply absolute top-1 left-1 size-6 rounded-full bg-card shadow-[0_1px_2px_rgba(0,0,0,0.18)];
+    content: '';
+    transition: transform var(--t-mid) var(--ease);
+  }
+  .switch:checked {
+    @apply bg-brand;
+  }
+  .switch:checked::before {
+    transform: translateX(1.25rem);
+  }
+  /* A radio button or checkbox that fills its label. */
+  .pick {
+    @apply relative flex cursor-pointer items-center justify-center gap-1.5 border border-line bg-card font-semibold;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .pick:active {
+    transform: scale(0.97);
+  }
+  .pick input {
+    @apply absolute inset-0 size-full cursor-pointer opacity-0;
+  }
+  .pick:has(:checked) {
+    @apply border-brand bg-brand text-on-brand;
+  }
+  /* A flood depth beside the gauge. Both themes keep the gauge's daylight colors. */
+  .depth {
+    @apply relative flex h-full min-h-11 cursor-pointer items-center justify-center rounded-md border border-[#64748b] bg-white px-2 py-1 text-center leading-tight font-semibold text-navy;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .depth:active {
+    transform: scale(0.98);
+  }
+  .depth input {
+    @apply absolute inset-0 size-full cursor-pointer opacity-0;
+  }
+  .depth:has(:checked) {
+    @apply border-navy bg-navy text-white;
+  }
+  .depth:has(:focus-visible) {
+    outline: 3px solid #0b47c2;
+    outline-offset: 1px;
+  }
+  .pick:has(:focus-visible) {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .tab {
+    @apply relative flex min-h-12 cursor-pointer items-center border-b-[3px] border-transparent font-medium text-muted;
+    transition:
+      color var(--t-fast) var(--ease),
+      border-color var(--t-mid) var(--ease);
+  }
+  .tab input {
+    @apply absolute inset-0 size-full cursor-pointer opacity-0;
+  }
+  .tab:has(:checked) {
+    @apply border-brand font-bold text-fg;
+  }
+  .tab:has(:focus-visible) {
+    outline: 3px solid var(--brand);
+    outline-offset: -2px;
+  }
+  /* As wide as the bar, so moving by a quarter of itself is moving by one tab. Only transforms change, to stay smooth on slow phones. */
+  .nav-glide {
+    @apply absolute inset-0;
+    transform: translateX(calc(var(--open) * 25%));
+    transition: transform var(--t-glide) var(--ease);
+  }
+  .nav-icon {
+    transition:
+      transform var(--t-glide) var(--ease),
+      color var(--t-fast);
+  }
+  /* The outline turns solid as the lamp gets there. */
+  .nav-face {
+    transition: opacity calc(var(--t-glide) / 3) calc(var(--t-glide) / 5);
+  }
+  @media (width < 768px) {
+    /* Up from its place in the row to the middle of the lamp. */
+    .nav-icon.is-open {
+      transform: translateY(-17px);
+      color: #0c1b2e;
+      /* Dark only once the lamp is behind it. */
+      transition:
+        transform var(--t-glide) var(--ease),
+        color calc(var(--t-glide) / 5) calc(var(--t-glide) / 4);
+    }
+  }
+  /* The main action, held just above the tabs until the end of the page. */
+  .in-reach {
+    @apply sticky bottom-[calc(4.5rem+17px+env(safe-area-inset-bottom))] z-5 min-h-14 shadow-[0_0_0_6px_var(--bg),0_1.75rem_0_6px_var(--bg)] md:bottom-4 md:self-center md:px-8;
+  }
+  .chip {
+    @apply min-h-11 flex-none rounded-md px-3.5 text-sm whitespace-nowrap;
+  }
+  .tag {
+    @apply inline-flex flex-none items-center gap-1 rounded-[4px] px-2 py-0.5 text-xs font-bold;
+  }
+  .link {
+    @apply inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4;
+  }
+  .error {
+    @apply text-sm font-semibold text-[#b91c1c] dark:text-[#fca5a5];
+  }
+  .legal {
+    @apply leading-relaxed;
+  }
+  .legal ul {
+    @apply my-2 list-disc space-y-1.5 pl-5;
+  }
+  .legal p + p {
+    @apply mt-2;
+  }
+  .legal a {
+    @apply text-brand underline underline-offset-4;
+  }
+  /* A picture you can choose. The drawing always leaves the left side for words. */
+  .choice {
+    @apply relative flex min-h-29 cursor-pointer flex-col items-start justify-between gap-2 overflow-hidden rounded-lg p-4 text-white;
+    transition:
+      box-shadow var(--t-mid) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .choice:active {
+    transform: scale(0.985);
+  }
+  .choice input {
+    @apply absolute inset-0 z-1 size-full cursor-pointer opacity-0;
+  }
+  .choice .mark {
+    @apply relative size-7 rounded-full border-2 border-white;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      transform var(--t-mid) var(--ease);
+  }
+  .choice:has(:checked) {
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 0 7px var(--brand);
+  }
+  .choice:has(:checked) .mark {
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b47c2' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 20px no-repeat;
+    transform: scale(1.06);
+  }
+  .choice:has(:focus-visible) {
+    outline: 3px solid var(--fg);
+    outline-offset: 8px;
+  }
+
+  /* Smooth Apple-like reveal for disclosures, drawers, and panels (GPU-only: no layout/height clipping). */
+  @keyframes kabahay-reveal {
+    from {
+      opacity: 0.85;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .reveal {
+    animation: kabahay-reveal var(--t-mid) var(--ease) both;
+  }
+
+  /* Floating menu popover (dropdowns). */
+  .popover {
+    @apply absolute inset-x-0 z-30 mt-1.5 max-h-72 overflow-y-auto overscroll-contain rounded-[12px] border border-line bg-card p-1.5;
+    box-shadow:
+      0 12px 32px rgba(12, 27, 46, 0.14),
+      0 2px 6px rgba(12, 27, 46, 0.06);
+    transform-origin: top center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-4px) scale(0.98);
+    transition:
+      opacity var(--t-mid) var(--ease),
+      transform var(--t-mid) var(--ease),
+      visibility 0s linear var(--t-mid);
+  }
+  [data-theme='dark'] .popover {
+    box-shadow:
+      0 16px 40px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+  .popover[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity var(--t-mid) var(--ease),
+      transform var(--t-mid) var(--ease),
+      visibility 0s;
+  }
+  .popover-up {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 0.375rem;
+    transform-origin: bottom center;
+    transform: translateY(4px) scale(0.98);
+  }
+  .popover-up[data-open='true'] {
+    transform: translateY(0) scale(1);
+  }
+  .popover-item {
+    @apply flex min-h-11 w-full items-center justify-between gap-2 rounded-[8px] px-2.5 py-2 text-left text-base text-fg;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .popover-item:hover,
+  .popover-item[data-active='true'] {
+    @apply bg-panel;
+  }
+  .popover-item:active {
+    transform: scale(0.985);
+  }
+  .popover-item[aria-selected='true'] {
+    @apply font-semibold text-brand;
+  }
+
+  /* Calm entrance for dialogs/steps (Tour, ReportForm steps). */
+  @keyframes kabahay-rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .enter {
+    animation: kabahay-rise var(--t-mid) var(--ease) both;
+  }
+
+  /* Smooth water level rise/fall on the flood gauge. */
+  .gauge-water {
+    transition:
+      y var(--t-slow) var(--ease),
+      height var(--t-slow) var(--ease);
+  }
+}

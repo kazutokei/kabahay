@@ -1,0 +1,87 @@
+import { describe, expect, test } from 'vitest'
+import { demoForecast } from '@/lib/demo'
+import { homeState } from '@/lib/home'
+import type { Forecast } from '@/lib/weather'
+
+const HOUR = 3_600_000
+const now = Date.UTC(2026, 11, 31, 6, 15) // 2:15 PM in Manila
+const nextHour = Math.floor(now / HOUR) * HOUR + HOUR
+
+/** `rain` is mm for each coming hour, dry after that. `later` is the wind from hour 7 on. */
+function forecast({ rain = [], hours = 12, wind = 10, later = wind, age = 0, clockOffset }: {
+  rain?: number[]; hours?: number; wind?: number; later?: number; age?: number; clockOffset?: number
+} = {}): Forecast {
+  return {
+    barangayId: 'tumana',
+    fetchedAt: now + (clockOffset ?? 0) - age * HOUR,
+    ...(clockOffset && { clockOffset }),
+    windKph: wind,
+    hours: Array.from({ length: hours }, (_, i) => ({ endsAt: nextHour + i * HOUR, rainMm: rain[i] ?? 0, windKph: i < 6 ? wind : later })),
+  }
+}
+const live = (f: Forecast | null, at = now) => homeState({ demo: false, loading: false, forecast: f, now: at })
+const wetInHour7 = [0, 0, 0, 0, 0, 0, 8]
+
+describe('what Home says and draws', () => {
+  test.each([
+    ['red rain', forecast({ rain: [31] }), 'red', 'storm', false, true],
+    ['orange rain', forecast({ rain: [0, 16] }), 'orange', 'rain', false, true],
+    ['yellow rain', forecast({ rain: [0, 0, 8] }), 'yellow', 'cloudy', false, false],
+    ['wind of 39', forecast({ wind: 39, later: 10 }), 'wind', 'cloudy', true, false],
+    ['wind just under 39', forecast({ wind: 38.9 }), 'calm', 'clear', false, false],
+    ['rain in hour 7', forecast({ rain: wetInHour7 }), 'later', 'cloudy', false, false],
+    ['wind in hour 7', forecast({ later: 45 }), 'later', 'cloudy', false, false],
+    ['only 6 hours known', forecast({ hours: 6 }), 'partial', 'cloudy', false, false],
+    ['a dry, calm day', forecast(), 'calm', 'clear', false, false],
+  ])('%s', (_, f, headline, sky, windy, water) => {
+    const state = live(f)
+    expect(state.headline).toBe(headline)
+    expect(state.scene).toEqual({ sky, windy, water, night: false })
+    expect(state.notices).toEqual([])
+    expect(state.second).toBeUndefined()
+  })
+
+  test('before the clock or the forecast is ready', () => {
+    expect(homeState({ demo: false, loading: false, forecast: forecast(), now: 0 }).headline).toBe('loading')
+    const loading = homeState({ demo: false, loading: true, forecast: null, now })
+    expect(loading.headline).toBe('loading')
+    expect(loading.scene).toMatchObject({ sky: 'cloudy', water: false })
+  })
+
+  test('a missing or nearly finished forecast never looks clear', () => {
+    for (const f of [null, forecast({ hours: 2 })]) {
+      const state = live(f)
+      expect(state.headline).toBe('unknown')
+      expect(state.scene.sky).toBe('cloudy')
+      expect(state.level).toBeNull()
+    }
+  })
+
+  test('the demo gives both warnings', () => {
+    const state = homeState({ demo: true, loading: true, forecast: demoForecast('tumana', now), now })
+    expect(state).toMatchObject({ headline: 'demo', second: 'rain', level: 'red', notices: [] })
+    expect(state.scene).toMatchObject({ sky: 'storm', windy: true, water: true })
+  })
+
+  test('strong wind is not lost behind a rain warning', () => {
+    const state = live(forecast({ rain: [31], wind: 50 }))
+    expect(state).toMatchObject({ headline: 'red', second: 'wind' })
+    expect(state.scene.windy).toBe(true)
+  })
+
+  test('calm is doubted when the forecast is old or the clock is wrong', () => {
+    expect(live(forecast({ age: 7 }))).toMatchObject({ headline: 'doubt', notices: ['stale'], scene: { sky: 'cloudy' } })
+    expect(live(forecast({ hours: 6, age: 7 })).headline).toBe('doubt')
+    expect(live(forecast({ clockOffset: 8 * HOUR }), now + 8 * HOUR)).toMatchObject({ headline: 'doubt', notices: ['clock'], scene: { sky: 'cloudy' } })
+  })
+
+  test('a warning stays when the forecast is old', () => {
+    expect(live(forecast({ rain: [31], age: 7 }))).toMatchObject({ headline: 'red', notices: ['stale'], scene: { sky: 'storm' } })
+  })
+
+  test('night follows the weather service when the phone clock is wrong', () => {
+    // The phone says 10:15 PM. It is really 2:15 PM.
+    expect(live(forecast({ clockOffset: 8 * HOUR }), now + 8 * HOUR).scene.night).toBe(false)
+    expect(homeState({ demo: false, loading: false, forecast: null, now: now + 8 * HOUR }).scene.night).toBe(true)
+  })
+})
