@@ -8,11 +8,12 @@ export type ShelterStatus = (typeof STATUSES)[number]
 
 /** Which building to draw. */
 export type ShelterKind = 'court' | 'school' | 'hall'
-export const shelterKind = (name: string): ShelterKind => (/Court|Gym/.test(name) ? 'court' : /School/.test(name) ? 'school' : 'hall')
+const kindOf = (name: string): ShelterKind => (/Court|Gym/.test(name) ? 'court' : /School/.test(name) ? 'school' : 'hall')
 
 export interface Shelter extends LatLng {
   id: string
   name: string
+  kind: ShelterKind
   barangayId: string
   address: string
   status: ShelterStatus
@@ -23,7 +24,7 @@ export interface Shelter extends LatLng {
 
 // Made-up places near each barangay's center. Names stay generic so that made-up
 // occupancy is never attached to a real school or gym.
-type Row = [barangayId: string, kind: string, north: number, east: number, max: number, live: number, demo: number, amenities: Amenity[]]
+type Row = [barangayId: string, name: string, north: number, east: number, max: number, live: number, demo: number, amenities: Amenity[]]
 const ROWS: Row[] = [
   ['tumana', 'Elementary School', 0.003, -0.002, 250, 0, 212, ['generator', 'medical', 'water', 'accessible']],
   ['tumana', 'Covered Court', -0.002, 0.003, 120, 0, 120, ['water', 'pet_friendly']],
@@ -44,12 +45,13 @@ const ROWS: Row[] = [
 const statusOf = (used: number): ShelterStatus => (used >= 1 ? 'full' : used >= 0.8 ? 'nearly_full' : 'open')
 
 export function getShelters(mode: 'live' | 'demo'): Shelter[] {
-  return ROWS.map(([barangayId, kind, north, east, maxFamilies, live, demo, amenities], i) => {
+  return ROWS.map(([barangayId, name, north, east, maxFamilies, live, demo, amenities], i) => {
     const b = getBarangay(barangayId)
     const occupiedFamilies = mode === 'demo' ? demo : live
     return {
       id: `shelter-${i + 1}`,
-      name: `Sample ${kind}`,
+      name: `Sample ${name}`,
+      kind: kindOf(name),
       barangayId,
       address: `Brgy. ${b.name}, ${b.city}`,
       lat: b.lat + north,
@@ -77,3 +79,6 @@ export function findShelters(list: Shelter[], from: LatLng, { city, status, amen
     .map((s) => ({ ...s, km: distanceKm(from, s) }))
     .sort((a, b) => a.km - b.km)
 }
+
+/** From a list that is already nearest first. */
+export const nearestWithSpace = (list: NearShelter[]) => list.find((s) => s.status !== 'full')

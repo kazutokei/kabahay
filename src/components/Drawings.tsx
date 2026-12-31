@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentProps, type ComponentType } from 'react'
-import { useSettings } from '@/lib/settings'
+import { currentSettings, useSettings } from '@/lib/settings'
 
 type Drawings = typeof import('./art')
 type Name = 'Scene' | 'Building' | 'Thumb' | 'FloodPerson' | 'Gauge' | 'CheckInArt'
@@ -17,7 +17,7 @@ function onDemand<N extends Name>(name: N) {
     const [art, setArt] = useState(loaded)
     useEffect(() => {
       let here = true
-      if (!settings.lite && !art) load().then((a) => here && setArt(a), () => {})
+      if (!currentSettings().lite && !art) load().then((a) => here && setArt(a), () => {})
       return () => void (here = false)
     }, [settings.lite, art])
     if (settings.lite || !art) return null

@@ -179,6 +179,9 @@
   .btn-outline {
     @apply border border-line bg-transparent text-fg hover:bg-panel;
   }
+  .btn-line {
+    @apply border-2 border-brand bg-transparent;
+  }
   .btn-main {
     @apply bg-brand font-bold text-on-brand;
   }

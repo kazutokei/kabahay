@@ -107,6 +107,9 @@ if (typeof window !== 'undefined') {
 // The finished pages show the app itself; layout.tsx hides it until setup when nothing is saved yet.
 const SERVER_STATE: State = { settings: { ...DEFAULTS, agreed: LEGAL_VERSION, tourDone: true }, canSave: true }
 
+/** For effects, which can run before the page has caught up with the saved settings. */
+export const currentSettings = () => store.get().settings
+
 export function useSettings() {
   const state = useSyncExternalStore(store.subscribe, store.get, () => SERVER_STATE)
   return useMemo(() => {

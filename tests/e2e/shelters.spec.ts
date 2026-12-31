@@ -20,9 +20,11 @@ test('every center is marked as sample data, nearest first', async ({ page }) =>
   await withSettings(page, { barangayId: 'lahug' })
   await page.goto('/shelters/')
   await expect(cards(page)).toHaveCount(14)
+  await cards(page).first().getByRole('button', { name: 'See details' }).click()
   await expect(cards(page).first()).toContainText('Brgy. Lahug, Cebu City')
-  for (const card of await cards(page).all()) await expect(card).toContainText('Sample data')
-  await expect(page.getByText('Sample data. Confirm with your barangay.').first()).toBeVisible()
+  await expect(page.getByText('Sample data. Confirm with your barangay.')).toHaveCount(1)
+  await expect(page.getByText('Sample data. Confirm with your barangay.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Sample / })).toHaveCount(14)
   await expect(page.getByText('Distances from Brgy. Lahug, Cebu City')).toBeVisible()
 })
 
@@ -47,13 +49,16 @@ test('location sorts the list and never leaves the phone', async ({ page, contex
   page.on('request', (r) => urls.push(r.url() + (r.postData() ?? '')))
   await withSettings(page)
   await page.goto('/shelters/')
+  await page.getByText('Filters', { exact: true }).click()
   await expect(page.getByText('Your location stays on this phone.')).toBeVisible()
   await page.getByRole('button', { name: 'Use my location' }).click()
   await expect(page.getByText('Distances from your location')).toBeVisible()
+  await cards(page).first().getByRole('button', { name: 'See details' }).click()
   await expect(cards(page).first()).toContainText('Cagayan de Oro')
   expect(urls.filter((u) => u.includes('8.48123') || u.includes('124.63456'))).toEqual([])
   await page.getByRole('button', { name: 'Use my barangay' }).click()
-  await expect(cards(page).first()).toContainText('Tumana')
+  await expect(cards(page).first()).toContainText('0.4 km away')
+  await expect(page.getByText('Distances from Brgy. Tumana, Marikina City')).toBeVisible()
 })
 
 test('refusing location explains itself and keeps the barangay', async ({ page }) => {
@@ -62,9 +67,10 @@ test('refusing location explains itself and keeps the barangay', async ({ page }
   })
   await withSettings(page)
   await page.goto('/shelters/')
+  await page.getByText('Filters', { exact: true }).click()
   await page.getByRole('button', { name: 'Use my location' }).click()
   await expect(page.getByText('Could not get your location. Distances still use your barangay.')).toBeVisible()
-  await expect(cards(page).first()).toContainText('Tumana')
+  await expect(cards(page).first()).toContainText('0.4 km away')
 })
 
 test('the map loads only when asked, and Ultra-Lite removes it', async ({ page }) => {
@@ -127,4 +133,66 @@ test.describe('when the map cannot be downloaded', () => {
     await page.getByRole('button', { name: 'Show map' }).click()
     await expect(page.locator('.leaflet-container')).toBeVisible()
   })
+
+  test('the page still works when the drawings cannot be downloaded', async ({ page }) => {
+    await page.route('**/_next/static/**', async (route) => {
+      const reply = await route.fetch()
+      return (await reply.text()).includes('silong-art') ? route.abort() : route.fulfill({ response: reply })
+    })
+    await withSettings(page, { mode: 'demo' })
+    for (const path of ['/', '/shelters/']) {
+      await page.goto(path, { waitUntil: 'networkidle' })
+      await expect(page.locator('.silong-art')).toHaveCount(0)
+      await expect(page.getByText(path === '/' ? 'Stay inside.' : 'Nearest with space')).toBeVisible()
+    }
+    await expect(cards(page)).toHaveCount(14)
+  })
+})
+
+test('the large center has space, even when a full one is nearer', async ({ page }) => {
+  await withSettings(page, { mode: 'demo', barangayId: 'santolan' })
+  await page.goto('/shelters/')
+  await expect(page.getByText('Nearest with space')).toBeVisible()
+  await expect(cards(page).first()).toContainText('Sample High School')
+  await expect(cards(page).first()).toContainText('143 of 220 families')
+  await expect(cards(page).nth(1)).toContainText('Full')
+  await expect(page.locator('[data-part="person"]')).toHaveCount(7)
+})
+
+test('tapping a row opens its details', async ({ page }) => {
+  await withSettings(page, { mode: 'demo' })
+  await page.goto('/shelters/')
+  const row = cards(page).filter({ hasText: 'Sample Covered Court' }).first()
+  const button = row.getByRole('button', { name: /Sample Covered Court/ })
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(row.getByText('Pets allowed')).toHaveCount(0)
+  await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await expect(row.getByText('Pets allowed')).toBeVisible()
+  await expect(row).toContainText('Brgy. Tumana, Marikina City')
+})
+
+test('when every center shown is full, it says so', async ({ page }) => {
+  await withSettings(page, { mode: 'demo' })
+  await page.goto('/shelters/')
+  await page.getByText('Filters', { exact: true }).click()
+  await page.getByRole('radio', { name: 'Full', exact: true }).check()
+  await expect(page.getByText('Nearest with space')).toHaveCount(0)
+  await expect(page.getByText('All of these centers are full.')).toBeVisible()
+  await expect(cards(page)).toHaveCount(3)
+})
+
+test('Ultra-Lite never loads drawings', async ({ page }) => {
+  let drawings = 0
+  page.on('response', async (r) => {
+    if (/\.js/.test(r.url()) && (await r.text().catch(() => '')).includes('silong-art')) drawings++
+  })
+  await withSettings(page, { lite: true })
+  for (const path of ['/', '/shelters/', '/reports/', '/safe/']) await page.goto(path, { waitUntil: 'networkidle' })
+  expect(drawings).toBe(0)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByLabel('Ultra-Lite').uncheck()
+  await page.goto('/shelters/')
+  await expect(page.locator('.silong-art').first()).toBeVisible()
+  expect(drawings).toBeGreaterThan(0)
 })

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { BARANGAYS, getBarangay } from '@/lib/places'
-import { findShelters, getShelters } from '@/lib/shelters'
+import { findShelters, getShelters, nearestWithSpace } from '@/lib/shelters'
 
 const lahug = getBarangay('lahug')
 
@@ -24,6 +24,14 @@ describe('sample shelters', () => {
     expect(new Set(getShelters('demo').map((s) => s.status)).size).toBe(3)
   })
 
+  test('each is drawn as the kind of building it is', () => {
+    const kinds = new Map(getShelters('live').map((s) => [s.name, s.kind]))
+    expect(Object.fromEntries(kinds)).toEqual({
+      'Sample Elementary School': 'school', 'Sample High School': 'school', 'Sample Covered Court': 'court', 'Sample Barangay Gym': 'court',
+      'Sample Barangay Hall': 'hall', 'Sample Evacuation Building': 'hall', 'Sample Community Center': 'hall',
+    })
+  })
+
   test('the demo storm fills them up', () => {
     const total = (mode: 'live' | 'demo') => getShelters(mode).reduce((sum, s) => sum + s.occupiedFamilies, 0)
     expect(total('demo')).toBeGreaterThan(total('live'))
@@ -37,6 +45,14 @@ describe('finding shelters', () => {
     expect(found).toHaveLength(list.length)
     expect(found[0].barangayId).toBe('lahug')
     expect(found.map((s) => s.km)).toEqual(found.map((s) => s.km).sort((a, b) => a - b))
+  })
+  test('the nearest with space skips full ones, and there may be none', () => {
+    const found = findShelters(list, getBarangay('santolan'), {})
+    expect(found[0].status).toBe('full')
+    const nearest = nearestWithSpace(found)!
+    expect(nearest.status).not.toBe('full')
+    expect(nearest.km).toBe(Math.min(...found.filter((s) => s.status !== 'full').map((s) => s.km)))
+    expect(nearestWithSpace(findShelters(list, lahug, { status: 'full' }))).toBeUndefined()
   })
   test('filters combine, and every chosen amenity is required', () => {
     const found = findShelters(list, lahug, { city: 'Cebu City' })
