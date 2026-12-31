@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Silong: typhoon help that works offline</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef2f7;
+        --card: #ffffff;
+        --fg: #0b1220;
+        --muted: #4a5568;
+        --line: #d1dae6;
+        --head: #0b47c2;
+        --rib: #093ea9;
+        --warn-bg: #fef3c7;
+        --warn-fg: #451a03;
+        --warn-line: #eab308;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #09090b;
+          --card: #141418;
+          --fg: #fafafa;
+          --muted: #a1a1aa;
+          --line: #27272e;
+          --warn-bg: #272009;
+          --warn-fg: #fde68a;
+          --warn-line: #854d0e;
+        }
+      }
+      body[data-tone='safe'] {
+        --head: #047857;
+        --rib: #036148;
+      }
+      body[data-tone='help'] {
+        --head: #dc2626;
+        --rib: #b91c1c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      header {
+        color: #fff;
+        background:
+          linear-gradient(180deg, var(--head) 0%, var(--head) 40%, transparent 100%),
+          repeating-linear-gradient(90deg, var(--rib) 0, var(--head) 14px, var(--rib) 28px);
+      }
+      .wrap {
+        max-width: 34rem;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 18px;
+        letter-spacing: -0.01em;
+      }
+      h1 {
+        margin: 12px 0 4px;
+        font-size: 24px;
+        line-height: 1.2;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+      }
+      .yero {
+        display: block;
+        width: 100%;
+        height: 8px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+      }
+      .rows {
+        margin: 0;
+      }
+      .row {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .row:first-child {
+        padding-top: 0;
+      }
+      .row:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+      }
+      .k {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .v {
+        margin: 4px 0 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      .warn {
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--warn-line);
+        background: var(--warn-bg);
+        color: var(--warn-fg);
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .rescue {
+        margin: 0 0 14px;
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid rgba(220, 38, 38, 0.35);
+        background: rgba(220, 38, 38, 0.08);
+      }
+      .rescue-text {
+        margin: 0 0 10px;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .call {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        border-radius: 6px;
+        background: var(--fg);
+        color: var(--card);
+        font-weight: 800;
+        text-decoration: none;
+      }
+      .muted {
+        margin: 0;
+        color: var(--muted);
+      }
+      footer {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M5 39 L25 13 L59 39" stroke="currentColor" stroke-width="10" stroke-linejoin="miter" />
+            <circle cx="29" cy="47" r="8" fill="currentColor" />
+          </svg>
+          <span>Silong</span>
+        </div>
+        <h1 id="headline">Silong</h1>
+      </div>
+    </header>
+    <svg class="yero" aria-hidden="true">
+      <defs>
+        <linearGradient id="yr">
+          <stop offset="0" stop-color="var(--rib)" />
+          <stop offset="0.5" stop-color="var(--head)" />
+          <stop offset="1" stop-color="var(--rib)" />
+        </linearGradient>
+        <pattern id="yp" width="28" height="8" patternUnits="userSpaceOnUse">
+          <path d="M0 0H28V5C22.5 5 19.5 8 14 8S5.5 5 0 5Z" fill="url(#yr)" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="8" fill="url(#yp)" />
+    </svg>
+    <main class="wrap">
+      <div id="app" class="card"></div>
+      <footer>Silong: typhoon help that works offline</footer>
+    </main>
+    <script>/*__SCRIPT__*/</script>
+  </body>
+</html>

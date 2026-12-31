@@ -1,6 +1,7 @@
 const TONES = {
   blue: ['var(--head)', 'var(--rib)'],
   safe: ['#047857', '#036148'],
+  help: ['#dc2626', '#b91c1c'],
 } as const
 
 /** The wavy edge of a corrugated yero roof, lined up with the ribs of `.roof`. Hidden in Ultra-Lite. */

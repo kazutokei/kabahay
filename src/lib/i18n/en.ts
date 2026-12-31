@@ -171,6 +171,7 @@ export const en = {
   'safe.copy': 'Copy message',
   'safe.copied': 'Copied. Paste it in SMS or Messenger.',
   'safe.share': 'Share link',
+  'safe.preview': 'Open status card',
   'safe.linkCopied': 'Link copied.',
   'safe.linkWarning': 'Anyone with the link can read this.',
   'safe.copyFailed': 'Copying is blocked. The text is selected so you can copy it yourself.',

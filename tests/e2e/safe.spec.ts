@@ -1,0 +1,98 @@
+import { expect, test } from '@playwright/test'
+import { withSettings } from './helpers'
+
+test('creates and copies a check-in offline, and the card keeps details out of server requests', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await withSettings(page, { barangayId: 'lahug', lang: 'bisaya' })
+  await page.goto('/safe/')
+  await expect(page.getByText('Ready to use offline')).toBeVisible()
+
+  await context.setOffline(true)
+  await page.getByLabel('Your name').fill('Kent')
+  await page.getByLabel('Phone battery % (optional)').fill('42')
+  await page.getByLabel('Note (optional)').fill('Walay kuryente, naay tubig.')
+  await page.getByRole('button', { name: 'Create message' }).click()
+
+  await expect(page.getByText('Mabasa kini sa tanan nga naay link.')).toBeVisible()
+  await page.getByRole('button', { name: 'Kopyaha ang mensahe' }).click()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toContain('[SILONG] Si Kent LUWAS, naa sa balay sa Brgy. Lahug, Cebu City (Batt: 42%,')
+  expect(copied).toContain('Walay kuryente, naay tubig.')
+
+  await page.getByRole('button', { name: 'I-share ang link' }).click()
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  expect(link).toContain('/card.html#1.')
+
+  await context.setOffline(false)
+  const cardRequests: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('/card.html')) cardRequests.push(r.url())
+  })
+  await page.goto(link)
+  await expect(page.getByRole('heading', { name: 'Luwas si Kent, naa sa balay' })).toBeVisible()
+  await expect(page.getByText('Brgy. Lahug, Cebu City')).toBeVisible()
+  await expect(page.getByText('42%')).toBeVisible()
+  await expect(page.getByText('Walay kuryente, naay tubig.')).toBeVisible()
+  expect(cardRequests.length).toBeGreaterThan(0)
+  for (const url of cardRequests) {
+    expect(url).not.toContain('Kent')
+    expect(url).not.toContain('Lahug')
+    expect(url).not.toContain('kuryente')
+  }
+})
+
+test('when copying is blocked, the message is selected so the person can copy it', async ({ page }) => {
+  await withSettings(page)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('blocked')) },
+      configurable: true,
+    })
+  })
+  await page.goto('/safe/')
+  await page.getByLabel('Your name').fill('Ana')
+  await page.getByRole('button', { name: 'Create message' }).click()
+  await page.getByRole('button', { name: 'Copy message' }).click()
+  await expect(page.getByText('Copying is blocked. The text is selected so you can copy it yourself.')).toBeVisible()
+  const selected = await page.evaluate(() => {
+    const el = document.activeElement as HTMLTextAreaElement | null
+    return el ? el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0) : ''
+  })
+  expect(selected).toContain('[SILONG] Ana is SAFE AT HOME')
+})
+
+test('Need Assistance warns that Silong does not alert rescuers and shows 911 in the form and on the card', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/safe/')
+  await page.getByLabel('Your name').fill('Marco')
+  await page.getByRole('radio', { name: 'I need help' }).check()
+  await expect(page.getByText('Silong does not alert rescuers.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
+
+  await page.getByRole('button', { name: 'Create message' }).click()
+  await expect(page.getByText('Silong does not alert rescuers.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
+
+  const href = await page.getByRole('link', { name: 'Open status card' }).getAttribute('href')
+  expect(href).toMatch(/^\/card\.html#1\./)
+  await page.goto(href!)
+  await expect(page.locator('body')).toHaveAttribute('data-tone', 'help')
+  await expect(page.getByText('Silong does not alert rescuers.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
+})
+
+test('auto-fills battery when available without overwriting typed text, and remembers only the name', async ({ page }) => {
+  await withSettings(page)
+  await page.addInitScript(() => {
+    ;(navigator as Navigator & { getBattery?: () => Promise<{ level: number }> }).getBattery = () => Promise.resolve({ level: 0.67 })
+  })
+  await page.goto('/safe/')
+  await expect(page.getByLabel('Phone battery % (optional)')).toHaveValue('67')
+  await page.getByLabel('Your name').fill('Lina')
+  await page.getByLabel('Note (optional)').fill('Do not save this note')
+  await page.getByRole('button', { name: 'Create message' }).click()
+
+  await page.reload()
+  await expect(page.getByLabel('Your name')).toHaveValue('Lina')
+  await expect(page.getByLabel('Note (optional)')).toHaveValue('')
+})

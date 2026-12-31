@@ -172,6 +172,7 @@ export const taglish: Record<Key, string> = {
   'safe.copy': 'Kopyahin ang mensahe',
   'safe.copied': 'Nakopya na. I-paste sa SMS o Messenger.',
   'safe.share': 'I-share ang link',
+  'safe.preview': 'Buksan ang status card',
   'safe.linkCopied': 'Nakopya ang link.',
   'safe.linkWarning': 'Mababasa ito ng lahat ng may link.',
   'safe.copyFailed': 'Naka-block ang pagkopya. Naka-select na ang text para makopya mo.',

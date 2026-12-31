@@ -175,6 +175,7 @@ export const bisaya: Record<Key, Reviewed> = {
   'safe.copy': ok('Kopyaha ang mensahe'),
   'safe.copied': draft('Nakopya na. I-paste sa SMS o Messenger.'),
   'safe.share': ok('I-share ang link'),
+  'safe.preview': draft('Ablihi ang status card'),
   'safe.linkCopied': draft('Nakopya ang link.'),
   'safe.linkWarning': ok('Mabasa kini sa tanan nga naay link.'),
   'safe.copyFailed': draft('Gibabagan ang pagkopya. Gi-select na ang teksto aron makopya nimo.'),

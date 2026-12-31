@@ -212,7 +212,23 @@
       linear-gradient(180deg, var(--head) 0%, var(--head) 38%, transparent 100%),
       repeating-linear-gradient(90deg, var(--rib) 0, var(--head) 14px, var(--rib) 28px);
   }
+  .roof-safe {
+    background:
+      linear-gradient(180deg, #047857 0%, #047857 38%, transparent 100%),
+      repeating-linear-gradient(90deg, #036148 0, #047857 14px, #036148 28px);
+  }
+  .roof-help {
+    background:
+      linear-gradient(180deg, #dc2626 0%, #dc2626 38%, transparent 100%),
+      repeating-linear-gradient(90deg, #b91c1c 0, #dc2626 14px, #b91c1c 28px);
+  }
   [data-lite] .roof {
     background: var(--head);
+  }
+  [data-lite] .roof-safe {
+    background: #047857;
+  }
+  [data-lite] .roof-help {
+    background: #dc2626;
   }
 }
