@@ -4,31 +4,37 @@
 @custom-variant lite (&:where([data-lite], [data-lite] *));
 
 @font-face {
-  font-family: 'Archivo Expanded';
-  src: url('/fonts/archivo-expanded-800.woff2') format('woff2');
-  font-weight: 800;
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-next.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
 }
 
 :root {
   color-scheme: light;
-  --bg: #eef2f7;
+  --bg: #f3f6f8;
   --card: #ffffff;
-  --fg: #0b1220;
-  --muted: #4a5568;
-  --line: #d1dae6;
+  --fg: #0c1b2e;
+  --muted: #4b5b6e;
+  --line: #d5dde5;
   --field: #64748b;
-  --panel: #e6eefc;
+  --panel: #e8eff9;
   --notice: #fef3c7;
   --on-notice: #451a03;
   --notice-line: #eab308;
   --water: #2563eb;
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a5568' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5b6e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
   --brand: #0b47c2;
   --on-brand: #ffffff;
-  --head: #0b47c2;
-  --rib: #093ea9;
+  --head: #0c1b2e;
+  --rib: #0c1b2e;
   --mark: #ffffff;
 }
 [data-theme='dark'] {
@@ -48,9 +54,9 @@
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2309090b' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
   --brand: #8db4ff;
   --on-brand: #09090b;
-  --head: #0b1120;
-  --rib: #10192e;
-  --mark: #8db4ff;
+  --head: #0c1b2e;
+  --rib: #0c1b2e;
+  --mark: #ffffff;
 }
 
 @theme inline {
@@ -68,12 +74,14 @@
   --color-on-brand: var(--on-brand);
   --color-head: var(--head);
   --color-mark: var(--mark);
+  --color-navy: #0c1b2e;
+  --color-light: #ffc24a;
   --color-safe: #047857;
   --color-alert-red: #dc2626;
   --color-alert-orange: #f97316;
   --color-alert-yellow: #facc15;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
 }
 
 @layer base {
@@ -96,7 +104,7 @@
   body {
     background: var(--bg);
     color: var(--fg);
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
   button:not(:disabled),
   summary,
@@ -114,10 +122,12 @@
 
 @layer components {
   .title {
-    font-family: 'Archivo Expanded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    font-weight: 800;
+    font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     line-height: 1.1;
   }
+  [data-lite] body,
   [data-lite] .title {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }

@@ -21,7 +21,7 @@ const files = listFiles()
 
 // Leaflet is found by its CSS class name, because chunk names change on every build.
 const isMapCode = (path) => /\.(js|css)$/.test(path) && readFileSync(join(OUT, path), 'utf8').includes('leaflet-container')
-const skip = (path) => /\.map$|^\/(ping\.txt|sw\.js|fonts\/|404|_not-found)/.test(path) || isMapCode(path)
+const skip = (path) => /\.map$|^\/(ping\.txt|sw\.js|fonts\/.*\.txt|404|_not-found)/.test(path) || isMapCode(path)
 
 const hash = createHash('sha256')
 const list = files.filter((path) => !skip(path))

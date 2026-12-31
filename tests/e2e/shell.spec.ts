@@ -55,6 +55,13 @@ test('Ultra-Lite never asks for the brand font', async ({ page }) => {
   expect(fonts).toEqual([])
 })
 
+test('normal mode uses both fonts', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/', { waitUntil: 'networkidle' })
+  const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', '')))
+  expect(loaded.sort()).toEqual(['Archivo', 'Atkinson Hyperlegible Next'])
+})
+
 test('no page asks for a file that does not exist', async ({ page }) => {
   const missing: string[] = []
   page.on('response', (r) => { if (r.status() === 404) missing.push(r.url()) })

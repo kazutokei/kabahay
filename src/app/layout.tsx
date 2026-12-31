@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   icons: { icon: '/icons/icon.svg', apple: '/icons/apple-180.png' },
   formatDetection: { telephone: false },
 }
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0B47C2' }
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0C1B2E' }
 
 // data-new keeps the app hidden until the setup screen is ready.
 // Applies saved theme, Ultra-Lite and language before first paint, so nothing flashes.

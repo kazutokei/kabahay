@@ -33,8 +33,8 @@ async function answer(request, url) {
   if (saved) return saved
   try {
     const reply = await fetch(request)
-    // The brand font and map code are kept only once they are really used.
-    if (reply.ok && /^\/(_next\/static|fonts)\//.test(url.pathname)) await cache.put(url.pathname, reply.clone()).catch(() => {}) // a full phone must not lose a good download
+    // Map code is kept only once it is really used.
+    if (reply.ok && /^\/_next\/static\//.test(url.pathname)) await cache.put(url.pathname, reply.clone()).catch(() => {}) // a full phone must not lose a good download
     return reply
   } catch (error) {
     if (request.mode === 'navigate') return (await cache.match('/')) ?? Promise.reject(error)
