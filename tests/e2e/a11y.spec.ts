@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { DEFAULTS, withSettings } from './helpers'
+import { mockWeather } from './weather-mock'
 
 const TABS = ['/', '/shelters/', '/reports/', '/safe/']
 const LOOKS: Record<string, Partial<typeof DEFAULTS>> = {
@@ -32,7 +33,7 @@ for (const theme of ['light', 'dark']) {
   test(`WCAG AA: opened panels and forms, ${theme}`, async ({ page }) => {
     await withSettings(page, { theme })
     await page.goto('/')
-    await page.getByText('Go-bag').click()
+    await page.getByRole('link', { name: /^Go-bag/ }).click()
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
     await expect(page.getByLabel('Ultra-Lite')).toBeVisible()
     expect(await problems(page), 'settings and go-bag').toEqual([])
@@ -55,5 +56,49 @@ for (const theme of ['light', 'dark']) {
       expect(await problems(page), status).toEqual([])
       await page.getByRole('button', { name: 'Edit', exact: true }).click()
     }
+  })
+}
+
+// axe cannot judge words over a drawing, so this looks at the real pixels behind them.
+const SKIES: [name: string, hour: number, rain: number][] = [
+  ['clear day', 14, 0], ['clear night', 21, 0], ['cloudy day', 14, 8], ['cloudy night', 21, 8], ['rain, day', 14, 16], ['rain, night', 21, 16], ['storm', 14, 31],
+]
+for (const [name, hour, rain] of SKIES) {
+  test(`the headline can be read over the sky: ${name}`, async ({ page }) => {
+    const now = Date.UTC(2026, 11, 31, hour - 8, 15)
+    await page.setViewportSize({ width: 360, height: 640 })
+    await withSettings(page, { lang: 'taglish' })
+    await page.clock.install({ time: now })
+    await mockWeather(page, now, [rain, ...Array(20).fill(rain > 0 ? 1 : 0)])
+    await page.goto('/')
+    await expect(page.locator('.silong-art')).toHaveCount(1)
+    const words = page.locator('[data-tour="now"]')
+    const color = await words.evaluate((el) => {
+      const { color } = getComputedStyle(el)
+      el.style.color = 'transparent'
+      return color
+    })
+    const picture = (await words.screenshot()).toString('base64')
+    const worst = await page.evaluate(async ({ picture, color }) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${picture}`
+      await image.decode()
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+      const pen = canvas.getContext('2d')!
+      pen.drawImage(image, 0, 0)
+      const { data } = pen.getImageData(0, 0, image.width, image.height)
+      const light = (rgb: ArrayLike<number>, at = 0) => [0.2126, 0.7152, 0.0722].reduce((sum, w, i) => {
+        const c = rgb[at + i] / 255
+        return sum + w * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+      }, 0)
+      const text = light(color.match(/[\d.]+/g)!.map(Number))
+      let lowest = 21
+      for (let i = 0; i < data.length; i += 4) {
+        const behind = light(data, i)
+        lowest = Math.min(lowest, (Math.max(text, behind) + 0.05) / (Math.min(text, behind) + 0.05))
+      }
+      return lowest
+    }, { picture, color })
+    expect(worst).toBeGreaterThanOrEqual(4.5)
   })
 }

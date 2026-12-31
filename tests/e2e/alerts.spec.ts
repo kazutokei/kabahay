@@ -1,48 +1,117 @@
-import { expect, test } from '@playwright/test'
-import { withSettings } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { DEFAULTS, withSettings } from './helpers'
 import { mockWeather } from './weather-mock'
 
 const NOW = Date.UTC(2026, 11, 31, 6, 15) // 2:15 PM in Manila
 const RAIN = [18, 12, 8, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0]
 
-test('live weather is an estimate and never shows a storm signal', async ({ page }) => {
-  await withSettings(page)
+const DRY = Array(14).fill(0)
+const headline = (page: Page) => page.getByRole('heading', { level: 1 })
+const part = (page: Page, name: string) => page.locator(`[data-part="${name}"]`)
+
+async function open(page: Page, rain: number[] | 'fail', { wind, ...settings }: Parameters<typeof withSettings>[1] & { wind?: number } = {}) {
+  await withSettings(page, settings)
   await page.clock.install({ time: NOW })
-  await mockWeather(page, NOW, RAIN)
+  await mockWeather(page, NOW, rain, wind)
   await page.goto('/')
-  const rain = page.getByRole('region', { name: 'Rainfall estimate' })
-  await expect(rain).toContainText('Orange')
-  await expect(rain).toContainText('Estimate, not a PAGASA warning')
-  await expect(page.getByRole('region', { name: 'Wind', exact: true })).toContainText('18 km/h')
-  await expect(page.getByText(/#\d/)).toHaveCount(0)
+}
+
+for (const [name, rain, wind, says] of [
+  ['dry', DRY, 18, 'Good day to pack.'],
+  ['31 mm', [31, ...DRY], 18, 'Get ready to leave.'],
+  ['16 mm', [16, ...DRY], 18, 'Heavy rain.'],
+  ['strong wind', DRY, 45, 'Strong wind.'],
+] as [string, number[], number, string][]) {
+  test(`the headline follows the forecast: ${name}`, async ({ page }) => {
+    await open(page, rain, { wind })
+    await expect(headline(page)).toHaveText(says)
+  })
+}
+
+test('live weather names no signal and is marked as an estimate', async ({ page }) => {
+  await open(page, RAIN, { wind: 45 })
+  await expect(headline(page)).toHaveText('Heavy rain.')
+  await expect(page.getByText('Bring loose things inside.')).toBeVisible()
+  await expect(page.getByText('Estimate, not a PAGASA warning')).toBeVisible()
+  await expect(page.getByText('18 mm/h')).toBeVisible()
+  await expect(page.getByText('45 km/h')).toBeVisible()
+  await expect(page.getByText(/signal\s*#?\d/i)).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Open PAGASA' })).toHaveAttribute('href', /pagasa\.dost\.gov\.ph/)
   await expect(page.getByText('Heaviest: 18 mm in the hour to 3:00 PM')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Weather data by Open-Meteo' })).toBeVisible()
 })
 
-test('the simulator shows Signal #3, and turning it off brings live weather back', async ({ page }) => {
-  await withSettings(page)
-  await page.clock.install({ time: NOW })
-  await mockWeather(page, NOW, RAIN)
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await page.getByLabel('Storm Simulator').check()
-  await expect(page.getByText('DEMO: not a real alert')).toBeVisible()
-  await expect(page.getByText('#3', { exact: true })).toBeVisible()
-  await expect(page.getByText('Red', { exact: true })).toBeVisible()
-  await expect(page.getByText('Wind: 95 km/h')).toBeVisible()
-  await page.getByLabel('Storm Simulator').uncheck()
-  await expect(page.getByText('Orange', { exact: true })).toBeVisible()
-  await expect(page.getByText('#3', { exact: true })).toHaveCount(0)
+test('the demo shows both warnings, and turning it off brings live weather back', async ({ page }) => {
+  await open(page, RAIN, { mode: 'demo' })
+  await expect(headline(page)).toHaveText('Stay inside.')
+  await expect(page.getByText('Keep away from windows.')).toBeVisible()
+  await expect(page.getByText('Serious flooding is likely in low areas.')).toBeVisible()
+  await expect(page.getByText('Wind Signal')).toBeVisible()
+  await expect(page.getByText('95 km/h')).toBeVisible()
+  await page.getByRole('button', { name: 'Turn off demo' }).click()
+  await expect(headline(page)).toHaveText('Heavy rain.')
+  await expect(page.getByText('Wind Signal')).toHaveCount(0)
 })
 
-test('with no forecast at all, it says so and shows no level', async ({ page }) => {
-  await withSettings(page)
-  await mockWeather(page, NOW, 'fail')
-  await page.goto('/')
-  await expect(page.getByText('No rain forecast available')).toBeVisible()
+test('a missing forecast never looks safe', async ({ page }) => {
+  await open(page, 'fail')
+  await expect(headline(page)).toHaveText('No forecast yet.')
   await expect(page.getByText('This does not mean it is safe.')).toBeVisible()
-  await expect(page.getByText('Below warning level')).toHaveCount(0)
+  await expect(part(page, 'cloud')).toHaveCount(1)
+  await expect(part(page, 'sun')).toHaveCount(0)
+  await mockWeather(page, NOW, DRY)
+  await page.getByRole('button', { name: 'Refresh' }).click()
+  await expect(headline(page)).toHaveText('Good day to pack.')
+})
+
+test('an old calm forecast is doubted', async ({ page }) => {
+  await open(page, Array(40).fill(0))
+  await expect(headline(page)).toHaveText('Good day to pack.')
+  await expect(part(page, 'sun')).toHaveCount(1)
+  await mockWeather(page, NOW, 'fail')
+  await page.clock.setSystemTime(NOW + 7 * 3_600_000 + 60_000)
+  await page.reload()
+  await expect(headline(page)).toHaveText('Forecast may be wrong.')
+  await expect(page.getByText('Forecast: 7 h ago')).toBeVisible()
+  await expect(part(page, 'cloud')).toHaveCount(1)
+  await expect(part(page, 'moon')).toHaveCount(0)
+})
+
+test('the picture changes with the headline while the page is open', async ({ page }) => {
+  await open(page, DRY)
+  await expect(part(page, 'sun')).toHaveCount(1)
+  await mockWeather(page, NOW, [31, ...DRY])
+  await page.getByRole('button', { name: 'Refresh' }).click()
+  await expect(headline(page)).toHaveText('Get ready to leave.')
+  await expect(part(page, 'rain')).toHaveCount(1)
+  await expect(part(page, 'sun')).toHaveCount(0)
+})
+
+test('the go-bag fact jumps to the list and counts to 12', async ({ page }) => {
+  await open(page, DRY)
+  await page.getByRole('link', { name: 'Go-bag: 0/12' }).click()
+  await expect(page.getByLabel('Whistle')).toBeInViewport()
+  await page.getByLabel('Whistle').check()
+  await expect(page.getByRole('link', { name: 'Go-bag: 1/12' })).toHaveCount(1)
+})
+
+test('the first screen fits a short phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  for (const [lang, mode, rain] of [['en', 'live', DRY], ['taglish', 'live', [31, ...DRY]], ['bisaya', 'live', [31, ...DRY]], ['taglish', 'demo', DRY]] as ['en', 'live', number[]][]) {
+    await page.clock.install({ time: NOW })
+    await mockWeather(page, NOW, rain)
+    await page.goto('/privacy/')
+    await page.evaluate((s) => localStorage.setItem('silong.settings.v1', JSON.stringify(s)), { ...DEFAULTS, lang, mode })
+    await page.goto('/')
+    await expect(page.locator('[data-tour="conn"]')).toBeVisible()
+    await expect(page.locator('.silong-art')).toHaveCount(1)
+    const tabs = (await page.getByRole('navigation').boundingBox())!.y
+    for (const el of [headline(page), page.locator('dl')]) {
+      const box = (await el.boundingBox())!
+      expect(box.y, `${lang} ${mode}`).toBeGreaterThanOrEqual(0)
+      expect(box.y + box.height, `${lang} ${mode}`).toBeLessThanOrEqual(tabs)
+    }
+  }
 })
 
 test('an old saved forecast is shown with its age and a warning', async ({ page }) => {
@@ -61,16 +130,15 @@ test('an old saved forecast is shown with its age and a warning', async ({ page 
 test('go-bag ticks survive an offline reload', async ({ page, context }) => {
   await withSettings(page)
   await page.goto('/')
-  await expect(page.getByText('0 of 12')).toBeVisible()
   await expect(page.getByLabel('Whistle')).toBeHidden()
-  await page.getByText('Go-bag').click()
+  await page.getByRole('link', { name: /^Go-bag/ }).click()
   await page.getByLabel('Drinking water, 3 days').check()
   await page.getByLabel('Whistle').check()
   await expect(page.getByText('Ready to use offline')).toBeVisible()
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByText('2 of 12')).toBeVisible()
-  await page.getByText('Go-bag').click()
+  await expect(page.getByRole('link', { name: 'Go-bag: 2/12' })).toBeVisible()
+  await page.getByRole('link', { name: /^Go-bag/ }).click()
   await expect(page.getByLabel('Whistle')).toBeChecked()
 })
 
@@ -97,20 +165,20 @@ test('coming back to the app gets new weather, and a short forecast says where i
   await page.clock.install({ time: NOW })
   await mockWeather(page, NOW, RAIN)
   await page.goto('/')
-  await expect(page.getByText('Orange', { exact: true })).toBeVisible()
+  await expect(headline(page)).toHaveText('Heavy rain.')
   await page.clock.setSystemTime(NOW + 5 * 3_600_000)
   await mockWeather(page, NOW + 5 * 3_600_000, [0, 0, 0, 0])
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await expect(page.getByText('Below warning level')).toBeVisible()
+  await expect(headline(page)).toHaveText('Good time to pack.')
   await expect(page.getByText('This forecast ends at 11:00 PM.')).toBeVisible()
 })
 
 test('when storage is full, a go-bag tick says it will not be saved', async ({ page }) => {
   await withSettings(page)
   await page.goto('/')
-  await page.getByText('Go-bag').click()
+  await page.getByRole('link', { name: /^Go-bag/ }).click()
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError') } })
   await page.getByLabel('Whistle').check()
   await expect(page.getByText('Your changes will be lost when you close Silong.')).toBeVisible()
-  await expect(page.getByText('1 of 12')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Go-bag: 1/12' })).toBeVisible()
 })

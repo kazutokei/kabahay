@@ -1,5 +1,5 @@
-import { AlertsView } from '@/components/AlertsView'
+import { HomeView } from '@/components/HomeView'
 
 export default function Page() {
-  return <AlertsView />
+  return <HomeView />
 }

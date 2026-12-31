@@ -6,8 +6,9 @@ import { useKeepForecast } from '@/lib/forecast-store'
 import { htmlLang } from '@/lib/i18n'
 import { useKeepReports } from '@/lib/report-store'
 import { useOfflineReady } from '@/lib/offline-ready'
-import { LEGAL_VERSION, shouldOfferBisaya, useSettings } from '@/lib/settings'
+import { LEGAL_VERSION, useSettings } from '@/lib/settings'
 import { useSaveFailed } from '@/lib/storage-health'
+import { BisayaOffer } from './BisayaOffer'
 import { Header } from './Header'
 import { NavBar } from './NavBar'
 import { SettingsPanel } from './SettingsPanel'
@@ -85,25 +86,17 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
         <Header open={open} onSettings={() => setOpenPath(open ? null : path)} onPlace={changePlace} />
         <StatusLine />
+        {(!canSave || saveFailed) && (
+          <div role="alert" className="border-b border-line bg-card">
+            <p className="error mx-auto max-w-5xl px-4 py-2">{t('settings.cannotSave')}</p>
+          </div>
+        )}
         {open && <SettingsPanel onClose={() => setOpenPath(null)} onReplay={replay} />}
       </div>
       <NavBar only={touring ? (isTab(TOUR[step]) ? TOUR[step].target : '') : undefined} />
       {touring && <Tour step={step} onStep={setStep} onClose={endTour} />}
       <main inert={touring} className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-4 pb-28 md:gap-4 md:pt-6 md:pb-12">
-        {(!canSave || saveFailed) && <p role="alert" className="card error">{t('settings.cannotSave')}</p>}
-        {shouldOfferBisaya(settings) && (
-          <section className="card">
-            <h2 className="h2">{t('offer.title')}</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" className="btn btn-main" onClick={() => update({ lang: 'bisaya', bisayaOffered: true })}>
-                {t('offer.yes')}
-              </button>
-              <button type="button" className="btn btn-outline" onClick={() => update({ bisayaOffered: true })}>
-                {t('offer.no')}
-              </button>
-            </div>
-          </section>
-        )}
+        {path !== '/' && <BisayaOffer />}
         {children}
       </main>
     </>

@@ -18,7 +18,7 @@ export function Hotlines({ t }: { t: T }) {
             href={`tel:${number}`}
             className={`flex flex-col gap-1.5 rounded-md p-3 transition-colors ${
               number === '911'
-                ? 'bg-fg text-card dark:bg-[#f4f4f5] dark:text-[#09090b]'
+                ? 'bg-call text-white'
                 : 'border border-line bg-panel text-fg'
             }`}
           >
@@ -26,11 +26,11 @@ export function Hotlines({ t }: { t: T }) {
               <span className="title text-2xl tabular-nums">{number}</span>
               <Phone size={18} aria-hidden="true" />
             </span>
-            <span className="text-xs leading-snug font-semibold sm:text-sm">{t(`hot.${number}`)}</span>
+            <span className="text-sm leading-snug font-semibold">{t(`hot.${number}`)}</span>
           </a>
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted sm:text-sm">{t('hot.local')}</p>
+      <p className="mt-3 text-sm text-muted">{t('hot.local')}</p>
     </section>
   )
 }

@@ -5,7 +5,7 @@ import type { T } from '@/lib/i18n'
 export function Checklist({ t }: { t: T }) {
   const { done, toggle } = useChecklist()
   return (
-    <details className="card group">
+    <details id="go-bag" className="card group">
       <summary className="-m-4 block list-none rounded-lg p-4 [&::-webkit-details-marker]:hidden">
         <span className="flex items-center gap-2.5">
           <Backpack size={20} className="flex-none text-brand" aria-hidden="true" />
@@ -22,7 +22,7 @@ export function Checklist({ t }: { t: T }) {
       <ul className="mt-6 divide-y divide-line">
         {BAG.map((item) => (
           <li key={item}>
-            <label className="flex min-h-12 cursor-pointer items-center gap-3 py-1 text-[15px]">
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 py-1">
               <input type="checkbox" className="check" checked={done.includes(item)} onChange={(e) => toggle(item, e.target.checked)} />
               {t(`bag.${item}`)}
             </label>

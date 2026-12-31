@@ -114,7 +114,7 @@ test('deleting my data clears everything and starts over', async ({ page }) => {
   await page.goto('/')
   await setUp(page)
   await page.keyboard.press('Escape')
-  await page.getByText('Go-bag').click()
+  await page.getByRole('link', { name: /^Go-bag/ }).click()
   await page.getByLabel('Whistle').check()
   await page.getByRole('link', { name: 'Reports', exact: true }).click()
   await page.getByRole('button', { name: 'Report a problem' }).click()

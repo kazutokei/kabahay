@@ -18,6 +18,8 @@
 
 :root {
   color-scheme: light;
+  --body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --bg: #f3f6f8;
   --card: #ffffff;
   --fg: #0c1b2e;
@@ -59,7 +61,14 @@
   --mark: #ffffff;
 }
 
+/* Ultra-Lite uses the phone's own lettering, so nothing is downloaded. */
+[data-lite] {
+  --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: var(--body);
+}
+
 @theme inline {
+  --font-body: var(--body);
   --color-bg: var(--bg);
   --color-card: var(--card);
   --color-notice: var(--notice);
@@ -105,7 +114,7 @@
   body {
     background: var(--bg);
     color: var(--fg);
-    font-family: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--body);
   }
   button:not(:disabled),
   summary,
@@ -123,14 +132,41 @@
 
 @layer components {
   .title {
-    font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--display);
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.1;
   }
-  [data-lite] body,
-  [data-lite] .title {
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Reaches the edges of a phone screen. */
+  .bleed {
+    @apply -mx-4 -mt-4 md:mx-0 md:mt-0;
+  }
+  /* Room for the drawing: more on tall phones, and never less than the house needs. */
+  .hero {
+    --art: max(clamp(205px, 100svh - 480px, 310px), 58vw);
+    padding-bottom: var(--art);
+  }
+  .hero-art {
+    aspect-ratio: 360 / 240;
+  }
+  /* The sky stays plain behind the words, so rain and hills never cross them. */
+  .hero-words {
+    background: linear-gradient(var(--sky) calc(100% - 24px), transparent);
+  }
+  [data-lite] .hero-words {
+    background: none;
+  }
+  @media (min-width: 768px) {
+    .hero {
+      --art: 420px;
+    }
+  }
+  [data-lite] .hero {
+    padding-bottom: 1.5rem;
+  }
+  /* The white sheet that slides over the bottom of a picture. */
+  .panel {
+    @apply relative -mx-4 -mt-[18px] rounded-t-[18px] border-b border-line bg-card p-4 md:mx-0 md:mt-0 md:rounded-lg md:border;
   }
   /* Grows with the phone's text size, but never so much that it pushes 911 off a small screen. */
   .head-text {

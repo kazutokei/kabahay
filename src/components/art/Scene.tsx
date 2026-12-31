@@ -36,7 +36,7 @@ const LANDS: Record<ReturnType<typeof skyName>, Land> = {
 
 const RAIN = Array.from({ length: 170 }, (_, i) => `M${(i * 97) % 390} ${((i * 61) % 670) - 190}l-5 17`).join('')
 const NEIGHBORS = [[18, 322, 0.7], [52, 314, 0.6], [92, 320, 0.75], [268, 316, 0.6], [300, 320, 0.7], [332, 324, 0.6]]
-const STARS = [[30, 188], [84, 150], [132, 206], [176, 132], [214, 178], [252, 120], [330, 160], [306, 232], [60, 236]]
+const STARS = [[24, 236], [96, 222], [118, 252], [186, 230], [204, 258], [262, 226], [278, 250], [344, 222]]
 
 /**
  * The house under the weather. The sky behind it is painted by the page, so this holds only what stands in it.
@@ -64,10 +64,10 @@ export const Scene = memo(function Scene({ look }: { look: SceneLook }) {
           <feGaussianBlur stdDeviation="13" />
         </filter>
       </defs>
-      {clearDay && <circle data-part="sun" cx="286" cy="206" r="24" fill="#fff6dc" />}
+      {clearDay && <circle data-part="sun" cx="318" cy="262" r="21" fill="#fff6dc" />}
       {look.sky === 'clear' && look.night && (
         <>
-          <path data-part="moon" d="M296 186a22 22 0 1 0 12 38a18 18 0 1 1 -12 -38Z" fill="#f4ecd2" />
+          <path data-part="moon" d="M322 242a20 20 0 1 0 11 34.5a16.4 16.4 0 1 1 -11 -34.5Z" fill="#f4ecd2" />
           <g fill="#dfe8f3" opacity=".75">
             {STARS.map(([x, y]) => (
               <circle key={x} cx={x} cy={y} r="1.3" />
