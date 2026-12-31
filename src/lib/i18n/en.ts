@@ -136,6 +136,7 @@ export const en = {
   'report.flood': 'Flood',
   'report.power': 'Power',
   'report.water': 'Water supply',
+  'report.waterTab': 'Water',
   'report.road': 'Road',
   'report.depth': 'How deep is the flood?',
   'report.location': 'Street or landmark',

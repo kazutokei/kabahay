@@ -140,6 +140,7 @@ export const bisaya: Record<Key, Reviewed> = {
   'report.flood': draft('Baha'),
   'report.power': draft('Kuryente'),
   'report.water': draft('Suplay sa tubig'),
+  'report.waterTab': draft('Tubig'),
   'report.road': draft('Dalan'),
   'report.depth': draft('Unsa ka lawom ang baha?'),
   'report.location': draft('Dalan o landmark'),

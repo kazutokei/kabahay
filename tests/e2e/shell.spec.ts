@@ -121,7 +121,7 @@ test('large text at 360px does not hide 911', async ({ page }) => {
   for (const path of TABS) {
     await page.goto(path)
     await page.addStyleTag({ content: 'html { font-size: 200% }' })
-    if (path !== '/reports/') expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360)
     const items = await page.locator('header :is(a, button, h1)').evaluateAll((all) => all.map((el) => {
       const r = el.getBoundingClientRect()
       return { call: el.matches('a[href="tel:911"]'), left: r.left, right: r.right, cut: el.scrollWidth > el.clientWidth + 1 }

@@ -70,7 +70,7 @@ test('filters combine', async ({ page }) => {
   await expect(cards(page)).toHaveCount(2)
   await page.getByRole('radio', { name: 'Power' }).check()
   await expect(cards(page)).toHaveCount(1)
-  await page.getByRole('radio', { name: 'Water supply' }).check()
+  await page.getByRole('radio', { name: 'Water', exact: true }).check()
   await expect(page.getByText('No reports match these filters.')).toBeVisible()
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(cards(page).first()).toBeVisible()
@@ -143,4 +143,40 @@ test('two open tabs deliver one report once', async ({ page, context }) => {
     await expect(mine(tab)).toContainText('Synced (demo)')
     await expect(mine(tab)).toHaveCount(1)
   }
+})
+
+test('category tabs filter the list', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await expect(page.getByRole('radio', { name: 'All' })).toBeChecked()
+  await page.getByRole('radio', { name: 'Power' }).check()
+  await expect(cards(page)).toHaveCount(2)
+  for (const row of await cards(page).all()) await expect(row.getByRole('heading')).toHaveText('Power')
+})
+
+test('Report a problem is always in reach and covers nothing', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await withSettings(page, { mode: 'demo' })
+  await page.goto('/reports/')
+  await expect(cards(page).first()).toBeVisible()
+  const button = page.getByRole('button', { name: 'Report a problem' })
+  await expect(button).toBeInViewport({ ratio: 1 })
+  await page.getByText('Older reports (1)').click()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(button).toBeInViewport({ ratio: 1 })
+  const last = (await cards(page).last().getByRole('button', { name: /Subsided/ }).boundingBox())!
+  const report = (await button.boundingBox())!
+  const tabs = (await page.getByRole('navigation').boundingBox())!
+  expect(last.y + last.height).toBeLessThanOrEqual(report.y)
+  expect(report.y + report.height).toBeLessThanOrEqual(tabs.y)
+})
+
+test('a row says whose it is and how high the water is', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  const row = cards(page).filter({ hasText: 'Creekside homes' })
+  await expect(row).toContainText('Sample')
+  await expect(row).toContainText('Knee-deep')
+  await expect(row).toContainText('Not passable to light vehicles')
+  await expect(row.locator('[data-part="water"]')).toHaveCount(1)
 })
