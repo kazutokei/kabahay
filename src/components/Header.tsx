@@ -5,10 +5,16 @@ import { useSettings } from '@/lib/settings'
 import { ConnectionBar } from './ConnectionBar'
 import { Logo } from './Logo'
 import { PlaceBar } from './PlaceBar'
+import { LANGS } from './Welcome'
 import { YeroEdge } from './YeroEdge'
 
-const LANGS: [Lang, string][] = [['en', 'English'], ['taglish', 'Taglish'], ['bisaya', 'Bisaya']]
-const TITLES: Record<string, Key> = { '/shelters/': 'shelter.title', '/reports/': 'report.title', '/safe/': 'safe.title' }
+const TITLES: Record<string, Key> = {
+  '/shelters/': 'shelter.title',
+  '/reports/': 'report.title',
+  '/safe/': 'safe.title',
+  '/privacy/': 'legal.privacy',
+  '/terms/': 'legal.terms',
+}
 
 /** The roof: brand, page title and connection status. Everything else on the page sits under it. */
 export function Header({ open, onToggle }: { open: boolean; onToggle(): void }) {
@@ -27,7 +33,7 @@ export function Header({ open, onToggle }: { open: boolean; onToggle(): void }) 
               onChange={(e) => update({ lang: e.target.value as Lang, bisayaOffered: true })}
               className="select on-head-select ml-auto min-h-11 rounded-md bg-transparent pl-2 text-sm font-semibold"
             >
-              {LANGS.map(([value, label]) => (
+              {LANGS.map(({ value, label }) => (
                 <option key={value} value={value} className="bg-card text-fg">
                   {label}
                 </option>
@@ -35,6 +41,7 @@ export function Header({ open, onToggle }: { open: boolean; onToggle(): void }) 
             </select>
             <button
               type="button"
+              data-tour="settings"
               aria-label={t('settings.open')}
               aria-expanded={open}
               aria-controls={open ? 'settings' : undefined}
@@ -44,7 +51,7 @@ export function Header({ open, onToggle }: { open: boolean; onToggle(): void }) 
               <Gear size={20} aria-hidden="true" />
             </button>
           </div>
-          <div className="mt-2">
+          <div className="roof-body mt-2">
             {path === '/' && <PlaceBar />}
             {TITLES[path] && <h1 className="title text-[1.625rem] sm:text-[1.75rem]">{t(TITLES[path])}</h1>}
           </div>

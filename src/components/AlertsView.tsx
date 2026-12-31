@@ -37,7 +37,7 @@ export function AlertsView() {
           </Notice>
         )}
         {waiting ? (
-          <p role="status" className="card min-h-44 text-muted">
+          <p data-tour="now" role="status" className="card min-h-44 text-muted">
             {t('app.loading')}
           </p>
         ) : demo && forecast ? (

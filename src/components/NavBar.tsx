@@ -10,7 +10,8 @@ const TABS = [
   { href: '/safe/', key: 'nav.safe', Icon: CircleCheck },
 ] as const
 
-export function NavBar() {
+/** During the guide, `only` is the one tab that can be used. */
+export function NavBar({ only }: { only?: string }) {
   const { t } = useSettings()
   const path = usePathname().replace(/\/?$/, '/')
   return (
@@ -25,6 +26,8 @@ export function NavBar() {
             <Link
               key={href}
               href={href}
+              data-tour={href}
+              inert={only !== undefined && only !== href}
               aria-current={active ? 'page' : undefined}
               className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors md:min-h-12 md:flex-row md:gap-2 md:px-4 md:text-sm ${
                 active

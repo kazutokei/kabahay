@@ -15,6 +15,7 @@ test('all four tabs open from the navigation', async ({ page }) => {
 })
 
 test('choosing a Cebuano area offers Bisaya once and never switches by itself', async ({ page }) => {
+  await withSettings(page, { barangayChosen: false })
   await page.goto('/')
   await page.getByLabel('Choose your barangay').selectOption('lahug')
   await expect(page.getByRole('heading', { name: 'Brgy. Lahug, Cebu City' })).toBeVisible()

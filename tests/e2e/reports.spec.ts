@@ -59,7 +59,7 @@ test('mistakes are explained beside each field', async ({ page }) => {
   await expect(page.getByText('Choose a flood depth.')).toBeVisible()
   await expect(page.getByRole('radio', { name: /^Gutter-deep/ })).toBeFocused()
   await page.getByRole('radio', { name: /^Tire-deep/ }).check()
-  await expect(page.getByRole('form')).toContainText('Not passable to all vehicles')
+  await expect(page.getByRole('form')).toContainText('No vehicles can pass')
   await expect(mine(page)).toHaveCount(0)
 })
 

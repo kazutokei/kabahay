@@ -26,7 +26,7 @@ export function ConnectionBar() {
   if (offlineReady) items.push({ key: 'ready', text: t('conn.ready') })
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pt-2.5 pb-2 text-xs sm:text-sm">
+    <div data-tour="conn" className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pt-2.5 pb-2 text-xs sm:text-sm">
       <span role="status" aria-label={label} className="inline-flex items-center gap-1.5 font-semibold text-white">
         <Icon size={16} aria-hidden="true" />
         {label}

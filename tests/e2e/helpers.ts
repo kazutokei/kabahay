@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 export const DEFAULTS = {
-  barangayId: 'tumana', barangayChosen: true, lang: 'en', lite: false, theme: 'light', mode: 'live', bisayaOffered: false,
+  barangayId: 'tumana', barangayChosen: true, lang: 'en', lite: false, theme: 'light', mode: 'live', bisayaOffered: false, agreed: '2026-12-31', tourDone: true,
 }
 
 /** Start with saved settings. Later changes made in the app are kept across reloads. */

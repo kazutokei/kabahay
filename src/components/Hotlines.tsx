@@ -7,7 +7,7 @@ const NUMBERS = ['911', '143'] as const
 
 export function Hotlines({ t }: { t: T }) {
   return (
-    <section aria-labelledby="hotlines" className="card">
+    <section data-tour="call" aria-labelledby="hotlines" className="card">
       <h2 id="hotlines" className="h2">
         {t('hot.title')}
       </h2>

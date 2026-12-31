@@ -1,7 +1,9 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { t, type Lang, type T } from './i18n'
 import { BARANGAYS, getBarangay } from './places'
-import { SETTINGS_KEY } from './settings-key'
+import { LEGAL_VERSION, SETTINGS_KEY } from './settings-key'
+
+export { LEGAL_VERSION }
 
 export interface Settings {
   barangayId: string
@@ -11,8 +13,10 @@ export interface Settings {
   theme: 'light' | 'dark'
   mode: 'live' | 'demo'
   bisayaOffered: boolean
+  /** Date of the terms this person agreed to. Changing LEGAL_VERSION asks everyone again. */
+  agreed: string
+  tourDone: boolean
 }
-
 
 export const DEFAULTS: Settings = {
   barangayId: 'tumana',
@@ -22,6 +26,8 @@ export const DEFAULTS: Settings = {
   theme: 'light',
   mode: 'live',
   bisayaOffered: false,
+  agreed: '',
+  tourDone: false,
 }
 
 const isBool = (v: unknown) => typeof v === 'boolean'
@@ -34,6 +40,8 @@ const VALID: Record<keyof Settings, (v: unknown) => boolean> = {
   theme: oneOf('light', 'dark'),
   mode: oneOf('live', 'demo'),
   bisayaOffered: isBool,
+  agreed: (v) => typeof v === 'string',
+  tourDone: isBool,
 }
 
 export function parseSettings(raw: string | null): Settings {
@@ -96,7 +104,8 @@ const store = createSettingsStore(() => window.localStorage)
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => e.key === SETTINGS_KEY && store.reload())
 }
-const SERVER_STATE: State = { settings: DEFAULTS, canSave: true }
+// The finished pages show the app itself; layout.tsx hides it until setup when nothing is saved yet.
+const SERVER_STATE: State = { settings: { ...DEFAULTS, agreed: LEGAL_VERSION, tourDone: true }, canSave: true }
 
 export function useSettings() {
   const state = useSyncExternalStore(store.subscribe, store.get, () => SERVER_STATE)

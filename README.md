@@ -19,6 +19,8 @@ When a typhoon arrives, signal and power usually go first. Silong saves itself t
 - **Reports:** flood, power, water and road reports, with flood depth drawn to scale against a person.
 - **I'm Safe:** a ready-to-send message, plus a link to an 11 KB status card that needs no app.
 - **Ultra-Lite:** no map, brand font or decoration, for weak signal and low battery.
+- **First launch:** one short setup screen with 911 always in reach, then a 7-step guide that can be replayed from Settings.
+- **Your data:** a [Privacy Policy](src/app/privacy/page.tsx), [Terms](src/app/terms/page.tsx) and a "Delete my data" button.
 - **Storm Simulator:** a made-up Signal #3 typhoon, always marked as a demo.
 
 ## How a report survives losing signal
@@ -43,12 +45,12 @@ Compressed transfer from Silong's own server, measured with `npm run sizes` on 2
 
 | Page | First visit | Ultra-Lite |
 |---|---|---|
-| Alerts | 211.1 KB | 201.7 KB |
-| Shelters | 212.7 KB | 203.2 KB |
-| Reports | 211.1 KB | 201.6 KB |
-| I'm Safe | 210.6 KB | 201.2 KB |
+| Alerts | 216.4 KB | 207.0 KB |
+| Shelters | 218.0 KB | 208.6 KB |
+| Reports | 216.3 KB | 206.9 KB |
+| I'm Safe | 215.9 KB | 206.4 KB |
 
-Saving the whole app for offline use is 280.6 KB. The status card is 10.5 KB (4.0 KB compressed).
+Saving the whole app for offline use is 310.2 KB. The status card is 10.5 KB (4.0 KB compressed).
 
 ## Run it
 

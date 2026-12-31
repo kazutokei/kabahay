@@ -16,7 +16,7 @@ async function firstLoad(path, lite) {
   const context = await browser.newContext({ serviceWorkers: 'block' })
   await context.route((url) => url.port !== PORT, (route) => route.abort())
   await context.addInitScript((s) => localStorage.setItem('silong.settings.v1', JSON.stringify(s)), {
-    barangayId: 'tumana', barangayChosen: true, lang: 'en', lite, theme: 'light', mode: 'live', bisayaOffered: true,
+    barangayId: 'tumana', barangayChosen: true, lang: 'en', lite, theme: 'light', mode: 'live', bisayaOffered: true, agreed: '2026-12-31', tourDone: true,
   })
   const page = await context.newPage()
   const cdp = await context.newCDPSession(page)

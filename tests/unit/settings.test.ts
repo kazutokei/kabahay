@@ -18,6 +18,11 @@ describe('saved settings', () => {
     })
   })
 
+  test('an unreadable agreement counts as not agreed', () => {
+    expect(parseSettings('{"agreed":true,"tourDone":"yes"}')).toEqual(DEFAULTS)
+    expect(DEFAULTS.agreed).toBe('')
+  })
+
   test('survive a reload', () => {
     const storage = memory()
     createSettingsStore(() => storage).update({ lite: true })

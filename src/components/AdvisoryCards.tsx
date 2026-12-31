@@ -67,7 +67,7 @@ interface AdviceItem {
 /** The two numbers that matter, side by side, then what to do about them. */
 function Now({ tiles, advice }: { tiles: ReactNode; advice: AdviceItem[] }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-card">
+    <div data-tour="now" className="overflow-hidden rounded-lg border border-line bg-card">
       <div className="grid grid-cols-2 gap-[2px] bg-card">{tiles}</div>
       <ul className="divide-y divide-line px-4">
         {advice.map(({ text, Icon }) => (
@@ -83,7 +83,7 @@ function Now({ tiles, advice }: { tiles: ReactNode; advice: AdviceItem[] }) {
 
 export function NoForecast({ title, t, onRefresh, loading }: { title: string; t: T; onRefresh?: () => void; loading?: boolean }) {
   return (
-    <section aria-label={title} className="card">
+    <section data-tour="now" aria-label={title} className="card">
       <h2 className="h2">{t('rain.unknown')}</h2>
       <p className="mt-1.5 text-sm text-muted">{t('rain.unknownHelp')}</p>
       {onRefresh && (

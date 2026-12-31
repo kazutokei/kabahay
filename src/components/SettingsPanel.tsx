@@ -1,10 +1,17 @@
 import { X } from 'lucide-react'
+import Link from 'next/link'
+import { useState } from 'react'
+import { eraseMyData } from '@/lib/erase'
 import { useSettings } from '@/lib/settings'
 import { BarangaySelect } from './BarangaySelect'
 import { Toggle } from './Toggle'
 
-export function SettingsPanel({ onClose }: { onClose(): void }) {
+export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay(): void }) {
   const { settings, update, t } = useSettings()
+  const [deleting, setDeleting] = useState<'no' | 'asking' | 'failed'>('no')
+  // A full reload, so nothing already read into memory survives.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  const erase = () => eraseMyData().then(() => window.location.assign('/'), () => setDeleting('failed'))
   return (
     <section id="settings" aria-label={t('settings.open')} className="border-b-2 border-line bg-card">
       <div className="mx-auto max-w-5xl px-4 py-4">
@@ -41,6 +48,39 @@ export function SettingsPanel({ onClose }: { onClose(): void }) {
             on={settings.mode === 'demo'}
             onChange={(on) => update({ mode: on ? 'demo' : 'live' })}
           />
+        </div>
+        <div className="mt-2 border-t border-line pt-3">
+          <button type="button" className="btn w-full sm:w-auto" onClick={onReplay}>
+            {t('settings.replay')}
+          </button>
+          <div className="mt-1 flex flex-wrap gap-x-5">
+            <Link href="/privacy/" className="link" onClick={onClose}>
+              {t('legal.privacy')}
+            </Link>
+            <Link href="/terms/" className="link" onClick={onClose}>
+              {t('legal.terms')}
+            </Link>
+            {deleting === 'no' && (
+              <button type="button" className="link" onClick={() => setDeleting('asking')}>
+                {t('settings.delete')}
+              </button>
+            )}
+          </div>
+          {deleting !== 'no' && (
+            <div role="alert" className="mt-2 rounded-md border border-line p-3">
+              <p>{t(deleting === 'failed' ? 'settings.deleteFailed' : 'settings.deleteHelp')}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className="btn btn-outline" onClick={() => setDeleting('no')}>
+                  {t('report.cancel')}
+                </button>
+                {deleting === 'asking' && (
+                  <button type="button" className="btn bg-alert-red text-white" onClick={() => void erase()}>
+                    {t('settings.deleteYes')}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

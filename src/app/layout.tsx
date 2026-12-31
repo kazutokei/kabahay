@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Shell } from '@/components/Shell'
-import { SETTINGS_KEY } from '@/lib/settings-key'
+import { LEGAL_VERSION, SETTINGS_KEY } from '@/lib/settings-key'
 import './globals.css'
 
 const TITLE = 'Silong: typhoon help that works offline'
@@ -17,8 +17,9 @@ export const metadata: Metadata = {
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0B47C2' }
 
+// data-new keeps the app hidden until the setup screen is ready.
 // Applies saved theme, Ultra-Lite and language before first paint, so nothing flashes.
-const EARLY = `try{var s=JSON.parse(localStorage.getItem('${SETTINGS_KEY}')||'{}'),r=document.documentElement;if(s.theme==='dark')r.dataset.theme='dark';if(s.lite===true)r.setAttribute('data-lite','');r.lang={taglish:'fil',bisaya:'ceb'}[s.lang]||'en'}catch(e){}`
+const EARLY = `try{var s=JSON.parse(localStorage.getItem('${SETTINGS_KEY}')||'{}'),r=document.documentElement;if(s.theme==='dark')r.dataset.theme='dark';if(s.lite===true)r.setAttribute('data-lite','');if(s.agreed!=='${LEGAL_VERSION}')r.setAttribute('data-new','');r.lang={taglish:'fil',bisaya:'ceb'}[s.lang]||'en'}catch(e){}`
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
