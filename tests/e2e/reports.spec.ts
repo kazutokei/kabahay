@@ -130,6 +130,10 @@ test('a saved report is confirmed and shown, even if a filter would hide it', as
   await writeReport(page)
   await expect(page.getByText('Report saved.')).toBeFocused()
   await expect(mine(page)).toHaveCount(1)
+  const still = mine(page).getByRole('button', { name: /Still happening/ })
+  await still.click()
+  await expect(still).toContainText('1')
+  await expect(still).toBeFocused()
 })
 
 test('two open tabs deliver one report once', async ({ page, context }) => {

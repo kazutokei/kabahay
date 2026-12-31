@@ -21,8 +21,9 @@ test('shows offline when the internet does not answer, even though the app files
 
 test('offers no card link while Silong has no public address', async ({ page }) => {
   await page.goto('/safe/')
+  await page.getByRole('radio', { name: 'Safe at home' }).check()
   await page.getByLabel('Your name').fill('Ana')
-  await page.getByRole('button', { name: 'Create message' }).click()
+  await page.getByRole('button', { name: 'Tell my family' }).click()
   await expect(page.locator('#safe-output')).toHaveValue(/Ana/)
   await expect(page.getByRole('button', { name: 'Copy message' })).toBeVisible()
   await expect(page.locator('a[href*="card.html"]')).toHaveCount(0)

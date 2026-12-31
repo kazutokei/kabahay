@@ -7,13 +7,12 @@
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #eef2f7;
+        --bg: #f3f6f8;
         --card: #ffffff;
-        --fg: #0b1220;
-        --muted: #4a5568;
-        --line: #d1dae6;
-        --head: #0b47c2;
-        --rib: #093ea9;
+        --fg: #0c1b2e;
+        --muted: #4b5b6e;
+        --line: #d5dde5;
+        --head: #0c1b2e;
         --warn-bg: #fef3c7;
         --warn-fg: #451a03;
         --warn-line: #eab308;
@@ -31,12 +30,10 @@
         }
       }
       body[data-tone='safe'] {
-        --head: #047857;
-        --rib: #036148;
+        --head: #14754a;
       }
       body[data-tone='help'] {
-        --head: #dc2626;
-        --rib: #b91c1c;
+        --head: #c9252d;
       }
       * {
         box-sizing: border-box;
@@ -49,9 +46,7 @@
       }
       header {
         color: #fff;
-        background:
-          linear-gradient(180deg, var(--head) 0%, var(--head) 40%, transparent 100%),
-          repeating-linear-gradient(90deg, var(--rib) 0, var(--head) 14px, var(--rib) 28px);
+        background: var(--head);
       }
       .wrap {
         max-width: 34rem;
@@ -68,20 +63,15 @@
       }
       h1 {
         margin: 12px 0 4px;
-        font-size: 24px;
+        font-size: 28px;
         line-height: 1.2;
         font-weight: 800;
         overflow-wrap: anywhere;
       }
-      .yero {
-        display: block;
-        width: 100%;
-        height: 8px;
-      }
       .card {
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 14px;
         padding: 16px;
       }
       .rows {
@@ -99,10 +89,8 @@
         border-bottom: 0;
       }
       .k {
-        font-size: 12px;
+        font-size: 14px;
         font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
         color: var(--muted);
       }
       .v {
@@ -115,7 +103,7 @@
       .warn {
         margin: 0 0 14px;
         padding: 10px 12px;
-        border-radius: 6px;
+        border-radius: 10px;
         border: 1px solid var(--warn-line);
         background: var(--warn-bg);
         color: var(--warn-fg);
@@ -125,7 +113,7 @@
       .rescue {
         margin: 0 0 14px;
         padding: 12px;
-        border-radius: 6px;
+        border-radius: 10px;
         border: 1px solid rgba(220, 38, 38, 0.35);
         background: rgba(220, 38, 38, 0.08);
       }
@@ -139,9 +127,9 @@
         align-items: center;
         justify-content: center;
         min-height: 48px;
-        border-radius: 6px;
-        background: var(--fg);
-        color: var(--card);
+        border-radius: 10px;
+        background: #c9252d;
+        color: #fff;
         font-weight: 800;
         text-decoration: none;
       }
@@ -151,7 +139,7 @@
       }
       footer {
         margin-top: 12px;
-        font-size: 12px;
+        font-size: 14px;
         color: var(--muted);
         text-align: center;
       }
@@ -163,26 +151,13 @@
         <div class="brand">
           <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
             <path d="M5 39 L25 13 L59 39" stroke="currentColor" stroke-width="10" stroke-linejoin="miter" />
-            <circle cx="29" cy="47" r="8" fill="currentColor" />
+            <circle cx="29" cy="47" r="8" fill="#ffc24a" />
           </svg>
           <span>Silong</span>
         </div>
         <h1 id="headline">Silong</h1>
       </div>
     </header>
-    <svg class="yero" aria-hidden="true">
-      <defs>
-        <linearGradient id="yr">
-          <stop offset="0" stop-color="var(--rib)" />
-          <stop offset="0.5" stop-color="var(--head)" />
-          <stop offset="1" stop-color="var(--rib)" />
-        </linearGradient>
-        <pattern id="yp" width="28" height="8" patternUnits="userSpaceOnUse">
-          <path d="M0 0H28V5C22.5 5 19.5 8 14 8S5.5 5 0 5Z" fill="url(#yr)" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="8" fill="url(#yp)" />
-    </svg>
     <main class="wrap">
       <div id="app" class="card"></div>
       <footer>Silong: typhoon help that works offline</footer>

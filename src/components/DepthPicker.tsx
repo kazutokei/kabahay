@@ -1,4 +1,5 @@
 import type { T } from '@/lib/i18n'
+import { scrollOnShow } from '@/lib/on-show'
 import { DEPTHS, FLOOD, type FloodDepth } from '@/lib/reports'
 import { Danger } from './Danger'
 import { Gauge } from './Drawings'
@@ -42,7 +43,7 @@ export function DepthPicker({ value, onChange, error, t }: { value?: FloodDepth;
       </div>
       {(value === 'chest' || value === 'waist') && (
         // Brought into view, because it may appear below the edge of a short screen.
-        <div key={value} ref={(el) => el?.scrollIntoView({ block: 'nearest' })} className="scroll-mb-40">
+        <div key={value} ref={scrollOnShow} className="scroll-mb-40">
           <Danger t={t} />
         </div>
       )}

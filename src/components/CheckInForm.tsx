@@ -1,5 +1,5 @@
 'use client'
-import { AlertTriangle, Building2, Check, Copy, ExternalLink, House, Pencil, Phone, Share2 } from 'lucide-react'
+import { Check, ChevronDown, Copy, ExternalLink, Pencil, Phone, Share2 } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import {
   CHECKIN_LIMITS,
@@ -11,17 +11,18 @@ import {
   type CheckInErrors,
   type SafetyStatus,
 } from '@/lib/checkin'
+import type { T } from '@/lib/i18n'
 import type { CardKey } from '@/lib/i18n/card'
+import { focusOnShow } from '@/lib/on-show'
 import { siteOrigin } from '@/lib/native'
 import { placeName } from '@/lib/places'
 import { useSettings } from '@/lib/settings'
 import { manilaDateTime } from '@/lib/time'
+import { CheckInArt } from './Drawings'
 import { Field } from './Field'
 import { Notice } from './Notice'
-import { YeroEdge } from './YeroEdge'
 
 const NAME_KEY = 'silong.name.v1'
-const STATUS_ICON = { safe_home: House, evacuation_center: Building2, need_assistance: AlertTriangle } as const
 const HEADLINE: Record<SafetyStatus, CardKey> = {
   safe_home: 'card.safeHome',
   evacuation_center: 'card.evac',
@@ -57,9 +58,12 @@ export function CheckInForm() {
   const savedName = useSyncExternalStore(noopSubscribe, readSavedName, () => '')
   const [typedName, setTypedName] = useState<string | null>(null)
   const [place, setPlace] = useState<string | null>(null)
-  const [status, setStatus] = useState<SafetyStatus>('safe_home')
+  const [status, setStatus] = useState<SafetyStatus | null>(null)
   const [battery, setBattery] = useState('')
   const [note, setNote] = useState('')
+  const [chooseError, setChooseError] = useState(false)
+  const [changing, setChanging] = useState(false)
+  const [more, setMore] = useState(false)
   const [errors, setErrors] = useState<CheckInErrors>({})
   const [created, setCreated] = useState<CheckIn | null>(null)
   const [feedback, setFeedback] = useState<'copied' | 'linkCopied' | 'copyFailed' | null>(null)
@@ -100,6 +104,10 @@ export function CheckInForm() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (!status) {
+      setChooseError(true)
+      return document.getElementById('safe-status')?.focus()
+    }
     const trimmedBatt = battery.trim()
     const parsedBatt = trimmedBatt === '' ? undefined : Number(trimmedBatt)
     const candidate: CheckIn = {
@@ -114,11 +122,17 @@ export function CheckInForm() {
     const found = validateCheckIn(candidate)
     setErrors(found)
     const first = (['name', 'place', 'battery', 'note'] as const).find((k) => found[k])
-    if (first) return document.getElementById(`safe-${first}`)?.focus()
+    if (first) {
+      if (first === 'battery' || first === 'note') setMore(true)
+      // The field may be inside a part that is only now opening.
+      return requestAnimationFrame(() => document.getElementById(`safe-${first}`)?.focus())
+    }
     saveName(candidate.name)
     setCreated(candidate)
     setFeedback(null)
     setShowLinkBox(false)
+    setChanging(false)
+    window.scrollTo(0, 0)
   }
 
   if (created) {
@@ -150,195 +164,229 @@ export function CheckInForm() {
     }
 
     return (
-      <div className="mx-auto grid w-full max-w-2xl gap-4">
-        <section className="overflow-hidden rounded-lg border border-line bg-card">
-          <div className={`${help ? 'roof-help' : 'roof-safe'} px-4 pt-4 pb-3 text-white`}>
-            <p className="label-xs">{manilaDateTime(liveCheckIn.at)}</p>
-            <h2 className="title mt-1 text-2xl">{t(HEADLINE[liveCheckIn.status], { name: liveCheckIn.name })}</h2>
-            <p className="mt-1 text-sm text-white/90">{liveCheckIn.place}</p>
+      <section className="mx-auto w-full max-w-2xl">
+        <div className={`bleed px-4 pt-4 pb-9 text-white md:rounded-t-lg md:px-6 ${help ? 'bg-call' : 'bg-[#14754a]'}`}>
+          <p className="font-medium">{manilaDateTime(liveCheckIn.at)}</p>
+          <h2 ref={focusOnShow} tabIndex={-1} className="title mt-1 text-[1.875rem] wrap-anywhere outline-none">
+            {t(HEADLINE[liveCheckIn.status], { name: liveCheckIn.name })}
+          </h2>
+          <p className="mt-1.5 text-lg wrap-anywhere">{liveCheckIn.place}</p>
+        </div>
+        <div className="panel grid gap-4 md:rounded-t-none">
+          {help && <CallFirst t={t} />}
+
+          <div>
+            <label htmlFor="safe-output" className="mb-1.5 block text-sm font-semibold">
+              {t('safe.message')}
+            </label>
+            <textarea
+              id="safe-output"
+              ref={msgRef}
+              readOnly
+              rows={4}
+              value={msg}
+              onFocus={(e) => e.currentTarget.select()}
+              className="field bg-bg py-2.5 font-medium"
+            />
           </div>
-          <YeroEdge tone={help ? 'help' : 'safe'} />
 
-          <div className="grid gap-4 p-4">
-            {help && (
-              <div className="rounded-md border border-alert-red/35 bg-alert-red/10 p-3">
-                <p className="mb-2 text-sm font-bold">{t('card.noRescue')}</p>
-                <a href="tel:911" className="btn btn-call w-full sm:w-auto">
-                  <Phone size={18} aria-hidden="true" />
-                  {t('call.911')}
-                </a>
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="safe-output" className="mb-1.5 block text-sm font-semibold">
-                {t('safe.message')}
-              </label>
-              <textarea
-                id="safe-output"
-                ref={msgRef}
-                readOnly
-                rows={4}
-                value={msg}
-                onFocus={(e) => e.currentTarget.select()}
-                className="field bg-bg py-2.5 font-medium"
-              />
-            </div>
-
-            <div className="grid gap-2 sm:grid-cols-2">
-              <button type="button" className="btn btn-main" onClick={() => void copyText(msg, 'copied')}>
-                {feedback === 'copied' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-                {t('safe.copy')}
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button type="button" className="btn btn-main text-lg" onClick={() => void copyText(msg, 'copied')}>
+              {feedback === 'copied' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+              {t('safe.copy')}
+            </button>
+            {cardUrl && (
+              <button type="button" className="btn btn-outline" onClick={() => void copyText(cardUrl, 'linkCopied')}>
+                <Share2 size={18} aria-hidden="true" />
+                {t('safe.share')}
               </button>
-              {cardUrl && (
-                <button type="button" className="btn btn-outline" onClick={() => void copyText(cardUrl, 'linkCopied')}>
-                  <Share2 size={18} aria-hidden="true" />
-                  {t('safe.share')}
-                </button>
-              )}
-            </div>
-
-            <p role="status" aria-live="polite" className={feedback === 'copyFailed' ? 'error' : feedback ? 'text-sm font-semibold text-safe' : 'sr-only'}>
-              {feedback && t(`safe.${feedback}`)}
-            </p>
-
-            {showLinkBox && cardUrl && (
-              <input
-                ref={linkRef}
-                readOnly
-                aria-label={t('safe.share')}
-                value={cardUrl}
-                onFocus={(e) => e.currentTarget.select()}
-                className="field bg-bg text-sm"
-              />
             )}
+          </div>
 
-            {cardUrl && <Notice>
+          <p
+            role="status"
+            aria-live="polite"
+            className={feedback === 'copyFailed' ? 'error' : feedback ? 'font-semibold text-[#14754a] dark:text-[#6ee7b7]' : 'sr-only'}
+          >
+            {feedback && t(`safe.${feedback}`)}
+          </p>
+
+          {showLinkBox && cardUrl && (
+            <input
+              ref={linkRef}
+              readOnly
+              aria-label={t('safe.share')}
+              value={cardUrl}
+              onFocus={(e) => e.currentTarget.select()}
+              className="field bg-bg text-sm"
+            />
+          )}
+
+          {cardUrl && (
+            <Notice>
               <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <p className="font-semibold">{t('safe.linkWarning')}</p>
-                <a href={cardUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4 sm:-my-2">
+                <a
+                  href={cardUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4 sm:-my-2"
+                >
                   {t('safe.preview')}
                   <ExternalLink size={15} className="flex-none" aria-hidden="true" />
                 </a>
               </div>
-            </Notice>}
+            </Notice>
+          )}
 
-            <div className="flex justify-start border-t border-line pt-3">
-              <button type="button" className="btn btn-outline" onClick={() => setCreated(null)}>
-                <Pencil size={16} aria-hidden="true" />
-                {t('safe.edit')}
-              </button>
-            </div>
+          <div className="flex justify-start border-t border-line pt-3">
+            <button type="button" className="btn btn-outline" onClick={() => setCreated(null)}>
+              <Pencil size={16} aria-hidden="true" />
+              {t('safe.edit')}
+            </button>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     )
   }
 
+  const help = status === 'need_assistance'
+  const askName = changing || !savedName
   return (
-    <form aria-label={t('safe.title')} noValidate onSubmit={submit} className="card mx-auto grid w-full max-w-2xl gap-4">
-      <Field id="safe-name" label={t('safe.name')} error={messageError('name')}>
-        <input
-          id="safe-name"
-          className="field"
-          maxLength={CHECKIN_LIMITS.name}
-          autoComplete="name"
-          aria-invalid={!!errors.name}
-          aria-describedby="safe-name-error"
-          value={name}
-          onChange={(e) => {
-            setTypedName(e.target.value)
-            clearError('name')
-          }}
-        />
-      </Field>
-
-      <Field id="safe-place" label={t('safe.place')} error={messageError('place')}>
-        <input
-          id="safe-place"
-          className="field"
-          maxLength={CHECKIN_LIMITS.place}
-          autoComplete="off"
-          aria-invalid={!!errors.place}
-          aria-describedby="safe-place-error"
-          value={currentPlace}
-          onChange={(e) => {
-            setPlace(e.target.value)
-            clearError('place')
-          }}
-        />
-      </Field>
-
-      <fieldset>
-        <legend className="mb-1.5 text-sm font-semibold">{t('safe.status')}</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {SAFETY_STATUSES.map((s) => {
-            const Icon = STATUS_ICON[s]
-            const danger = s === 'need_assistance'
-            return (
-              <label
-                key={s}
-                className={`pick min-h-14 justify-start rounded-md px-3 py-2.5 text-sm sm:min-h-20 sm:flex-col sm:justify-center sm:text-center ${
-                  danger ? 'has-[:checked]:border-alert-red has-[:checked]:bg-alert-red has-[:checked]:text-white' : ''
-                }`}
-              >
-                <input type="radio" name="safe-status" checked={status === s} onChange={() => setStatus(s)} />
-                <Icon size={20} className="flex-none" aria-hidden="true" />
-                <span>{t(`safe.${s}`)}</span>
-              </label>
-            )
-          })}
+    <form aria-label={t('safe.title')} noValidate onSubmit={submit} className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+      <fieldset aria-describedby="safe-status-error">
+        <legend>
+          <h2 className="title text-[1.875rem]">{t('safe.status')}</h2>
+        </legend>
+        <p id="safe-status-error" role="alert" className="error mt-1 text-base">
+          {chooseError && t('safe.chooseError')}
+        </p>
+        <div className="mt-2.5 grid gap-3">
+          {SAFETY_STATUSES.map((s, i) => (
+            <label key={s} className={`choice ${s === 'need_assistance' ? 'bg-[#7d1f27]' : 'bg-navy'}`}>
+              <span className="absolute inset-0">
+                <CheckInArt status={s} />
+              </span>
+              <input
+                type="radio"
+                id={i ? undefined : 'safe-status'}
+                name="safe-status"
+                checked={status === s}
+                onChange={() => {
+                  setStatus(s)
+                  setChooseError(false)
+                }}
+              />
+              <span className="title relative max-w-[55%] text-[1.375rem] lite:max-w-none">{t(`safe.${s}`)}</span>
+              <span className="mark" aria-hidden="true" />
+            </label>
+          ))}
         </div>
       </fieldset>
 
-      {status === 'need_assistance' && (
-        <div className="rounded-md border border-alert-red/35 bg-alert-red/10 p-3">
-          <p className="mb-2 text-sm font-bold">{t('card.noRescue')}</p>
-          <a href="tel:911" className="btn btn-call w-full sm:w-auto">
-            <Phone size={18} aria-hidden="true" />
-            {t('call.911')}
-          </a>
+      {help && <CallFirst t={t} />}
+
+      {askName && (
+        <Field id="safe-name" label={t('safe.name')} error={messageError('name')}>
+          <input
+            id="safe-name"
+            className="field"
+            maxLength={CHECKIN_LIMITS.name}
+            autoComplete="name"
+            aria-invalid={!!errors.name}
+            aria-describedby="safe-name-error"
+            value={name}
+            onChange={(e) => {
+              setTypedName(e.target.value)
+              clearError('name')
+            }}
+          />
+        </Field>
+      )}
+      {changing ? (
+        <Field id="safe-place" label={t('safe.place')} error={messageError('place')}>
+          <input
+            id="safe-place"
+            className="field"
+            maxLength={CHECKIN_LIMITS.place}
+            autoComplete="off"
+            aria-invalid={!!errors.place}
+            aria-describedby="safe-place-error"
+            value={currentPlace}
+            onChange={(e) => {
+              setPlace(e.target.value)
+              clearError('place')
+            }}
+          />
+        </Field>
+      ) : (
+        <div className="flex items-center justify-between gap-3">
+          <p className="min-w-0 wrap-anywhere">{askName ? currentPlace : `${name}, ${currentPlace}`}</p>
+          <button type="button" className="link flex-none" onClick={() => setChanging(true)}>
+            {t('place.change')}
+          </button>
         </div>
       )}
 
-      <Field id="safe-battery" label={t('safe.battery')} error={messageError('battery')}>
-        <input
-          id="safe-battery"
-          type="text"
-          inputMode="numeric"
-          className="field tabular-nums sm:max-w-44"
-          maxLength={3}
-          autoComplete="off"
-          aria-invalid={!!errors.battery}
-          aria-describedby="safe-battery-error"
-          value={battery}
-          onChange={(e) => {
-            batteryTouched.current = true
-            setBattery(e.target.value)
-            clearError('battery')
-          }}
-        />
-      </Field>
+      <details open={more} onToggle={(e) => setMore(e.currentTarget.open)} className="group border-y border-line">
+        <summary className="flex min-h-12 list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
+          {t('safe.more')}
+          {battery && !more && <span className="font-normal text-muted">{t('msg.battery', { n: battery })}</span>}
+          <ChevronDown size={20} className="ml-auto flex-none text-muted group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="grid gap-3 pt-1 pb-4">
+          <Field id="safe-battery" label={t('safe.battery')} error={messageError('battery')}>
+            <input
+              id="safe-battery"
+              type="text"
+              inputMode="numeric"
+              className="field tabular-nums sm:max-w-44"
+              maxLength={3}
+              autoComplete="off"
+              aria-invalid={!!errors.battery}
+              aria-describedby="safe-battery-error"
+              value={battery}
+              onChange={(e) => {
+                batteryTouched.current = true
+                setBattery(e.target.value)
+                clearError('battery')
+              }}
+            />
+          </Field>
+          <Field id="safe-note" label={t('safe.note')} error={messageError('note')}>
+            <textarea
+              id="safe-note"
+              className="field py-2"
+              rows={2}
+              maxLength={CHECKIN_LIMITS.note}
+              aria-invalid={!!errors.note}
+              aria-describedby="safe-note-error"
+              value={note}
+              onChange={(e) => {
+                setNote(e.target.value)
+                clearError('note')
+              }}
+            />
+          </Field>
+        </div>
+      </details>
 
-      <Field id="safe-note" label={t('safe.note')} error={messageError('note')}>
-        <textarea
-          id="safe-note"
-          className="field py-2"
-          rows={2}
-          maxLength={CHECKIN_LIMITS.note}
-          aria-invalid={!!errors.note}
-          aria-describedby="safe-note-error"
-          value={note}
-          onChange={(e) => {
-            setNote(e.target.value)
-            clearError('note')
-          }}
-        />
-      </Field>
-
-      <button type="submit" className="btn btn-main w-full sm:w-auto sm:justify-self-start sm:px-6">
-        {t('safe.create')}
+      <button type="submit" className={`btn title text-lg ${help ? 'btn-line min-h-14' : 'btn-main in-reach'}`}>
+        {t(help ? 'safe.tellHelp' : 'safe.tell')}
       </button>
     </form>
+  )
+}
+
+/** For someone in danger, calling comes before any message. */
+function CallFirst({ t }: { t: T }) {
+  return (
+    <div>
+      <a href="tel:911" className="btn title min-h-15 w-full bg-call text-xl text-white">
+        <Phone size={22} aria-hidden="true" />
+        {t('call.911')}
+      </a>
+      <p className="mt-2 font-semibold">{t('card.noRescue')}</p>
+    </div>
   )
 }

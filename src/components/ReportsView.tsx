@@ -2,6 +2,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useNow } from '@/lib/clock'
+import { focusOnShow } from '@/lib/on-show'
 import { useReports } from '@/lib/report-store'
 import { CATEGORIES, freshness, type Category, type NewReport, type Report } from '@/lib/reports'
 import { useSettings } from '@/lib/settings'
@@ -76,7 +77,7 @@ export function ReportsView() {
       )}
 
       {saved && (
-        <p ref={(el) => el?.focus()} tabIndex={-1} role="status" className="card font-semibold">
+        <p ref={focusOnShow} tabIndex={-1} role="status" className="card font-semibold">
           {t('report.saved')}
         </p>
       )}
