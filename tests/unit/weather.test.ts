@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, test, vi } from 'vitest'
 import { demoForecast } from '@/lib/demo'
-import { getBarangay } from '@/lib/places'
+import { getTown } from '@/lib/places'
 import { clockLooksWrong, estimateLevel, isStale, loadForecast, nextHours, parseForecast, rainLevel } from '@/lib/weather'
 
 const HOUR = 3_600_000
@@ -80,14 +80,14 @@ describe('forecast', () => {
 })
 
 describe('loading', () => {
-  const lahug = getBarangay('lahug')
+  const lahug = getTown('lahug')
 
-  test('sends the barangay position and saves the reply for later', async () => {
+  test('sends the position of the town and saves the reply for later', async () => {
     const fetchFn = ok(reply(rain24))
     expect((await loadForecast(lahug, now, fetchFn)).source).toBe('fresh')
     const url = new URL(fetchFn.mock.calls[0][0])
     expect(url.origin).toBe('https://api.open-meteo.com')
-    expect(url.searchParams.get('latitude')).toBe('10.3309')
+    expect(url.searchParams.get('latitude')).toBe(String(lahug.lat))
     expect(url.searchParams.get('forecast_days')).toBe('3')
     const saved = await loadForecast(lahug, now + HOUR, vi.fn().mockRejectedValue(new TypeError('offline')))
     expect(saved.source).toBe('saved')
@@ -99,8 +99,8 @@ describe('loading', () => {
     expect((await loadForecast(lahug, now, ok({ hourly: {} }))).source).toBe('saved')
   })
 
-  test('never shows another barangay its neighbor’s forecast', async () => {
-    const result = await loadForecast(getBarangay('ermita'), now, vi.fn().mockRejectedValue(new TypeError('offline')))
+  test('never shows another town its neighbor’s forecast', async () => {
+    const result = await loadForecast(getTown('ermita'), now, vi.fn().mockRejectedValue(new TypeError('offline')))
     expect(result).toEqual({ forecast: null, source: 'none' })
   })
 })

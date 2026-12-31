@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { pickOption, withSettings } from './helpers'
+import { pickTown, withSettings } from './helpers'
 import { mockWeather } from './weather-mock'
 
 /** Words that stick out of their box, their picture or the screen. */
@@ -51,7 +51,7 @@ for (const lang of ['en', 'taglish', 'bisaya'] as const) {
       await page.locator('main form [type="submit"]').click()
       await page.waitForTimeout(500)
       await fits(page, 'where is home, with its error')
-      await pickOption(page.locator('#setup-place'), 'ermita')
+      await pickTown(page.locator('#setup-place'), 'Manila, Metro Manila')
       await page.locator('main form [type="submit"]').click()
       await page.waitForTimeout(500)
       await fits(page, 'before you start')

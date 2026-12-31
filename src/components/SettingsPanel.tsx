@@ -5,10 +5,12 @@ import { eraseMyData, StillShared } from '@/lib/erase'
 import type { Lang } from '@/lib/i18n'
 import { BASE } from '@/lib/native'
 import { useSettings, useTheme } from '@/lib/settings'
-import { BarangaySelect } from './BarangaySelect'
+import { BarangayField } from './BarangayField'
 import { Chips } from './Chips'
 import { Disclosure } from './Disclosure'
+import { Field } from './Field'
 import { Toggle } from './Toggle'
+import { TownPicker } from './TownPicker'
 import { LANGS } from './Welcome'
 
 export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay(): void }) {
@@ -32,14 +34,12 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <label htmlFor="settings-barangay" className="mb-1 block text-sm font-semibold">
-          {t('settings.barangay')}
-        </label>
-        <BarangaySelect
-          id="settings-barangay"
-          value={settings.barangayId}
-          onChange={(barangayId) => update({ barangayId, barangayChosen: true })}
-        />
+        <div className="grid items-start gap-x-6 gap-y-4 md:grid-cols-2">
+          <Field id="settings-town" label={t('town.label')}>
+            <TownPicker id="settings-town" value={settings.town} onChange={(town) => town !== settings.town && update({ town, townChosen: true, barangay: '' })} />
+          </Field>
+          <BarangayField id="settings-barangay" />
+        </div>
         <div className="mt-4">
           <Chips<Lang> name="lang" legend={t('settings.language')} options={LANGS} value={settings.lang} onChange={(lang) => update({ lang, bisayaOffered: true })} />
         </div>

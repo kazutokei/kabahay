@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import type { Barangay } from './places'
+import type { Town } from './places'
+import { areaFit } from './signal-areas'
 
 export const PAGASA_URL = 'https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin'
 export const SIGNALS_URL = process.env.NEXT_PUBLIC_SIGNALS_URL || 'https://kazutokei.github.io/kabahay/signals.json'
@@ -27,7 +28,7 @@ export interface SignalsFeed {
   error?: string
 }
 
-export type BarangaySignal =
+export type TownSignal =
   | {
       status: 'signal'
       level: 1 | 2 | 3 | 4 | 5
@@ -46,39 +47,12 @@ export type BarangaySignal =
       sourceUrl: string
     }
 
-/** PAGASA raises signals by province. Metro Manila always shares one signal. */
-const PROVINCE_NAMES: Record<string, string[]> = {
-  'Metro Manila': ['metro manila', 'metropolitan manila', 'ncr', 'national capital region'],
-  'Central Visayas': ['cebu', 'central visayas'],
-  'Northern Mindanao': ['misamis oriental', 'cagayan de oro', 'northern mindanao'],
-}
-
-/** "City of Talisay" and "Talisay City" are the same place. */
-const townName = (s: string) => s.toLowerCase().replace(/\bcity of\b|\bcity\b/g, '').replace(/\s+/g, ' ').trim()
-
-type Fit = 'yes' | 'no' | /** Only towns that do not include this one. */ 'elsewhere' | /** Part of the province, without saying which towns. */ 'unclear'
-
-/** One area as PAGASA writes it: "Cebu", "the rest of Cebu" or "the northern portion of Cebu (Bogo City, Danao City)". */
-function areaFit(area: string, b: Barangay): Fit {
-  const outside = area.toLowerCase().replace(/\([^)]*\)/g, ' ')
-  const name = (PROVINCE_NAMES[b.region] ?? [b.region.toLowerCase()]).find((n) => new RegExp(`\\b${n}\\b`).test(outside))
-  // Big cities can be named on their own. "Quezon" alone is the province, never Quezon City.
-  const sameTown = townName(outside) === townName(b.city) && (/\bcity\b/.test(outside) || townName(outside) !== 'quezon')
-  if (sameTown) return 'yes'
-  if (!name) return 'no'
-  const words = outside.replace(name, ' ')
-  if (/\b(rest|remaining)\b/.test(words) || !/\b(portions?|parts?|central|(north|south|east|west)\w*)\b/.test(words)) return 'yes'
-  const towns = [...area.matchAll(/\(([^)]*)\)/g)].flatMap((m) => m[1].split(/,|\band\b/)).map(townName).filter(Boolean)
-  if (towns.length === 0) return 'unclear'
-  return towns.includes(townName(b.city)) ? 'yes' : 'elsewhere'
-}
-
 /**
- * Matches a parsed PAGASA signals feed to a barangay.
+ * Matches a parsed PAGASA signals feed to a town.
  * Safety rule: returns 'unverified' if the feed is missing, failed, or older than 6 hours, and when only part of the
- * province has a signal and this city is not clearly in or out of it.
+ * province has a signal and this town is not clearly in or out of it.
  */
-export function matchSignalForBarangay(feed: SignalsFeed | null, barangay: Barangay, now: number): BarangaySignal {
+export function matchSignal(feed: SignalsFeed | null, town: Town, now: number): TownSignal {
   const fallbackUrl = feed?.sourceUrl || PAGASA_URL
   if (!feed || !feed.ok) return { status: 'unverified', sourceUrl: fallbackUrl }
 
@@ -89,12 +63,12 @@ export function matchSignalForBarangay(feed: SignalsFeed | null, barangay: Baran
 
   let elsewhere = false
   let unclear = 0
-  let best: Extract<BarangaySignal, { status: 'signal' }> | null = null
+  let best: Extract<TownSignal, { status: 'signal' }> | null = null
 
   for (const b of feed.bulletins) {
     for (const s of b.signals) {
       if (s.level < 1 || s.level > 5) continue
-      const fits = s.areas.map((area) => areaFit(area, barangay))
+      const fits = s.areas.map((area) => areaFit(area, town))
       if (fits.includes('elsewhere')) elsewhere = true
       if (fits.includes('unclear')) unclear = Math.max(unclear, s.level)
       if (fits.includes('yes')) {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { getBarangay } from '@/lib/places'
-import { matchSignalForBarangay, PAGASA_URL, type SignalsFeed } from '@/lib/signals'
+import { getTown } from '@/lib/places'
+import { matchSignal, PAGASA_URL, type SignalsFeed } from '@/lib/signals'
 
 const NOW = Date.UTC(2026, 11, 31, 8, 0)
 
@@ -14,16 +14,16 @@ function feed(patch: Partial<SignalsFeed> = {}): SignalsFeed {
   }
 }
 
-describe('matchSignalForBarangay', () => {
+describe('matchSignal', () => {
   test('never claims "no signal" when feed is missing, failed, or stale', () => {
-    const tumana = getBarangay('tumana')
-    expect(matchSignalForBarangay(null, tumana, NOW).status).toBe('unverified')
-    expect(matchSignalForBarangay(feed({ ok: false }), tumana, NOW).status).toBe('unverified')
-    expect(matchSignalForBarangay(feed({ checkedAt: new Date(NOW - 7 * 3_600_000).toISOString() }), tumana, NOW).status).toBe('unverified')
+    const tumana = getTown('tumana')
+    expect(matchSignal(null, tumana, NOW).status).toBe('unverified')
+    expect(matchSignal(feed({ ok: false }), tumana, NOW).status).toBe('unverified')
+    expect(matchSignal(feed({ checkedAt: new Date(NOW - 7 * 3_600_000).toISOString() }), tumana, NOW).status).toBe('unverified')
   })
 
   test('returns "none" when feed is verified and fresh with no matching signal', () => {
-    const res = matchSignalForBarangay(feed(), getBarangay('tumana'), NOW)
+    const res = matchSignal(feed(), getTown('tumana'), NOW)
     expect(res.status).toBe('none')
   })
 
@@ -44,23 +44,23 @@ describe('matchSignalForBarangay', () => {
       ],
     })
 
-    const tumana = matchSignalForBarangay(sample, getBarangay('tumana'), NOW)
+    const tumana = matchSignal(sample, getTown('tumana'), NOW)
     expect(tumana).toMatchObject({ status: 'signal', level: 3, cyclone: 'Typhoon Karina', bulletinNumber: 'Tropical Cyclone Bulletin #12' })
 
-    const ermita = matchSignalForBarangay(sample, getBarangay('ermita'), NOW)
+    const ermita = matchSignal(sample, getTown('ermita'), NOW)
     expect(ermita).toMatchObject({ status: 'signal', level: 2 })
 
-    const lahug = matchSignalForBarangay(sample, getBarangay('lahug'), NOW)
+    const lahug = matchSignal(sample, getTown('lahug'), NOW)
     expect(lahug).toMatchObject({ status: 'signal', level: 1 })
 
-    const carmen = matchSignalForBarangay(sample, getBarangay('carmen'), NOW)
+    const carmen = matchSignal(sample, getTown('carmen'), NOW)
     expect(carmen.status).toBe('none')
   })
 
   const under = (id: string, ...signals: SignalsFeed['bulletins'][number]['signals']) =>
-    matchSignalForBarangay(
+    matchSignal(
       feed({ bulletins: [{ cyclone: 'Typhoon Test', bulletinNumber: '#1', issuedAt: new Date(NOW).toISOString(), sourceUrl: PAGASA_URL, signals }] }),
-      getBarangay(id),
+      getTown(id),
       NOW,
     )
 

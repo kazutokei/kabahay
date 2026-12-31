@@ -1,5 +1,5 @@
 import { openDb } from './db'
-import type { Barangay } from './places'
+import type { Town } from './places'
 import { markSaveFailed } from './storage-health'
 import { CLOCK_SLACK } from './time'
 
@@ -12,6 +12,7 @@ export interface Hour {
   windKph: number
 }
 export interface Forecast {
+  /** The town's id. The name is older than towns, and is the key on people's phones. */
   barangayId: string
   /** By this phone's clock. */
   fetchedAt: number
@@ -70,7 +71,7 @@ export const clockLooksWrong = (f: Forecast, now: number) => !!f.clockOffset || 
 
 export const isStale = (f: Forecast, now: number) => now - f.fetchedAt > 6 * HOUR
 
-function forecastUrl({ lat, lng }: Barangay) {
+function forecastUrl({ lat, lng }: Town) {
   const query = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lng),
@@ -92,7 +93,7 @@ export interface Loaded {
   source: 'fresh' | 'saved' | 'none'
 }
 
-export async function loadForecast(b: Barangay, now: number, fetchFn: typeof fetch = fetch): Promise<Loaded> {
+export async function loadForecast(b: Town, now: number, fetchFn: typeof fetch = fetch): Promise<Loaded> {
   try {
     const reply = await fetchFn(forecastUrl(b), { signal: AbortSignal.timeout(10_000) })
     if (!reply.ok) throw new Error(`Open-Meteo ${reply.status}`)

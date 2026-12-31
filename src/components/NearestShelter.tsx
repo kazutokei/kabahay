@@ -4,11 +4,11 @@ import type { NearShelter } from '@/lib/shelters'
 import { Building } from './Drawings'
 
 /** The answer most people open this page for, drawn large. */
-export function NearestShelter({ s, mapButton, t }: { s: NearShelter; mapButton: ReactNode; t: T }) {
+export function NearestShelter({ s, town, mapButton, t }: { s: NearShelter; /** Set when measured from the town's center, which may be far from the person. */ town?: string; mapButton: ReactNode; t: T }) {
   return (
     <article className="grid grid-cols-[minmax(0,1fr)] gap-x-4 md:grid-cols-2">
       <div className="bleed flex flex-col overflow-hidden bg-linear-to-b from-navy to-[#4b6d88] text-white md:rounded-lg lite:bg-none lite:bg-navy lite:pb-8">
-        <p className="px-4 pt-1 text-lg font-medium md:px-6 md:pt-5">{t('shelter.nearest')}</p>
+        <p className="px-4 pt-1 text-lg font-medium md:px-6 md:pt-5">{town ? t('shelter.nearestTown', { place: town }) : t('shelter.nearest')}</p>
         <div className="mt-1 aspect-[360/178] w-full lite:hidden">
           <Building kind={s.kind} />
         </div>

@@ -1,13 +1,19 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { t, type Lang, type T } from './i18n'
-import { BARANGAYS, getBarangay } from './places'
+import { cleanBarangay, DEFAULT_TOWN, findTown, getTown, OLD_BARANGAYS, placeName } from './places'
 import { LEGAL_VERSION, SETTINGS_KEY } from './settings-key'
 
 export { LEGAL_VERSION }
 
+/** Long enough for real names, short enough for a text message. */
+export const BARANGAY_MAX = 40
+
 export interface Settings {
-  barangayId: string
-  barangayChosen: boolean
+  /** A town's id. Weather, signals and shelters follow it. */
+  town: string
+  townChosen: boolean
+  /** Typed by the person, optional. Only shown and sent in their own messages. */
+  barangay: string
   lang: Lang
   lite: boolean
   /** 'auto' follows the phone. */
@@ -20,8 +26,9 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  barangayId: 'tumana',
-  barangayChosen: false,
+  town: DEFAULT_TOWN,
+  townChosen: false,
+  barangay: '',
   lang: 'en',
   lite: false,
   theme: 'auto',
@@ -34,8 +41,9 @@ export const DEFAULTS: Settings = {
 const isBool = (v: unknown) => typeof v === 'boolean'
 const oneOf = (...options: string[]) => (v: unknown) => options.includes(v as string)
 const VALID: Record<keyof Settings, (v: unknown) => boolean> = {
-  barangayId: oneOf(...BARANGAYS.map((b) => b.id)),
-  barangayChosen: isBool,
+  town: (v) => typeof v === 'string' && !!findTown(v),
+  townChosen: isBool,
+  barangay: (v) => typeof v === 'string' && v.length <= BARANGAY_MAX,
   lang: oneOf('en', 'taglish', 'bisaya'),
   lite: isBool,
   theme: oneOf('auto', 'light', 'dark'),
@@ -43,6 +51,16 @@ const VALID: Record<keyof Settings, (v: unknown) => boolean> = {
   bisayaOffered: isBool,
   agreed: (v) => typeof v === 'string',
   tourDone: isBool,
+}
+
+/** Phones that chose one of the first nine barangays keep it. A town that is no longer listed must be chosen again. */
+function upgrade(saved: Record<string, unknown>): Record<string, unknown> {
+  const { barangayId, barangayChosen, ...rest } = saved
+  if (typeof barangayId === 'string' && rest.town === undefined) {
+    const [barangay, town] = OLD_BARANGAYS[barangayId] ?? ['', undefined]
+    return upgrade({ ...rest, town: town ?? barangayId, barangay, townChosen: barangayChosen })
+  }
+  return rest.town === undefined || VALID.town(rest.town) ? rest : { ...rest, townChosen: false, agreed: '' }
 }
 
 export function parseSettings(raw: string | null): Settings {
@@ -53,7 +71,7 @@ export function parseSettings(raw: string | null): Settings {
     return DEFAULTS
   }
   if (typeof saved !== 'object' || saved === null) return DEFAULTS
-  const valid = Object.entries(saved).filter(([key, value]) => VALID[key as keyof Settings]?.(value))
+  const valid = Object.entries(upgrade(saved as Record<string, unknown>)).filter(([key, value]) => VALID[key as keyof Settings]?.(value))
   return { ...DEFAULTS, ...Object.fromEntries(valid) }
 }
 
@@ -114,9 +132,11 @@ export const currentSettings = () => store.get().settings
 export function useSettings() {
   const state = useSyncExternalStore(store.subscribe, store.get, () => SERVER_STATE)
   return useMemo(() => {
-    const { lang, barangayId } = state.settings
+    const { lang } = state.settings
+    const town = getTown(state.settings.town)
+    const barangay = cleanBarangay(state.settings.barangay)
     const translate: T = (key, params) => t(lang, key, params)
-    return { ...state, update: store.update, t: translate, barangay: getBarangay(barangayId) }
+    return { ...state, update: store.update, t: translate, town, barangay, place: placeName(town, barangay) }
   }, [state])
 }
 
@@ -136,4 +156,4 @@ export function useTheme() {
 }
 
 export const shouldOfferBisaya = (s: Settings) =>
-  getBarangay(s.barangayId).cebuano && s.lang !== 'bisaya' && !s.bisayaOffered
+  getTown(s.town).cebuano && s.lang !== 'bisaya' && !s.bisayaOffered

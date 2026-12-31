@@ -1,5 +1,5 @@
 import type { T } from '@/lib/i18n'
-import { getBarangay } from '@/lib/places'
+import { getTown } from '@/lib/places'
 import { castVote, sendQueued } from '@/lib/report-store'
 import { FLOOD, freshness, likelySubsided, type Report, type Vote } from '@/lib/reports'
 import { ageText } from '@/lib/time'
@@ -12,7 +12,7 @@ export const ACCESS_TEXT = {
   none: 'text-[#a81d25] dark:text-[#fca5a5]',
 }
 
-/** `showPlace` is for lists that are not already under a barangay's name. */
+/** `showPlace` is for lists that are not already under a town's name. */
 export function ReportRow({ r, mine, now, showPlace, t }: { r: Report; mine?: Vote; now: number; showPlace?: boolean; t: T }) {
   const flood = r.floodDepth && FLOOD[r.floodDepth]
   const button = (v: Vote) => (
@@ -37,7 +37,7 @@ export function ReportRow({ r, mine, now, showPlace, t }: { r: Report; mine?: Vo
           {r.summary && <p className="mt-0.5">{r.summary}</p>}
           <p className="mt-0.5 text-sm text-muted">
             {r.location}
-            {showPlace && `, ${getBarangay(r.barangayId).name}`}. {ageText(t, r.createdAt, now)}.{' '}
+            {showPlace && `, ${getTown(r.barangayId).name}`}. {ageText(t, r.createdAt, now)}.{' '}
             <span className="font-semibold">{t(r.origin === 'mine' ? 'report.mine' : r.origin === 'live' ? 'report.live' : 'report.sample')}</span>
           </p>
           {likelySubsided(r) && <p className="mt-0.5 font-bold">{t('report.likely')}</p>}

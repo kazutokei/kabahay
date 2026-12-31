@@ -1,9 +1,8 @@
 'use client'
 import { ChevronRight, RefreshCw, TriangleAlert } from 'lucide-react'
 import { refreshForecast } from '@/lib/forecast-store'
-import { placeName } from '@/lib/places'
 import { useSettings } from '@/lib/settings'
-import { matchSignalForBarangay, useSignals } from '@/lib/signals'
+import { matchSignal, useSignals } from '@/lib/signals'
 import { manilaDateTime } from '@/lib/time'
 import { useHome } from '@/lib/use-home'
 import { nextHours } from '@/lib/weather'
@@ -16,12 +15,12 @@ import { Hotlines } from './Hotlines'
 import { RainChart } from './RainChart'
 
 export function HomeView() {
-  const { settings, t, barangay } = useSettings()
+  const { settings, t, town, place } = useSettings()
   const { headline, notices, second, level, scene, forecast, now, demo, loading } = useHome()
   const signalsFeed = useSignals()
-  const liveSignal = matchSignalForBarangay(now ? signalsFeed : null, barangay, now)
+  const liveSignal = matchSignal(now ? signalsFeed : null, town, now)
   const hours = forecast && now ? nextHours(forecast, now) : []
-  const refresh = () => void refreshForecast(barangay, true)
+  const refresh = () => void refreshForecast(town, true)
   return (
     <>
       <div className="grid gap-x-4 md:grid-cols-[6fr_5fr]">
@@ -86,7 +85,7 @@ export function HomeView() {
                 </div>
               ) : liveSignal.status === 'none' ? (
                 <div className="mt-1 mb-3 space-y-1">
-                  <p className="font-medium">{t('wind.signalNone', { place: placeName(barangay) })}</p>
+                  <p className="font-medium">{t('wind.signalNone', { place })}</p>
                   <p className="text-sm text-muted">{t('wind.checked', { time: manilaDateTime(liveSignal.checkedAt) })}</p>
                 </div>
               ) : (

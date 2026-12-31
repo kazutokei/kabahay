@@ -14,8 +14,20 @@ describe('saved settings', () => {
   test('keep valid fields and drop invalid ones', () => {
     expect(parseSettings('{"lang":"xx","lite":true,"barangayId":"nowhere","extra":1}')).toEqual({ ...DEFAULTS, lite: true })
     expect(parseSettings('{"lang":"bisaya","mode":"demo","barangayId":"lahug"}')).toEqual({
-      ...DEFAULTS, lang: 'bisaya', mode: 'demo', barangayId: 'lahug',
+      ...DEFAULTS, lang: 'bisaya', mode: 'demo', town: 'Cebu City, Cebu', barangay: 'Lahug',
     })
+  })
+
+  test('a phone that chose one of the first nine barangays keeps it, and its agreement', () => {
+    const old = '{"barangayId":"carmen","barangayChosen":true,"lang":"bisaya","agreed":"2026-12-31","tourDone":true}'
+    const now = { ...DEFAULTS, town: 'Cagayan de Oro, Misamis Oriental', barangay: 'Carmen', townChosen: true, lang: 'bisaya', agreed: '2026-12-31', tourDone: true }
+    expect(parseSettings(old)).toEqual(now)
+    expect(parseSettings(JSON.stringify(now))).toEqual(now)
+  })
+
+  test('a town that is no longer listed is asked again, never swapped for another', () => {
+    const saved = { ...DEFAULTS, town: 'Nowhere, Cebu', townChosen: true, agreed: '2026-12-31' }
+    expect(parseSettings(JSON.stringify(saved))).toMatchObject({ townChosen: false, agreed: '' })
   })
 
   test('an unreadable agreement counts as not agreed', () => {
@@ -48,11 +60,11 @@ describe('saved settings', () => {
 })
 
 describe('Bisaya offer', () => {
-  const lahug = { ...DEFAULTS, barangayChosen: true, barangayId: 'lahug' }
+  const lahug = { ...DEFAULTS, townChosen: true, town: 'Cebu City, Cebu' }
   test('appears once, only in Cebuano-speaking areas', () => {
     expect(shouldOfferBisaya(lahug)).toBe(true)
     expect(shouldOfferBisaya({ ...lahug, bisayaOffered: true })).toBe(false)
     expect(shouldOfferBisaya({ ...lahug, lang: 'bisaya' })).toBe(false)
-    expect(shouldOfferBisaya({ ...lahug, barangayId: 'tumana' })).toBe(false)
+    expect(shouldOfferBisaya({ ...lahug, town: 'Marikina City, Metro Manila' })).toBe(false)
   })
 })

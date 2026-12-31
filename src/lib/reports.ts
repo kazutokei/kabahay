@@ -1,6 +1,8 @@
 import { openDb } from './db'
 import type { Key } from './i18n'
+import { getTown } from './places'
 import { demoReports } from './report-samples'
+import { currentSettings } from './settings'
 
 export const CATEGORIES = ['flood', 'power', 'water', 'road'] as const
 export type Category = (typeof CATEGORIES)[number]
@@ -21,6 +23,7 @@ export const FLOOD: Record<FloodDepth, { inches: number; access: 'all' | 'no_lig
 
 export interface Report {
   id: string
+  /** The town's id. The name is older than towns, and is on people's phones. */
   barangayId: string
   category: Category
   floodDepth?: FloodDepth
@@ -74,6 +77,7 @@ export async function addReport(r: NewReport, now: number): Promise<Report> {
 
 // The simulator's reports and votes live only in memory, so they never mix with saved ones.
 let demo: Report[] | undefined
+let demoTown = ''
 const demoVotes = new Map<string, Vote>()
 
 export async function listReports(mode: 'live' | 'demo', now: number): Promise<Report[]> {
@@ -84,8 +88,14 @@ export async function listReports(mode: 'live' | 'demo', now: number): Promise<R
     const samples = IDBKeyRange.bound('sample-', 'sample-\uffff')
     await Promise.all([tx.objectStore('reports').delete(samples), tx.objectStore('votes').delete(samples), tx.done])
   }
-  const saved = await db.getAll('reports')
-  if (mode === 'demo') demo ??= demoReports(now)
+  // Reports saved before towns carry one of the first nine barangays.
+  const saved = (await db.getAll('reports')).map((r) => ({ ...r, barangayId: getTown(r.barangayId).id }))
+  if (mode === 'demo') {
+    const { town } = currentSettings()
+    if (town !== demoTown) demoVotes.clear()
+    if (!demo || town !== demoTown) demo = demoReports(now, town)
+    demoTown = town
+  }
   return [...saved, ...(mode === 'demo' ? demo! : [])].sort((a, b) => b.createdAt - a.createdAt)
 }
 

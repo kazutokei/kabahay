@@ -1,4 +1,7 @@
-import type { LatLng } from './places'
+export interface LatLng {
+  lat: number
+  lng: number
+}
 
 const RADIUS_KM = 6371
 const rad = (degrees: number) => (degrees * Math.PI) / 180

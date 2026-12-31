@@ -63,10 +63,10 @@ Everything below is a builder's call that follows from the mockups, unless it sa
 
 ## Every screen
 
-- **Header:** the logo and "KaBahay" on Home, with the barangay on its own line below; only the page name elsewhere, because a logo beside it reads as that page's icon. Then a settings button, and a red **911** button. The 911 button is in the same corner on every tab, on first launch and on the policy pages. It opens the phone's dialer.
+- **Header:** the logo and "KaBahay" on Home, with the barangay and city or town on its own line below; only the page name elsewhere, because a logo beside it reads as that page's icon. Then a settings button, and a red **911** button. The 911 button is in the same corner on every tab, on first launch and on the policy pages. It opens the phone's dialer.
 - **Tabs:** Home, Shelters, Reports, I'm Safe. "Alerts" is renamed "Home". Web addresses stay the same.
 - **Connection:** Home always shows the connection and the forecast's age in the panel. On any tab, one line appears under the header only when the signal is weak or gone, or reports are waiting to send.
-- **Language** moves from the header into Settings and stays on the first-launch screen. Tapping the barangay name on Home opens Settings, where it can be changed.
+- **Language** moves from the header into Settings and stays on the first-launch screen. Tapping the place name on Home opens Settings, where it can be changed.
 - **Existing messages** stay: the one-time Bisaya offer sits below Home's panel, and "cannot save" warnings sit under the header.
 - **Demo banner** stays at the very top of every tab during the simulator.
 - **Sample and "stays on this device" labels** appear once per screen, always visible, instead of on every card. Sample reports keep a small "Sample" tag when they are mixed with the person's own.
@@ -129,13 +129,13 @@ One drawing with a few settings, not many separate pictures.
 
 ## Reports
 
-**List:** category tabs (All, Flood, Power, Water, Road), a barangay choice, then rows. A flood row shows the person and the water level. Other rows show an icon. Each has the existing "Still happening" and "Subsided" buttons with counts. "Report a problem" stays within reach above the tabs. The queue, "Try again", older reports and danger rules do not change.
+**List:** category tabs (All, Flood, Power, Water, Road), a city or town choice, then rows. A flood row shows the person and the water level. Other rows show an icon. Each has the existing "Still happening" and "Subsided" buttons with counts. "Report a problem" stays within reach above the tabs. The queue, "Try again", older reports and danger rules do not change.
 
 **New report, in short steps:**
 
 1. **What is it?** Four large choices.
 2. **How deep is it?** Flood only. A person beside a red and white street gauge. The water rises to the chosen level.
-3. **Where?** Barangay, landmark, and a note. The note becomes optional for floods, since the depth already says it (a flood row without one simply leaves that line out), and stays required for the others. The privacy and "stays on this device" lines are here, with the MapaKalamidad link.
+3. **Where?** City or town, landmark, and a note. The note becomes optional for floods, since the depth already says it (a flood row without one simply leaves that line out), and stays required for the others. The privacy and "stays on this device" lines are here, with the MapaKalamidad link.
 
 The mockup shows four depths. **The app keeps all seven official MMDA depths.** They are listed evenly beside the gauge, each with a line to its true height, so every one is easy to tap. Below: the depth, inches, and whether vehicles can pass. Waist and chest show the existing danger message with Call 911. "Back" never loses what was typed.
 
@@ -145,14 +145,14 @@ The mockup shows four depths. **The app keeps all seven official MMDA depths.** 
 2. "Tell my family" makes the message. The next screen shows it with Copy, and the card link where one exists.
 
 - The first time, it asks for a name in place, then remembers it.
-- Place is filled in from the chosen barangay and shown as one line that can be changed.
+- Place is filled in from the chosen city or town and shown as one line that can be changed.
 - Battery and note sit under "Add more".
 - For "I need help", **Call 911** becomes the main button. "Make a message for family" sits below it, with the line that KaBahay does not alert rescuers.
 - The separate status card page takes the new colors and stays under 20 KB.
 
 ## First launch and guide
 
-- First launch: night scene, large logo, language, barangay, then "Agree and start", with the policy links and the existing three safety facts still visible. 911 stays at the top.
+- First launch: night scene, large logo, language, city or town (typed, or found on the phone), an optional barangay, then "Agree and start", with the policy links and the existing three safety facts still visible. 911 stays at the top.
 - The guide keeps its seven steps and points at the new places. The connection step points at the line in Home's panel.
 
 ## Ultra-Lite
@@ -210,5 +210,5 @@ The story is the brand line: lights far and near come home under one roof.
 - Centers come from OpenStreetMap and ship inside the app, so the list works offline. `npm run centers` refreshes it.
 - The app cannot see if a center is open or how full it is. So there are no statuses, bars, features or filters, and the building is drawn with its lights on and no people. "Call your barangay first" always sits with the first center shown.
 - "Near" is 5 km. Centers 5 to 30 km away wait behind one tap. With none within 5 km, the page says none is listed, and never presents a far one as the answer.
-- The map always follows the barangay, never the phone's location, because asking for map pictures would reveal it.
+- The map always follows the chosen city or town, never the phone's location, because asking for map pictures would reveal it.
 - Made-up reports exist only in the Storm Simulator. A real flood report without a depth says "Depth not given", and no street is drawn.

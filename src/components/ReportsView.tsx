@@ -4,43 +4,43 @@ import { useState } from 'react'
 import { useNow } from '@/lib/clock'
 import { distanceKm } from '@/lib/geo'
 import { focusOnShow } from '@/lib/on-show'
-import { BARANGAYS, getBarangay, placeName } from '@/lib/places'
+import { getTown } from '@/lib/places'
 import { useReports } from '@/lib/report-store'
 import { CATEGORIES, freshness, type Category, type NewReport, type Report } from '@/lib/reports'
 import { useSettings } from '@/lib/settings'
 import { useSteps } from '@/lib/use-steps'
-import { BarangaySelect } from './BarangaySelect'
 import { LocalOnly } from './LocalOnly'
 import { ReportForm } from './ReportForm'
 import { ReportRow } from './ReportRow'
 import { deepest, ReportsHero } from './ReportsHero'
+import { SelectMenu } from './SelectMenu'
 
 export function ReportsView() {
-  const { settings, t, barangay } = useSettings()
+  const { settings, t, town } = useSettings()
   const { step, next, back, finish } = useSteps()
   const [draft, setDraft] = useState<NewReport | null>(null)
   const { reports, votes, status } = useReports()
   const now = useNow()
   const [saved, setSaved] = useState(false)
-  const [barangayId, setBarangayId] = useState('')
+  const [townId, setTownId] = useState('')
   const [category, setCategory] = useState<Category | ''>('')
 
-  const shown = reports.filter((r) => (!barangayId || r.barangayId === barangayId) && (!category || r.category === category))
+  const shown = reports.filter((r) => (!townId || r.barangayId === townId) && (!category || r.category === category))
   const recent = shown.filter((r) => freshness(r, now) !== 'older')
   const older = shown.filter((r) => freshness(r, now) === 'older')
   const row = (r: Report, showPlace = false) => <ReportRow key={r.id} r={r} mine={votes.get(r.id)} now={now} showPlace={showPlace} t={t} />
 
-  // What the person wrote comes first, then their own barangay, then the nearest ones.
-  const here = getBarangay(barangayId || barangay.id)
+  // What the person wrote comes first, then their own town, then the nearest ones.
+  const here = getTown(townId || town.id)
   const worst = deepest(reports.filter((r) => r.barangayId === here.id && freshness(r, now) !== 'older'))
   const yours = recent.filter((r) => r.origin === 'mine')
-  const places = [...BARANGAYS]
-    .sort((a, b) => distanceKm(barangay, a) - distanceKm(barangay, b))
+  const towns = [...new Set([town.id, ...reports.map((r) => r.barangayId)])].map(getTown).sort((a, b) => distanceKm(town, a) - distanceKm(town, b))
+  const places = towns
     .map((b) => ({ b, list: recent.filter((r) => r.barangayId === b.id && r.origin !== 'mine') }))
     .filter(({ list }) => list.length > 0)
 
   const clearFilters = () => {
-    setBarangayId('')
+    setTownId('')
     setCategory('')
   }
   const start = () => {
@@ -56,7 +56,7 @@ export function ReportsView() {
   }
 
   if (step > 0) {
-    const blank: NewReport = { barangayId: settings.barangayId, category: 'flood', location: '', summary: '' }
+    const blank: NewReport = { barangayId: town.id, category: 'flood', location: '', summary: '' }
     return <ReportForm step={step} draft={draft ?? blank} onDraft={setDraft} onNext={next} onBack={back} onSaved={onSaved} />
   }
   return (
@@ -81,10 +81,10 @@ export function ReportsView() {
         <p className="text-sm text-muted">{t('report.liveSource')}</p>
       )}
       <div className="md:w-80">
-        <label htmlFor="filter-barangay" className="sr-only">
-          {t('filter.barangay')}
+        <label htmlFor="filter-town" className="sr-only">
+          {t('town.label')}
         </label>
-        <BarangaySelect id="filter-barangay" value={barangayId} onChange={setBarangayId} allLabel={`${t('filter.barangay')}: ${t('filter.all')}`} />
+        <SelectMenu id="filter-town" value={townId} onChange={setTownId} options={towns.map(({ id }) => ({ value: id, label: id }))} allLabel={`${t('town.label')}: ${t('filter.all')}`} />
       </div>
 
       {status === 'blocked' && (
@@ -121,7 +121,7 @@ export function ReportsView() {
       {places.map(({ b, list }) => (
         <section key={b.id} aria-labelledby={`reports-${b.id}`}>
           <h2 id={`reports-${b.id}`} className="place">
-            {placeName(b)}
+            {b.id}
           </h2>
           <div className="grid gap-x-8 md:grid-cols-2">{list.map((r) => row(r))}</div>
         </section>

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { pickOption, statusLine, withSettings } from './helpers'
+import { pickTown, statusLine, withSettings } from './helpers'
 
 const TABS = ['/', '/shelters/', '/reports/', '/safe/']
 
@@ -18,8 +18,8 @@ test('choosing a Cebuano area offers Bisaya once and never switches by itself', 
   await withSettings(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Tumana, Marikina City. Change' }).click()
-  await pickOption(page.getByLabel('Barangay', { exact: true }), 'lahug')
-  await expect(page.getByRole('button', { name: 'Lahug, Cebu City. Change' })).toBeVisible()
+  await pickTown(page.getByRole('combobox', { name: 'City or town' }), 'Cebu City, Cebu')
+  await expect(page.getByRole('button', { name: 'Cebu City, Cebu. Change' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Yes, use Bisaya' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ceb')
@@ -100,7 +100,7 @@ test('tapping the barangay opens Settings', async ({ page }) => {
   await withSettings(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Tumana, Marikina City. Change' }).click()
-  await expect(page.getByLabel('Barangay', { exact: true })).toBeFocused()
+  await expect(page.getByRole('combobox', { name: 'City or town' })).toBeFocused()
 })
 
 test('the status line shows only when needed', async ({ page, context }) => {

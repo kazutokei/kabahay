@@ -8,7 +8,7 @@ export default function Page() {
     <LegalPage page="privacy">
       <Part title="Saved on your phone" short="Your settings, lists and reports are kept here, not on a server.">
         <ul>
-          <li>Your settings: barangay, language, display choices, and your agreement to these policies</li>
+          <li>Your settings: town, barangay if you typed one, language, display choices, and your agreement to these policies</li>
           <li>Your go-bag list, reports, votes, and the name you use in I&apos;m Safe</li>
           <li>If you use My Circle: its invite, your sharing choices, and the last updates from the people in it</li>
           <li>The last weather forecast and warnings, so they work offline</li>
@@ -21,7 +21,7 @@ export default function Page() {
         </p>
         <ul>
           <li>
-            <strong>Use my location</strong>, in Shelters, sorts evacuation centers. It is not saved or sent.
+            <strong>Use my location</strong>, in Shelters, sorts evacuation centers. When you choose your town, it finds the nearest ones on your phone. It is not saved or sent.
           </li>
           <li>
             <strong>Include my GPS location</strong>, in I&apos;m Safe, puts your position in the message and link you make. You choose who gets them.
@@ -56,11 +56,11 @@ export default function Page() {
         <p>Like any website, each service you connect to can see your IP address and basic browser details.</p>
         <ul>
           <li>
-            <strong>Open-Meteo</strong> receives your chosen barangay&apos;s position to return the forecast. The Android app also asks it
+            <strong>Open-Meteo</strong> receives your chosen town&apos;s position to return the forecast. The Android app also asks it
             for Manila weather to check whether your internet works.
           </li>
           <li>
-            <strong>OpenStreetMap</strong> receives the map area around your barangay, only if you tap &ldquo;Show map&rdquo;.
+            <strong>OpenStreetMap</strong> receives the map area around your town, only if you tap &ldquo;Show map&rdquo;.
           </li>
           <li>
             <strong>GitHub</strong> hosts the file of PAGASA storm signals that KaBahay checks.

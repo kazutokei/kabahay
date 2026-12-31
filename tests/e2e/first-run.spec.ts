@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { pickOption, withSettings } from './helpers'
+import { pickTown, withSettings } from './helpers'
 
 const guide = (page: Page) => page.getByRole('dialog', { name: /./ })
 const next = (page: Page) => guide(page).getByRole('button', { name: 'Next' })
@@ -8,12 +8,12 @@ const next = (page: Page) => guide(page).getByRole('button', { name: 'Next' })
 async function setUp(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Come in English' }).click()
-  await pickOption(page.getByLabel('Your barangay'), 'ermita')
+  await pickTown(page.getByRole('combobox', { name: 'City or town' }), 'Manila, Metro Manila')
   await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Agree and start' }).click()
 }
 
-test('first launch asks for language, barangay and agreement, one at a time, with 911 always there', async ({ page }) => {
+test('first launch asks for language, town and agreement, one at a time, with 911 always there', async ({ page }) => {
   const weather: string[] = []
   await page.route('https://api.open-meteo.com/**', (route) => { weather.push(route.request().url()); return route.abort() })
   await page.goto('/shelters/')
@@ -29,17 +29,16 @@ test('first launch asks for language, barangay and agreement, one at a time, wit
   await page.getByRole('button', { name: 'Come in English' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Where is home?' })).toBeFocused()
   await expect(page.getByText('2 of 3')).toBeVisible()
-  await expect(page.getByText('Not listed? Choose the nearest one.')).toBeVisible()
   await page.getByRole('button', { name: 'Next' }).click()
-  await expect(page.getByText('Choose your barangay first.')).toBeVisible()
-  await pickOption(page.getByLabel('Your barangay'), 'ermita')
+  await expect(page.getByText('Choose your city or town first.')).toBeVisible()
+  await pickTown(page.getByRole('combobox', { name: 'City or town' }), 'Manila, Metro Manila')
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByText('KaBahay is not an emergency service.')).toBeVisible()
   await expect(call).toBeVisible()
   expect(weather).toEqual([])
   await page.getByRole('button', { name: 'Agree and start' }).click()
   await expect(guide(page)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Ermita, Manila. Change', includeHidden: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Manila, Metro Manila. Change', includeHidden: true })).toBeVisible()
   await expect.poll(() => weather.length).toBeGreaterThan(0)
   const after = (await page.locator('header a[href="tel:911"]').boundingBox())!
   expect(Math.abs(after.x - before.x)).toBeLessThanOrEqual(1)
@@ -121,14 +120,14 @@ test('the lights of the house come on as you answer', async ({ page }) => {
   await expect(page.locator('.hero-art .glow')).toHaveCount(1)
   const home = await lit()
   expect(home).toBeGreaterThan(dark)
-  await pickOption(page.locator('#setup-place'), 'ermita')
+  await pickTown(page.locator('#setup-place'), 'Manila, Metro Manila')
   await expect.poll(lit).toBeGreaterThan(home)
 })
 
 test('both policies can be read before agreeing, and Back returns to the same step', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Come in English' }).click()
-  await pickOption(page.getByLabel('Your barangay'), 'ermita')
+  await pickTown(page.getByRole('combobox', { name: 'City or town' }), 'Manila, Metro Manila')
   await page.getByRole('button', { name: 'Next' }).click()
   for (const [link, heading] of [['Privacy Policy', 'Privacy Policy'], ['Terms of Service', 'Terms of Service']]) {
     await page.getByRole('link', { name: link }).click()
@@ -265,8 +264,8 @@ for (const theme of ['light', 'dark']) {
     await page.getByRole('button', { name: 'Come in English' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Where is home?' })).toBeVisible()
     await page.waitForTimeout(600)
-    await check('barangay')
-    await pickOption(page.getByLabel('Your barangay'), 'ermita')
+    await check('town')
+    await pickTown(page.getByRole('combobox', { name: 'City or town' }), 'Manila, Metro Manila')
     await page.getByRole('button', { name: 'Next' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Before you start' })).toBeVisible()
     await page.waitForTimeout(600)

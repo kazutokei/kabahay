@@ -23,6 +23,10 @@ KaBahay is a typhoon help app for Philippine families. Check the storm, find an 
 
 > **KaBahay is not an emergency service.** In danger, call **911**. For official warnings, follow [PAGASA](https://www.pagasa.dost.gov.ph/) and your barangay.
 
+## Your city or town
+
+Pick any city or town in the Philippines, or tap **Use my location** and confirm the match. Your phone finds the nearest one by itself, even with no signal, and this search never sends your exact location anywhere. You can also type your barangay, so your messages say where you are.
+
 ## Home
 
 One short message tells you what to do now. Below it are the wind signal, the rain for the next 12 hours, a go-bag checklist and emergency numbers. The sky over the house changes with the forecast, and the red 911 button stays in the same corner of every screen.
@@ -54,7 +58,7 @@ Note a flood, power, water or road problem in a few taps. For floods, pick the d
 
 - **Works offline:** After the first visit, every tab opens with no connection.
 - **Ultra-Lite:** Turns off the map, drawings and brand fonts to save data and battery.
-- **Small:** The first visit is about 280 KB, and the whole app saved for offline use is about 440 KB. Weather and map tiles are extra.
+- **Small:** The first visit is about 300 KB, and the whole app saved for offline use is about 460 KB. Weather and map tiles are extra.
 
 ## Privacy
 
@@ -62,7 +66,8 @@ There are no accounts. Your checklist, reports and settings stay on your phone, 
 
 ## Good to know
 
-- **Nine barangays for now:** five in Metro Manila, three in Metro Cebu and one in Cagayan de Oro.
+- **Weather and distances start from the center of your city or town,** not your street. In a large city, your side of it may differ. On Shelters, you can measure from where you are instead.
+- **Eight new Bangsamoro towns from 2024 are not listed yet.** Pick the town yours was part of before.
 - **The evacuation center list is incomplete.** It comes from OpenStreetMap volunteers, and some areas have very few entries.
 - **Storm signals can be late.** They are copied from PAGASA's bulletin page. If KaBahay can't read the page, or its copy is more than 6 hours old, it says so instead of guessing.
 - **Rain levels are estimates** from a forecast, not PAGASA warnings.
@@ -103,6 +108,7 @@ npm start        # http://localhost:4173
 - `npm run e2e`: browser tests. Run `npx playwright install chromium` once and `npm run build` first
 - `npm run sizes`: measure the finished build
 - `npm run centers`: refresh the evacuation centers from OpenStreetMap
+- `npm run towns`: rebuild the list of cities and towns
 - `npm run bisaya`: refresh the [translation list](docs/bisaya-review.md). Corrections are welcome
 
 ### Settings for a build
@@ -133,6 +139,7 @@ To use another static host, upload `out/` to an HTTPS address and serve `sw.js` 
 
 - **Storm signals:** [PAGASA](https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin)
 - **Weather:** [Open-Meteo](https://open-meteo.com/), free for non-commercial use
+- **Cities and towns:** names from the [Philippine Standard Geographic Code](https://psa.gov.ph/classification/psgc), positions from [Wikidata](https://www.wikidata.org/)
 - **Maps and evacuation centers:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL
 - **Public flood reports:** [MapaKalamidad](https://mapakalamidad.ph/)
 - **Flood depths:** the MMDA flood gauge, as reported by [Rappler](https://www.rappler.com/nation/weather/36829-mmda-releases-standard-flood-measurements/) and [Philkotse](https://philkotse.com/market-news/mmda-flood-guide-11003)

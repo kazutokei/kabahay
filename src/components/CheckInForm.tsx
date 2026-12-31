@@ -16,7 +16,6 @@ import type { T } from '@/lib/i18n'
 import type { CardKey } from '@/lib/i18n/card'
 import { focusOnShow } from '@/lib/on-show'
 import { siteOrigin } from '@/lib/native'
-import { placeName } from '@/lib/places'
 import { useSettings } from '@/lib/settings'
 import { manilaDateTime } from '@/lib/time'
 import { CheckInArt } from './Drawings'
@@ -59,8 +58,7 @@ export function CheckInForm({ onCircle }: { onCircle(): void }) {
   // The finished page cannot know about a circle, so the line waits until the phone's own data is read.
   const read = useSyncExternalStore(noopSubscribe, () => true, () => false)
   const circle = useCircle()
-  const { settings, t, barangay } = useSettings()
-  const defaultPlace = placeName(barangay)
+  const { settings, t, place: defaultPlace } = useSettings()
   const savedName = useSyncExternalStore(noopSubscribe, readSavedName, () => '')
   const [typedName, setTypedName] = useState<string | null>(null)
   const [place, setPlace] = useState<string | null>(null)

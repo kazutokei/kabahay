@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import type { Barangay } from './places'
+import type { Town } from './places'
 import { loadForecast, savedForecast, type Forecast } from './weather'
 
 const FRESH_FOR = 15 * 60_000
@@ -22,7 +22,7 @@ const set = (next: State) => {
 const newest = (a: Forecast | null | undefined, b: Forecast | null | undefined) => (a && b ? (a.fetchedAt >= b.fetchedAt ? a : b) : (a ?? b ?? null))
 
 /** Shows the saved forecast at once, then asks for a new one if it is over 15 minutes old. */
-export async function refreshForecast(b: Barangay, force = false) {
+export async function refreshForecast(b: Town, force = false) {
   const id = ++latest
   const isLatest = () => id === latest
   // What is on screen may be newer than the saved copy if storage is full or blocked.
@@ -38,7 +38,7 @@ export async function refreshForecast(b: Barangay, force = false) {
 }
 
 /** Keeps the forecast current for the whole app. Used once, in Shell. */
-export function useKeepForecast(b: Barangay, live: boolean, reachable: boolean) {
+export function useKeepForecast(b: Town, live: boolean, reachable: boolean) {
   useEffect(() => {
     if (!live) return
     void refreshForecast(b)

@@ -26,7 +26,6 @@ import { formatInviteCode, formatInviteLink, parseCircleInvite, type CircleInvit
 import { useNow } from '@/lib/clock'
 import { useConnection } from '@/lib/connection'
 import { siteOrigin } from '@/lib/native'
-import { placeName } from '@/lib/places'
 import { useSettings } from '@/lib/settings'
 import { ageText, manilaDateTime } from '@/lib/time'
 import { CallFirst } from './CheckInForm'
@@ -198,7 +197,7 @@ function Start() {
 }
 
 function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleConfig }) {
-  const { t, barangay } = useSettings()
+  const { t, place } = useSettings()
   const offline = useConnection().status === 'offline'
   const now = useNow()
   const { circleId, sharing } = circle
@@ -264,7 +263,7 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
       const hours = cfg.shareUntil ? (cfg.shareUntil - at) / HOUR : MAX_HOURS
       if (hours <= 0) return null
       patchCircle(circleId, { status: how, statusAt, visibleUntil: at + Math.max(1, hours) * HOUR })
-      const update = { name: name.trim(), status: how, place: placeName(barangay), ...coords, ...(battery !== undefined && { battery }), at, statusAt }
+      const update = { name: name.trim(), status: how, place, ...coords, ...(battery !== undefined && { battery }), at, statusAt }
       const reply = await pushMemberPing(cfg, update, hours)
       if (reply.ok) patchCircle(circleId, { lastSentAt: at })
       else if (!reply.unsure) patchCircle(circleId, { visibleUntil: cfg.visibleUntil })
@@ -557,7 +556,7 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
         {others && (
           <div className="grid gap-1 text-sm text-muted">
             <p>{t('circle.watch')}</p>
-            <p>{t('circle.weather', { place: placeName(barangay) })}</p>
+            <p>{t('circle.weather', { place })}</p>
           </div>
         )}
 

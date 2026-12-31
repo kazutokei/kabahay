@@ -2,8 +2,8 @@
 import { LocateFixed, Map } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useConnection } from '@/lib/connection'
-import { distanceKm } from '@/lib/geo'
-import { placeName, type LatLng } from '@/lib/places'
+import { useLocate } from '@/lib/locate'
+import { distanceKm, type LatLng } from '@/lib/geo'
 import { useSettings } from '@/lib/settings'
 import { CHECKED, FAR_KM, findShelters, type NearShelter } from '@/lib/shelters'
 import { manilaDate } from '@/lib/time'
@@ -13,39 +13,26 @@ import { ShelterRow } from './ShelterRow'
 type MapComponent = typeof import('./ShelterMap').default
 
 export function SheltersView() {
-  const { settings, t, barangay } = useSettings()
+  const { settings, t, town } = useSettings()
   const { status } = useConnection()
   const [gps, setGps] = useState<LatLng | null>(null)
-  const [gpsState, setGpsState] = useState<'idle' | 'asking' | 'failed'>('idle')
+  const { state: gpsState, locate: askGps } = useLocate(setGps)
   const [ShelterMap, setShelterMap] = useState<MapComponent | null>(null)
   const [mapFailed, setMapFailed] = useState(false)
   const [showMap, setShowMap] = useState(false)
 
-  const from: LatLng = gps ?? barangay
+  const from: LatLng = gps ?? town
   const { near, farther } = useMemo(() => findShelters(from), [from])
-  // The map asks OpenStreetMap for pictures of an area, so it always follows the barangay and never the phone's location.
+  // The map asks OpenStreetMap for pictures of an area, so it always follows the town and never the phone's location.
   const onMap = useMemo(() => {
-    const around = findShelters(barangay)
+    const around = findShelters(town)
     return [...around.near, ...around.farther]
-  }, [barangay])
+  }, [town])
   const describe = useCallback((s: NearShelter) => `${[s.name, s.address].filter(Boolean).join(', ')}. ${t('shelter.confirm')}`, [t])
   const offline = status === 'offline'
   const [nearest, ...others] = near
-  const canMap = !settings.lite && !offline && onMap.length > 0 && (!gps || distanceKm(gps, barangay) <= FAR_KM)
+  const canMap = !settings.lite && !offline && onMap.length > 0 && (!gps || distanceKm(gps, town) <= FAR_KM)
 
-  const askGps = () => {
-    const failed = () => setGpsState('failed')
-    if (!navigator.geolocation) return failed()
-    setGpsState('asking')
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setGps({ lat: coords.latitude, lng: coords.longitude })
-        setGpsState('idle')
-      },
-      failed,
-      { timeout: 15_000, maximumAge: 300_000 },
-    )
-  }
   const toggleMap = async () => {
     setMapFailed(false)
     if (showMap) return setShowMap(false)
@@ -70,7 +57,7 @@ export function SheltersView() {
   return (
     <>
       {nearest ? (
-        <NearestShelter key={nearest.id} s={nearest} mapButton={mapButton} t={t} />
+        <NearestShelter key={nearest.id} s={nearest} town={gps ? undefined : town.name} mapButton={mapButton} t={t} />
       ) : (
         <section aria-labelledby="none-near">
           <h2 id="none-near" className="title text-[1.625rem] text-balance">
@@ -81,11 +68,11 @@ export function SheltersView() {
         </section>
       )}
       {!settings.lite && onMap.length > 0 && (offline || mapFailed) && <p className="text-sm text-muted">{t('shelter.mapOffline')}</p>}
-      {showMap && ShelterMap && canMap && <ShelterMap shelters={onMap} from={barangay} label={t('shelter.mapLabel')} describe={describe} />}
+      {showMap && ShelterMap && canMap && <ShelterMap shelters={onMap} from={town} label={t('shelter.mapLabel')} describe={describe} />}
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="min-w-[min(100%,12rem)] flex-1 text-sm leading-snug">
-          <p className="font-semibold">{gps ? t('shelter.fromGps') : t('shelter.from', { place: placeName(barangay) })}</p>
+          <p className="font-semibold">{gps ? t('shelter.fromGps') : t('shelter.from', { place: town.name })}</p>
           <p className="mt-0.5 text-muted">{t('shelter.gpsNote')}</p>
         </div>
         {gps ? (

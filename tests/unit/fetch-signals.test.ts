@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { getBarangay } from '@/lib/places'
-import { matchSignalForBarangay, type SignalsFeed } from '@/lib/signals'
+import { getTown } from '@/lib/places'
+import { matchSignal, type SignalsFeed } from '@/lib/signals'
 import { parseBulletinPage, splitAreas } from '../../scripts/fetch-signals.mjs'
 
 // Copies of PAGASA's own bulletin page, saved during real storms (Internet Archive) and on a calm day.
@@ -69,7 +69,7 @@ test('splitAreas breaks at commas and "and", but not inside town lists or "north
   expect(() => splitAreas('the northern portion of Cebu (Bogo City, Bohol')).toThrow()
 })
 
-test('from PAGASA page to barangay: Rosal raised nothing in our nine barangays', () => {
+test('from PAGASA page to barangay: Rosal raised nothing in the first nine areas', () => {
   const feed: SignalsFeed = { ok: true, checkedAt: new Date(ROSAL_TIME).toISOString(), sourceUrl: '', bulletins: parseBulletinPage(rosal, ROSAL_TIME) as SignalsFeed['bulletins'] }
-  for (const id of ['tumana', 'ermita', 'bagong-silangan', 'lahug', 'tabunok', 'carmen']) expect(matchSignalForBarangay(feed, getBarangay(id), ROSAL_TIME).status, id).toBe('none')
+  for (const id of ['tumana', 'ermita', 'bagong-silangan', 'lahug', 'tabunok', 'carmen']) expect(matchSignal(feed, getTown(id), ROSAL_TIME).status, id).toBe('none')
 })

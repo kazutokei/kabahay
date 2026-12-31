@@ -1,16 +1,16 @@
 import { expect, test, vi } from 'vitest'
 import type { Forecast, Loaded } from '@/lib/weather'
-import { getBarangay } from '@/lib/places'
+import { getTown } from '@/lib/places'
 
 const saved = vi.fn<() => Promise<Forecast | undefined>>()
 const load = vi.fn<() => Promise<Loaded>>()
 vi.mock('@/lib/weather', () => ({ savedForecast: () => saved(), loadForecast: () => load() }))
 const { refreshForecast, currentForecast } = await import('@/lib/forecast-store')
 
-const forecast = (fetchedAt: number): Forecast => ({ barangayId: 'lahug', fetchedAt, windKph: 10, hours: [] })
+const forecast = (fetchedAt: number): Forecast => ({ barangayId: 'Cebu City, Cebu', fetchedAt, windKph: 10, hours: [] })
 
 test('losing signal keeps the forecast on screen, even if it could not be saved', async () => {
-  const lahug = getBarangay('lahug')
+  const lahug = getTown('lahug')
   const fresh = forecast(Date.now() - 20 * 60_000)
   saved.mockResolvedValue(undefined)
   load.mockResolvedValue({ forecast: fresh, source: 'fresh' })

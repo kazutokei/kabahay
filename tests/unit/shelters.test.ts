@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { getBarangay } from '@/lib/places'
+import { getTown } from '@/lib/places'
 import { CHECKED, FAR_KM, findShelters, NEAR_KM, SHELTERS } from '@/lib/shelters'
 
 describe('the list of real centers', () => {
@@ -29,7 +29,7 @@ describe('the list of real centers', () => {
 
 describe('finding centers', () => {
   test('nearest first, split by how far a family can reach', () => {
-    const { near, farther } = findShelters(getBarangay('bagong-silangan'))
+    const { near, farther } = findShelters({ lat: 14.6979, lng: 121.1104 }) // Bagong Silangan, Quezon City
     expect(near[0].name).toBe('Bagong Silangan Evacuation Center')
     expect(near.every((s) => s.km <= NEAR_KM)).toBe(true)
     expect(farther.every((s) => s.km > NEAR_KM && s.km <= FAR_KM)).toBe(true)
@@ -37,7 +37,7 @@ describe('finding centers', () => {
     expect(all).toEqual([...all].sort((a, b) => a - b))
   })
   test('a center far away is never offered as near', () => {
-    const { near, farther } = findShelters(getBarangay('lahug'))
+    const { near, farther } = findShelters(getTown('lahug'))
     expect(near).toEqual([])
     expect(farther.map((s) => s.name)).toEqual(['Cordova Evacuation Center'])
   })

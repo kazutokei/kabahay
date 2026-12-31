@@ -16,7 +16,7 @@ const TITLES: Record<string, Key> = {
 
 /** Where you are, settings and 911. The same on every screen. */
 export function Header({ open, onSettings, onPlace }: { open: boolean; onSettings(): void; onPlace(): void }) {
-  const { settings, t, barangay } = useSettings()
+  const { settings, t, town, barangay } = useSettings()
   const path = usePathname().replace(/\/?$/, '/')
   const home = useHome()
   const name = TITLES[path] ? (
@@ -24,17 +24,16 @@ export function Header({ open, onSettings, onPlace }: { open: boolean; onSetting
   ) : (
     <span className={`head-name ${BAR_NAME}`}>KaBahay</span>
   )
+  const where = barangay ? `${barangay}, ${town.name}` : town.id
   const place = path === '/' && (
     <button
       type="button"
-      aria-label={`${barangay.name}, ${barangay.city}. ${t('place.change')}`}
+      aria-label={`${where}. ${t('place.change')}`}
       onClick={onPlace}
       className="head-name flex short:-my-2 min-h-11 max-w-full items-center gap-1.5 rounded-md text-left leading-tight font-medium"
     >
       <MapPin size={18} className="flex-none" aria-hidden="true" />
-      <span className="min-w-0">
-        {barangay.name}, {barangay.city}
-      </span>
+      <span className="min-w-0">{where}</span>
       <ChevronDown size={18} className="flex-none" aria-hidden="true" />
     </button>
   )

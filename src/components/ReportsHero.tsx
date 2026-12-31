@@ -5,11 +5,11 @@ import { Street } from './Drawings'
 
 const inches = (r: Report) => (r.floodDepth ? FLOOD[r.floodDepth].inches : 0)
 
-/** The deepest flood still being reported, from a list that is already recent and in one barangay. A real report may not say how deep. */
+/** The deepest flood still being reported, from a list that is already recent and in one town. A real report may not say how deep. */
 export const deepest = (list: Report[]) =>
   list.filter((r) => r.category === 'flood' && !likelySubsided(r)).sort((a, b) => inches(b) - inches(a))[0] as Report | undefined
 
-/** One barangay's street, with the water where the deepest report puts it. */
+/** One town's street, with the water where the deepest report puts it. */
 export function ReportsHero({ worst, place, now, ready, t }: { worst?: Report; place: string; now: number; ready: boolean; t: T }) {
   const depth = ready ? worst?.floodDepth : undefined
   return (

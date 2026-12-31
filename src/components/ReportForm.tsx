@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { saveReport } from '@/lib/report-store'
 import { CATEGORIES, LIMITS, validateReport, type Category, type NewReport, type ReportErrors } from '@/lib/reports'
 import { useSettings } from '@/lib/settings'
-import { BarangaySelect } from './BarangaySelect'
+import { TownPicker } from './TownPicker'
 import { DepthPicker } from './DepthPicker'
 import { ProblemArt } from './Drawings'
 import { Field } from './Field'
@@ -113,8 +113,8 @@ export function ReportForm({ step, draft: report, onDraft, onNext, onBack, onSav
 
       {now === 'where' && (
         <>
-          <Field id="report-barangay" label={t('filter.barangay')}>
-            <BarangaySelect id="report-barangay" value={report.barangayId} onChange={(barangayId) => change({ barangayId })} />
+          <Field id="report-town" label={t('town.label')}>
+            <TownPicker id="report-town" value={report.barangayId} onChange={(barangayId) => change({ barangayId })} />
           </Field>
           <Field id="report-location" label={t('report.location')} error={message('location')}>
             <input

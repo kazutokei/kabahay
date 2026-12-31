@@ -18,14 +18,14 @@ async function watchMap(page: Page) {
 const cards = (page: Page) => page.locator('article')
 const CONFIRM = 'Call your barangay first. This app cannot see if a center is open or full.'
 
-test('real centers show nearest first, say to call first, and credit their source', async ({ page }) => {
-  await withSettings(page, { barangayId: 'bagong-silangan' })
+test('centers show nearest first, say what they are measured from and to call first, and credit their source', async ({ page }) => {
+  await withSettings(page)
   await page.goto('/shelters/')
-  await expect(page.getByText('Nearest evacuation center')).toBeVisible()
-  await expect(cards(page).first()).toContainText('Bagong Silangan Evacuation Center')
-  await expect(cards(page).first()).toContainText('Quezon City')
+  await expect(page.getByText('Nearest to the center of Marikina City')).toBeVisible()
+  await expect(page.getByText('Nearest evacuation center')).toHaveCount(0)
+  await expect(cards(page).first()).toContainText('Marikina')
   await expect(cards(page).first().getByText(CONFIRM)).toBeVisible()
-  await expect(page.getByText('Distances from Brgy. Bagong Silangan, Quezon City')).toBeVisible()
+  await expect(page.getByText('Distances from the center of Marikina City')).toBeVisible()
   await expect(page.getByText(/List made by OpenStreetMap volunteers, copied \w+ \d+, 20\d\d/)).toBeVisible()
   await expect(page.getByRole('link', { name: '© OpenStreetMap contributors' })).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright')
 })
@@ -48,7 +48,7 @@ test('where no center is listed, it says so and never offers a far one as near',
   await page.goto('/shelters/')
   await expect(page.getByRole('heading', { name: 'No evacuation center is listed near you.' })).toBeVisible()
   await expect(page.getByText('This does not mean there is none.')).toBeVisible()
-  await expect(page.getByText('Nearest evacuation center')).toHaveCount(0)
+  await expect(page.getByText(/^Nearest/)).toHaveCount(0)
   await expect(cards(page)).toHaveCount(1)
   await expect(cards(page)).toBeHidden()
   await page.getByText('Farther away').click()
@@ -67,23 +67,23 @@ test('location sorts the list and never leaves the phone', async ({ page, contex
   await page.getByRole('button', { name: 'Use my location' }).click()
   await expect(page.getByText('Distances from your location')).toBeVisible()
   await expect(cards(page).first()).toContainText('Multi Purpose Evacuation Center')
-  // The map would ask for pictures of the barangay, which is on another island.
+  // The map would ask for pictures of the town, which is on another island.
   await expect(page.getByRole('button', { name: 'Show map' })).toHaveCount(0)
   expect(urls.filter((u) => u.includes('8.48123') || u.includes('124.63456'))).toEqual([])
-  await page.getByRole('button', { name: 'Use my barangay' }).click()
-  await expect(cards(page).first()).toContainText('Hermogenes Bautista Elementary School')
-  await expect(page.getByText('Distances from Brgy. Tumana, Marikina City')).toBeVisible()
+  await page.getByRole('button', { name: 'Use my town' }).click()
+  await expect(cards(page).first()).toContainText('Concepcion Integrated School')
+  await expect(page.getByText('Distances from the center of Marikina City')).toBeVisible()
 })
 
-test('refusing location explains itself and keeps the barangay', async ({ page }) => {
+test('refusing location explains itself and keeps the town', async ({ page }) => {
   await page.addInitScript(() => {
     navigator.geolocation.getCurrentPosition = (_ok, fail) => fail?.({ code: 1 } as GeolocationPositionError)
   })
   await withSettings(page)
   await page.goto('/shelters/')
   await page.getByRole('button', { name: 'Use my location' }).click()
-  await expect(page.getByText('Could not get your location. Distances still use your barangay.')).toBeVisible()
-  await expect(cards(page).first()).toContainText('Hermogenes Bautista Elementary School')
+  await expect(page.getByText('Could not get your location. Distances still use your town.')).toBeVisible()
+  await expect(cards(page).first()).toContainText('Concepcion Integrated School')
 })
 
 test('the map loads only when asked, and Ultra-Lite removes it', async ({ page }) => {
@@ -106,7 +106,7 @@ test('Ultra-Lite never downloads the map, even in the background', async ({ page
   await withSettings(page, { lite: true })
   await savedForOffline(page)
   await page.goto('/shelters/')
-  await expect(cards(page).first()).toContainText('Hermogenes Bautista')
+  await expect(cards(page).first()).toContainText('Concepcion Integrated School')
   await expect(page.getByRole('button', { name: /map/i })).toHaveCount(0)
   expect(seen).toEqual({ tiles: 0, code: 0 })
   const cachedMapCode = await page.evaluate(async () => {
@@ -128,7 +128,7 @@ test('offline, the list works and the map explains itself', async ({ page, conte
   await page.goto('/shelters/')
   await context.setOffline(true)
   await page.reload()
-  await expect(cards(page).first()).toContainText('Hermogenes Bautista')
+  await expect(cards(page).first()).toContainText('Concepcion Integrated School')
   await expect(page.getByText('The map needs a connection. The list works offline.')).toBeVisible()
 })
 
@@ -141,7 +141,7 @@ test.describe('when the map cannot be downloaded', () => {
     await page.route('**/_next/static/**', (route) => route.abort())
     await page.getByRole('button', { name: 'Show map' }).click()
     await expect(page.getByText('The map needs a connection. The list works offline.')).toBeVisible()
-    await expect(cards(page).first()).toContainText('Hermogenes Bautista')
+    await expect(cards(page).first()).toContainText('Concepcion Integrated School')
     await page.unroute('**/_next/static/**')
     await page.getByRole('button', { name: 'Show map' }).click()
     await expect(page.locator('.leaflet-container')).toBeVisible()
@@ -156,9 +156,9 @@ test.describe('when the map cannot be downloaded', () => {
     for (const path of ['/', '/shelters/']) {
       await page.goto(path, { waitUntil: 'networkidle' })
       await expect(page.locator('.kabahay-art')).toHaveCount(0)
-      await expect(page.getByText(path === '/' ? 'Stay inside.' : 'Nearest evacuation center')).toBeVisible()
+      await expect(page.getByText(path === '/' ? 'Stay inside.' : 'Nearest to the center of Marikina City')).toBeVisible()
     }
-    await expect(cards(page).first()).toContainText('Hermogenes Bautista')
+    await expect(cards(page).first()).toContainText('Concepcion Integrated School')
   })
 })
 

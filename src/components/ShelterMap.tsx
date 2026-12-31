@@ -29,7 +29,7 @@ export default function ShelterMap({ shelters, from, label, describe }: Props) {
     return () => void m.remove()
   }, [])
 
-  // Close in on the barangay, but always with its nearest center in view.
+  // Close in on the town, but always with its nearest center in view.
   const nearest = shelters[0]
   useEffect(() => void map.current?.fitBounds(L.latLngBounds([[from.lat, from.lng], [nearest.lat, nearest.lng]]), { padding: [40, 40], maxZoom: 14 }), [from, nearest])
 

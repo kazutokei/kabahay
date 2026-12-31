@@ -23,7 +23,7 @@ import { Welcome } from './Welcome'
 const never = () => () => {}
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { settings, canSave, update, t, barangay } = useSettings()
+  const { settings, canSave, update, t, town } = useSettings()
   const saveFailed = useSaveFailed()
   const path = usePathname()
   const [openPath, setOpenPath] = useState<string | null>(null)
@@ -36,9 +36,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const touring = agreed && !settings.tourDone && !reading
   const endTour = useCallback(() => update({ tourDone: true }), [update])
   const { reachable } = useConnection()
-  // False until saved settings are read, so nothing is requested for a default barangay or before agreement.
+  // False until saved settings are read, so nothing is requested for a default town or before agreement.
   const loaded = useSyncExternalStore(never, () => true, () => false)
-  useKeepForecast(barangay, loaded && agreed && mode === 'live', reachable)
+  useKeepForecast(town, loaded && agreed && mode === 'live', reachable)
   useKeepSignals(loaded && agreed && mode === 'live', reachable)
   useKeepReports(mode, reachable, loaded && agreed)
   // Start saving the app for offline use on whichever page opens first.
@@ -56,7 +56,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const changePlace = () => {
     setOpenPath(path)
-    requestAnimationFrame(() => document.getElementById('settings-barangay')?.focus())
+    requestAnimationFrame(() => document.getElementById('settings-town')?.focus())
   }
 
   const replay = () => {

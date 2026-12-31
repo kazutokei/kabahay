@@ -12,7 +12,7 @@ describe('MapaKalamidad parser', () => {
     expect(cmToFloodDepth(130)).toBe('chest')
   })
 
-  test('converts valid GeoJSON features into live reports matched to nearest barangay', () => {
+  test('converts valid GeoJSON features into live reports matched to the nearest town', () => {
     const reports = parseMapaKalamidad({
       statusCode: 200,
       result: {
@@ -31,14 +31,14 @@ describe('MapaKalamidad parser', () => {
             },
           },
           {
-            // Far outside any KaBahay barangay (> 2 km away)
+            // At sea, far from any town
             type: 'Feature',
-            geometry: { type: 'Point', coordinates: [125.6, 7.1] },
+            geometry: { type: 'Point', coordinates: [128.6, 12.1] },
             properties: {
               pkey: '9002',
               created_at: '2026-12-31T07:30:00.000Z',
               disaster_type: 'flood',
-              title: 'Davao',
+              title: 'Philippine Sea',
               text: 'Far away',
               report_data: { flood_depth: 30 },
             },
@@ -50,7 +50,7 @@ describe('MapaKalamidad parser', () => {
     expect(reports).toHaveLength(1)
     expect(reports[0]).toMatchObject({
       id: 'mk-9001',
-      barangayId: 'tumana',
+      barangayId: 'Marikina City, Metro Manila',
       category: 'flood',
       floodDepth: 'knee',
       location: 'Tumana Bridge',
@@ -67,7 +67,8 @@ describe('MapaKalamidad parser', () => {
     expect(report.category).toBe('flood')
     expect(report.floodDepth).toBeUndefined()
   })
-  test('a flood in another barangay is not reported as being in this one', () => {
-    expect(at(121.06, 14.68, { flood_depth: 50 })).toEqual([])
+  test('a flood is listed under its own town, anywhere in the country', () => {
+    expect(at(121.05, 14.65, { flood_depth: 50 })[0].barangayId).toBe('Quezon City, Metro Manila')
+    expect(at(125.6, 7.07, { flood_depth: 50 })[0].barangayId).toBe('Davao City, Davao del Sur')
   })
 })

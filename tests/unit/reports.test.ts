@@ -7,7 +7,7 @@ import { retryDelayMs, syncQueue } from '@/lib/sync'
 
 const HOUR = 3_600_000
 const now = Date.UTC(2026, 11, 31, 6, 15)
-const flood: NewReport = { barangayId: 'lahug', category: 'flood', floodDepth: 'knee', location: 'Gorordo Ave', summary: 'Water rising' }
+const flood: NewReport = { barangayId: 'Cebu City, Cebu', category: 'flood', floodDepth: 'knee', location: 'Gorordo Ave', summary: 'Water rising' }
 const mine = async () => (await listReports('live', now)).filter((r) => r.origin === 'mine')
 
 beforeEach(async () => {

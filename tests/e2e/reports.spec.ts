@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { mockLiveReports, pickOption, savedForOffline, statusLine, withSettings } from './helpers'
+import { mockLiveReports, pickOption, pickTown, savedForOffline, statusLine, withSettings } from './helpers'
 
 const cards = (page: Page) => page.getByRole('article')
 const mine = (page: Page) => cards(page).filter({ hasText: 'Yours' })
@@ -10,7 +10,7 @@ async function writeReport(page: Page, summary = 'Knee-deep water on our street'
   await form.getByRole('button', { name: 'Flood' }).click()
   await form.getByRole('radio', { name: /^Knee-deep/ }).check()
   await form.getByRole('button', { name: 'Next' }).click()
-  await pickOption(form.getByLabel('Barangay'), 'lahug')
+  await pickTown(form.getByRole('combobox', { name: 'City or town' }), 'Cebu City, Cebu')
   await form.getByLabel('Street or landmark').fill('Gorordo Ave')
   await form.getByLabel('Note (optional)').fill(summary)
   await form.getByRole('button', { name: 'Save report' }).click()
@@ -62,7 +62,7 @@ test('reports from MapaKalamidad show, and a flood without a depth is never give
   await withSettings(page)
   await mockLiveReports(page, [{ lat: 14.661, lng: 121.101, title: 'Tumana Bridge' }])
   await page.goto('/reports/')
-  await expect(page.getByRole('heading', { name: 'Flood in Tumana.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Flood in Marikina City.' })).toBeVisible()
   const hero = page.locator('main > section').first()
   await expect(hero).toContainText('Depth not given')
   await expect(hero.locator('.kabahay-art')).toHaveCount(0)
@@ -94,7 +94,7 @@ test('mistakes are explained beside each field', async ({ page }) => {
 test('filters combine', async ({ page }) => {
   await withSettings(page, { mode: 'demo' })
   await page.goto('/reports/')
-  await pickOption(page.getByLabel('Barangay'), 'lahug')
+  await pickOption(page.getByRole('combobox', { name: 'City or town' }), 'Cebu City, Cebu')
   await expect(cards(page)).toHaveCount(2)
   await page.getByRole('radio', { name: 'Road' }).check()
   await expect(cards(page)).toHaveCount(1)
@@ -288,10 +288,10 @@ test('other problems skip the depth and need a few words', async ({ page }) => {
   await expect(page.getByRole('form')).toHaveCount(0)
 })
 
-test('the street shows the deepest flood in the chosen barangay', async ({ page }) => {
+test('the street shows the deepest flood in the chosen town', async ({ page }) => {
   await withSettings(page, { mode: 'demo' })
   await page.goto('/reports/')
-  await expect(page.getByRole('heading', { name: 'Chest-deep or more in Tumana.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Chest-deep or more in Marikina City.' })).toBeVisible()
   await expect(page.locator('main > section').first()).toContainText('Sample')
   await expect(page.locator('main')).not.toContainText(/about \d+ in/)
   await expect(page.locator('main > section').first().locator('[data-part="water"]')).toHaveCount(1)
@@ -301,7 +301,7 @@ test('with no flood reported, the street is dry and the words do not promise it 
   await withSettings(page, { barangayId: 'santolan' })
   await page.goto('/reports/')
   await expect(page.getByText('This does not mean the streets are dry.')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'No floods reported in Santolan.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'No floods reported in Pasig City.' })).toBeVisible()
   await expect(page.locator('main > section').first().locator('[data-part="water"]')).toHaveCount(0)
 })
 

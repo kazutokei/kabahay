@@ -1,11 +1,10 @@
-import { distanceKm } from './geo'
-import { BARANGAYS } from './places'
+import { getTown, nearestTowns } from './places'
 import { LIMITS, type Category, type FloodDepth, type Report } from './reports'
 
 export const MAPAKALAMIDAD_API = 'https://data.mapakalamidad.ph/reports?geoformat=geojson&timeperiod=604800'
 const STORAGE_KEY = 'kabahay.mk.v1'
-/** About one barangay across. Farther than this, the flood is somewhere else. */
-const MAX_MATCH_KM = 2
+/** Towns are matched by their centers, which can be this far from their edges. */
+const MAX_MATCH_KM = 15
 
 interface MkFeature {
   type: 'Feature'
@@ -53,19 +52,6 @@ function mapCategory(disasterType?: string): Category {
   return 'road'
 }
 
-function nearestBarangayId(lng: number, lat: number): string | null {
-  let bestId: string | null = null
-  let bestKm = Infinity
-  for (const b of BARANGAYS) {
-    const km = distanceKm({ lat, lng }, b)
-    if (km < bestKm) {
-      bestKm = km
-      bestId = b.id
-    }
-  }
-  return bestKm <= MAX_MATCH_KM ? bestId : null
-}
-
 /** Converts a MapaKalamidad GeoJSON response into KaBahay Report items. */
 export function parseMapaKalamidad(payload: MkResponse): Report[] {
   const features = payload?.result?.features
@@ -80,8 +66,8 @@ export function parseMapaKalamidad(payload: MkResponse): Report[] {
     const [lng, lat] = coords
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue
 
-    const barangayId = nearestBarangayId(lng, lat)
-    if (!barangayId) continue
+    const [{ town, km }] = nearestTowns({ lat, lng }, 1)
+    if (km > MAX_MATCH_KM) continue
 
     const createdAt = Date.parse(props.created_at ?? '')
     if (!Number.isFinite(createdAt)) continue
@@ -96,7 +82,7 @@ export function parseMapaKalamidad(payload: MkResponse): Report[] {
 
     reports.push({
       id: `mk-${String(props.pkey)}`,
-      barangayId,
+      barangayId: town.id,
       category,
       ...(floodDepth && { floodDepth }),
       location: rawLoc.slice(0, LIMITS.location),
@@ -116,7 +102,7 @@ export function readLiveReportsCache(): Report[] {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return []
     const parsed = JSON.parse(raw) as Report[]
-    return Array.isArray(parsed) ? parsed : []
+    return Array.isArray(parsed) ? parsed.map((r) => ({ ...r, barangayId: getTown(r.barangayId).id })) : []
   } catch {
     return []
   }

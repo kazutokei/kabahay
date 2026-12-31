@@ -19,6 +19,7 @@
     "sizes": "node scripts/sizes.mjs",
     "bisaya": "node scripts/bisaya-list.mjs",
     "centers": "node scripts/centers.mjs",
+    "towns": "node scripts/towns.mjs",
     "tauri": "tauri",
     "apk": "tauri android build --apk --target aarch64 --target armv7"
   },

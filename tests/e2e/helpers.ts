@@ -66,3 +66,10 @@ export async function savedForOffline(page: Page) {
 
 /** The line under the header, shown on any tab when something is wrong with the signal. */
 export const statusLine = (page: Page) => page.locator('[data-status-line]')
+
+/** Type a town into TownPicker and tap it. */
+export async function pickTown(box: Locator, id: string) {
+  await box.fill(id.split(',')[0])
+  await box.page().locator(`[role="option"][data-value="${id}"]`).click()
+  await expect(box).toHaveValue(id)
+}

@@ -7,13 +7,14 @@ import type { Lang } from '@/lib/i18n'
 import { LEGAL_VERSION, useSettings } from '@/lib/settings'
 import { skyColors, skyGradient } from '@/lib/sky'
 import { useSteps } from '@/lib/use-steps'
-import { BarangaySelect } from './BarangaySelect'
+import { BarangayField } from './BarangayField'
 import { Scene } from './Drawings'
 import { Field } from './Field'
 import { Lights } from './Lights'
 import { Logo } from './Logo'
 import { BRAND_LINE, BrandLine, MARK, NAME, Opening } from './Opening'
 import { BAR_NAME, TopBar } from './TopBar'
+import { TownPicker } from './TownPicker'
 
 export const LANGS: { value: Lang; label: string }[] = [
   { value: 'en', label: 'English' },
@@ -66,13 +67,13 @@ export function Welcome() {
   }
   const placed = (e: FormEvent) => {
     e.preventDefault()
-    if (settings.barangayChosen) return next()
+    if (settings.townChosen) return next()
     setMissing(true)
     document.getElementById('setup-place')?.focus()
   }
   const start = () => {
     // Someone can reach the last step with the browser's Forward button.
-    if (!settings.barangayChosen) return back()
+    if (!settings.townChosen) return back()
     // Leave the steps' history first. The guide opens Home, and doing both at once can lose one of them.
     let entered = false
     const enter = () => {
@@ -105,7 +106,7 @@ export function Welcome() {
           style={{ backgroundImage: skyGradient(SKY), '--sky': SKY.stops[0] } as CSSProperties}
         >
           <div className="hero-art absolute inset-x-0 bottom-0 -z-10">
-            <Scene look={NIGHT} lights={step === 0 ? 'none' : step === 1 && !settings.barangayChosen ? 'home' : 'all'} />
+            <Scene look={NIGHT} lights={step === 0 ? 'none' : step === 1 && !settings.townChosen ? 'home' : 'all'} />
           </div>
           <div className="hero-words px-4 pt-2 pb-7">
             <div ref={words} key={step} className={step ? 'enter' : opening ? 'opacity-0' : ''}>
@@ -155,21 +156,18 @@ export function Welcome() {
           {step === 1 && (
             <form noValidate onSubmit={placed} className="grid gap-4">
               <Lights n={2} total={STEPS} t={t} />
-              <div>
-                <Field id="setup-place" label={t('setup.place')} error={missing ? t('setup.placeError') : undefined}>
-                  <BarangaySelect
-                    id="setup-place"
-                    placement="up"
-                    value={settings.barangayChosen ? settings.barangayId : ''}
-                    allLabel={t('place.choose')}
-                    onChange={(barangayId) => {
-                      setMissing(false)
-                      update(barangayId ? { barangayId, barangayChosen: true } : { barangayChosen: false })
-                    }}
-                  />
-                </Field>
-                <p className="mt-1 text-sm text-muted">{t('setup.placeHelp')}</p>
-              </div>
+              <Field id="setup-place" label={t('town.label')} error={missing ? t('setup.placeError') : undefined}>
+                <TownPicker
+                  id="setup-place"
+                  value={settings.townChosen ? settings.town : ''}
+                  invalid={missing}
+                  onChange={(town) => {
+                    setMissing(false)
+                    update({ town, townChosen: true, ...(town !== settings.town && { barangay: '' }) })
+                  }}
+                />
+              </Field>
+              {settings.townChosen && <BarangayField id="setup-barangay" />}
               <div className="flex flex-wrap gap-2.5">
                 {goBack}
                 <button type="submit" className="btn btn-main flex-auto text-lg">
