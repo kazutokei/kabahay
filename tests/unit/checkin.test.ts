@@ -51,7 +51,7 @@ describe('check-in messages and validation', () => {
       at: AT,
     }
     expect(checkInMessage(sample)).toBe(
-      '[SILONG] Si Kent LUWAS, naa sa balay sa Brgy. Lahug, Cebu City (Batt: 42%, 2:15 PM). Walay kuryente, naay tubig.',
+      '[KABAHAY] Si Kent LUWAS, naa sa balay sa Brgy. Lahug, Cebu City (Batt: 42%, 2:15 PM). Walay kuryente, naay tubig.',
     )
   })
 
@@ -65,7 +65,25 @@ describe('check-in messages and validation', () => {
       at: AT,
     })
     expect(msg).not.toContain('Batt')
-    expect(msg).toBe('[SILONG] Mia NEEDS HELP in Brgy. Ermita, Manila (2:15 PM). 2nd floor!!')
+    expect(msg).toBe('[KABAHAY] Mia NEEDS HELP in Brgy. Ermita, Manila (2:15 PM). 2nd floor!!')
+  })
+
+  it('round-trips optional GPS pin and rejects invalid coordinates', () => {
+    const c: CheckIn = {
+      name: 'Ana',
+      place: 'Brgy. Tumana, Marikina City',
+      status: 'safe_home',
+      lat: 14.66041,
+      lng: 121.10082,
+      lang: 'en',
+      at: AT,
+    }
+    expect(decodeCheckIn('#' + encodeCheckIn(c))).toEqual(c)
+    expect(checkInMessage(c)).toContain('https://www.openstreetmap.org/?mlat=14.66041&mlon=121.10082')
+
+    const pack = (arr: unknown[]) => '1.' + Buffer.from(JSON.stringify(arr), 'utf8').toString('base64url')
+    expect(decodeCheckIn(pack(['Ana', 'Tumana', 'safe_home', AT, 'en', null, '', [95, 121]]))).toBeNull()
+    expect(decodeCheckIn(pack(['Ana', 'Tumana', 'safe_home', AT, 'en', null, '', [14, 200]]))).toBeNull()
   })
 
   it('validates required fields and battery bounds', () => {

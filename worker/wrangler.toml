@@ -1,0 +1,19 @@
+name = "kabahay-circle-relay"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Lock ALLOWED_ORIGINS to your production web URL + Tauri origins before going live, e.g.:
+# ALLOWED_ORIGINS = "https://silong.app,http://tauri.localhost,tauri://localhost"
+[vars]
+ALLOWED_ORIGINS = "*"
+
+# Create with: npx wrangler d1 create silong-circle
+# Then paste the returned database_id below.
+[[d1_databases]]
+binding = "DB"
+database_name = "silong-circle"
+database_id = "7e9ef639-7e29-46b1-b891-0bcd84a833c6"
+
+# Purge expired member pings and stale rate-limit windows every 6 hours.
+[triggers]
+crons = ["0 */6 * * *"]

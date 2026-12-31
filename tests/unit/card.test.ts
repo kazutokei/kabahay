@@ -43,7 +43,7 @@ describe('standalone status card', () => {
     })
     const oldDom = new JSDOM(html, { url: `https://silong.example/card.html${oldHash}`, runScripts: 'dangerously' })
     expect(oldDom.window.document.getElementById('app')?.textContent).toContain('Check the date: this is over 24 hours old.')
-    expect(oldDom.window.document.getElementById('app')?.textContent).toContain('Silong does not alert rescuers.')
+    expect(oldDom.window.document.getElementById('app')?.textContent).toContain('KaBahay does not alert rescuers.')
     expect(oldDom.window.document.querySelector('a[href="tel:911"]')).not.toBeNull()
     oldDom.window.close()
   })

@@ -9,6 +9,8 @@ export interface CheckIn {
   status: SafetyStatus
   battery?: number
   note?: string
+  lat?: number
+  lng?: number
   lang: Lang
   at: number
 }
@@ -41,7 +43,9 @@ function fromBase64Url(encoded: string): string | null {
 }
 
 export function encodeCheckIn(c: CheckIn): string {
-  const payload = [c.name, c.place, c.status, c.at, c.lang, c.battery ?? null, c.note ?? '']
+  const hasPin = typeof c.lat === 'number' && typeof c.lng === 'number' && Number.isFinite(c.lat) && Number.isFinite(c.lng)
+  const payload: unknown[] = [c.name, c.place, c.status, c.at, c.lang, c.battery ?? null, c.note ?? '']
+  if (hasPin) payload.push([Math.round(c.lat! * 1e5) / 1e5, Math.round(c.lng! * 1e5) / 1e5])
   return VERSION + toBase64Url(JSON.stringify(payload))
 }
 
@@ -56,8 +60,8 @@ export function decodeCheckIn(hash: string): CheckIn | null {
   } catch {
     return null
   }
-  if (!Array.isArray(parsed) || parsed.length !== 7) return null
-  const [name, place, status, at, lang, battery, note] = parsed
+  if (!Array.isArray(parsed) || (parsed.length !== 7 && parsed.length !== 8)) return null
+  const [name, place, status, at, lang, battery, note, pin] = parsed
   if (typeof name !== 'string' || !name.trim() || name.length > CHECKIN_LIMITS.name) return null
   if (typeof place !== 'string' || !place.trim() || place.length > CHECKIN_LIMITS.place) return null
   if (typeof status !== 'string' || !(SAFETY_STATUSES as readonly string[]).includes(status)) return null
@@ -65,12 +69,31 @@ export function decodeCheckIn(hash: string): CheckIn | null {
   if (typeof lang !== 'string' || !(LANGS as readonly string[]).includes(lang)) return null
   if (battery !== null && (typeof battery !== 'number' || !Number.isInteger(battery) || battery < 0 || battery > 100)) return null
   if (typeof note !== 'string' || note.length > CHECKIN_LIMITS.note) return null
+  let coords: { lat: number; lng: number } | undefined
+  if (parsed.length === 8) {
+    if (
+      !Array.isArray(pin) ||
+      pin.length !== 2 ||
+      typeof pin[0] !== 'number' ||
+      typeof pin[1] !== 'number' ||
+      !Number.isFinite(pin[0]) ||
+      !Number.isFinite(pin[1]) ||
+      pin[0] < -90 ||
+      pin[0] > 90 ||
+      pin[1] < -180 ||
+      pin[1] > 180
+    ) {
+      return null
+    }
+    coords = { lat: pin[0], lng: pin[1] }
+  }
   return {
     name,
     place,
     status: status as SafetyStatus,
     ...(battery !== null && { battery }),
     ...(note && { note }),
+    ...coords,
     lang: lang as Lang,
     at,
   }

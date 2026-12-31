@@ -27,7 +27,7 @@ test('choosing a Cebuano area offers Bisaya once and never switches by itself', 
   await page.reload()
   await expect(page.getByRole('link', { name: 'Luwas ko' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ceb')
-  await expect(page.getByText('Use Silong in Bisaya?')).toHaveCount(0)
+  await expect(page.getByText('Use KaBahay in Bisaya?')).toHaveCount(0)
 })
 
 test('the demo banner is on every tab', async ({ page }) => {
@@ -133,4 +133,23 @@ test('large text at 360px does not hide 911', async ({ page }) => {
       if (!item.call) expect(item.right, path).toBeLessThanOrEqual(call.left)
     }
   }
+})
+
+test('dark mode follows the phone until the person chooses', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await withSettings(page, { theme: 'light' })
+  await page.evaluate(() => localStorage.clear())
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+})
+
+test('asking the phone for more contrast makes quiet text stronger', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/')
+  const muted = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--muted').trim())
+  const before = await muted()
+  await page.emulateMedia({ contrast: 'more' })
+  expect(await muted()).not.toBe(before)
 })

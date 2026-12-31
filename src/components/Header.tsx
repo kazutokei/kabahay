@@ -31,7 +31,7 @@ export function Header({ open, onSettings, onPlace }: { open: boolean; onSetting
       {barangay.name}
     </button>
   ) : (
-    <span className={BAR_NAME}>Silong</span>
+    <span className={BAR_NAME}>KaBahay</span>
   )
   return (
     // On Home the bar is the top of the sky.

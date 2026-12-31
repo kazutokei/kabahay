@@ -31,5 +31,11 @@ export function checkInMessage(c: CheckIn): string {
     place: c.place.trim(),
     details: parts.join(', '),
   })
-  return c.note?.trim() ? `${base} ${c.note}` : base
+  const withNote = c.note?.trim() ? `${base} ${c.note}` : base
+  if (typeof c.lat === 'number' && typeof c.lng === 'number') {
+    const lat = Math.round(c.lat * 1e5) / 1e5
+    const lng = Math.round(c.lng * 1e5) / 1e5
+    return `${withNote} https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`
+  }
+  return withNote
 }

@@ -7,7 +7,7 @@ import { htmlLang } from '@/lib/i18n'
 import { useKeepReports } from '@/lib/report-store'
 import { useKeepSignals } from '@/lib/signals'
 import { useOfflineReady } from '@/lib/offline-ready'
-import { LEGAL_VERSION, useSettings } from '@/lib/settings'
+import { LEGAL_VERSION, useSettings, useTheme } from '@/lib/settings'
 import { useSaveFailed } from '@/lib/storage-health'
 import { BisayaOffer } from './BisayaOffer'
 import { Disclosure } from './Disclosure'
@@ -27,7 +27,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname()
   const [openPath, setOpenPath] = useState<string | null>(null)
   const open = openPath === path
-  const { lang, theme, lite, mode } = settings
+  const { lang, lite, mode } = settings
+  const [theme] = useTheme()
   const [step, setStep] = useState(0)
   const agreed = settings.agreed === LEGAL_VERSION
   const reading = /^\/(privacy|terms)\b/.test(path)

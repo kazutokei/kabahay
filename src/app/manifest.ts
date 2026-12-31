@@ -4,8 +4,8 @@ export const dynamic = 'force-static'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Silong: typhoon help that works offline',
-    short_name: 'Silong',
+    name: 'KaBahay: typhoon help that works offline',
+    short_name: 'KaBahay',
     description: 'Forecasts, evacuation centers, barangay reports and "I\'m Safe" messages that work offline.',
     start_url: '/',
     display: 'standalone',

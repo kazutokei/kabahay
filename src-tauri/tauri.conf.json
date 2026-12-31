@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Silong",
+  "productName": "KaBahay",
   "version": "../package.json",
-  "identifier": "io.github.kazutokei.silong",
+  "identifier": "io.github.kazutokei.kabahay",
   "build": {
     "frontendDist": "../out",
     "devUrl": "http://localhost:3000",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Silong",
+        "title": "KaBahay",
         "width": 420,
         "height": 860,
         "resizable": true,
@@ -21,7 +21,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' ipc: https://ipc.localhost http://ipc.localhost https://api.open-meteo.com"
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' ipc: https://ipc.localhost http://ipc.localhost https://api.open-meteo.com https://kazutokei.github.io https://data.mapakalamidad.ph https://kabahay-circle-relay.chavo-kentjohn.workers.dev"
     }
   },
   "bundle": {

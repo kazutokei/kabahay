@@ -18,7 +18,7 @@ test('creates and copies a check-in offline, and the card keeps details out of s
   await expect(page.getByText('Mabasa kini sa tanan nga naay link.')).toBeVisible()
   await page.getByRole('button', { name: 'Kopyaha ang mensahe' }).click()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
-  expect(copied).toContain('[SILONG] Si Kent LUWAS, naa sa balay sa Brgy. Lahug, Cebu City (Batt: 42%,')
+  expect(copied).toContain('[KABAHAY] Si Kent LUWAS, naa sa balay sa Brgy. Lahug, Cebu City (Batt: 42%,')
   expect(copied).toContain('Walay kuryente, naay tubig.')
 
   await page.getByRole('button', { name: 'I-share ang link' }).click()
@@ -61,26 +61,26 @@ test('when copying is blocked, the message is selected so the person can copy it
     const el = document.activeElement as HTMLTextAreaElement | null
     return el ? el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0) : ''
   })
-  expect(selected).toContain('[SILONG] Ana is SAFE AT HOME')
+  expect(selected).toContain('[KABAHAY] Ana is SAFE AT HOME')
 })
 
-test('Need Assistance warns that Silong does not alert rescuers and shows 911 in the form and on the card', async ({ page }) => {
+test('Need Assistance warns that KaBahay does not alert rescuers and shows 911 in the form and on the card', async ({ page }) => {
   await withSettings(page)
   await page.goto('/safe/')
   await page.getByLabel('Your name').fill('Marco')
   await page.getByRole('radio', { name: 'I need help' }).check()
-  await expect(page.getByText('Silong does not alert rescuers.')).toBeVisible()
+  await expect(page.getByText('KaBahay does not alert rescuers.')).toBeVisible()
   await expect(page.locator('main').getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
 
   await page.getByRole('button', { name: 'Make a message for family' }).click()
-  await expect(page.getByText('Silong does not alert rescuers.')).toBeVisible()
+  await expect(page.getByText('KaBahay does not alert rescuers.')).toBeVisible()
   await expect(page.locator('main').getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
 
   const href = await page.getByRole('link', { name: 'Open status card' }).getAttribute('href')
   expect(href).toMatch(/^http:\/\/localhost:4173\/card\.html#1\./)
   await page.goto(href!)
   await expect(page.locator('body')).toHaveAttribute('data-tone', 'help')
-  await expect(page.getByText('Silong does not alert rescuers.')).toBeVisible()
+  await expect(page.getByText('KaBahay does not alert rescuers.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
 })
 

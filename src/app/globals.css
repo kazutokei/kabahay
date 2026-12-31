@@ -61,6 +61,20 @@
   --head: #0c1b2e;
 }
 
+/* For people who ask their phone for stronger contrast. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #2b3a4c;
+    --line: #64748b;
+    --field: #334155;
+  }
+  [data-theme='dark'] {
+    --muted: #e4e4e7;
+    --line: #8a8a94;
+    --field: #c0c0c8;
+  }
+}
+
 /* Ultra-Lite uses the phone's own lettering and turns off motion to save battery. */
 [data-lite] {
   --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

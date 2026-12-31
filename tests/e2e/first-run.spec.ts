@@ -15,13 +15,13 @@ test('first launch asks for language, barangay and agreement, with 911 always th
   const weather: string[] = []
   await page.route('https://api.open-meteo.com/**', (route) => { weather.push(route.request().url()); return route.abort() })
   await page.goto('/shelters/')
-  await expect(page.getByRole('heading', { name: 'Welcome to Silong' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome to KaBahay' })).toBeVisible()
   await expect(page.getByRole('navigation')).toHaveCount(0)
   const call = page.locator('header').getByRole('link', { name: 'Call 911' })
   await expect(call).toHaveAttribute('href', 'tel:911')
   const before = (await call.boundingBox())!
   await expect(page.getByText('You can change this later in Settings.')).toBeVisible()
-  await expect(page.getByText('Silong is not an emergency service.')).toBeVisible()
+  await expect(page.getByText('KaBahay is not an emergency service.')).toBeVisible()
   await page.getByRole('button', { name: 'Agree and start' }).click()
   await expect(page.getByText('Choose your barangay first.')).toBeVisible()
   expect(weather).toEqual([])
@@ -45,7 +45,7 @@ test('both policies can be read before agreeing', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
     await expect(page.locator('header a[href="tel:911"]')).toBeVisible()
     await page.getByRole('link', { name: 'Back' }).click()
-    await expect(page.getByRole('heading', { name: 'Welcome to Silong' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Welcome to KaBahay' })).toBeVisible()
   }
 })
 
@@ -133,7 +133,7 @@ test('deleting my data clears everything and starts over', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: 'Delete my data' }).click()
   await page.getByRole('button', { name: 'Yes, delete everything' }).click()
-  await expect(page.getByRole('heading', { name: 'Welcome to Silong' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome to KaBahay' })).toBeVisible()
   const left = await page.evaluate(() => new Promise<number>((resolve) => {
     const open = indexedDB.open('silong')
     open.onsuccess = () => {

@@ -46,7 +46,7 @@ export function Welcome() {
 
   return (
     <>
-      <TopBar sky={settings.lite ? null : SKY} name={<span className={BAR_NAME}>Silong</span>} />
+      <TopBar sky={settings.lite ? null : SKY} name={<span className={BAR_NAME}>KaBahay</span>} />
       <main className="mx-auto max-w-lg px-4 pt-4 pb-10">
         <div
           className="bleed welcome relative isolate overflow-hidden text-white md:rounded-t-lg lite:bg-none! lite:bg-head"

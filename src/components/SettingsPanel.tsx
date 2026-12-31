@@ -1,9 +1,9 @@
 import { X } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
-import { eraseMyData } from '@/lib/erase'
+import { eraseMyData, StillShared } from '@/lib/erase'
 import type { Lang } from '@/lib/i18n'
-import { useSettings } from '@/lib/settings'
+import { useSettings, useTheme } from '@/lib/settings'
 import { BarangaySelect } from './BarangaySelect'
 import { Chips } from './Chips'
 import { Disclosure } from './Disclosure'
@@ -12,10 +12,11 @@ import { LANGS } from './Welcome'
 
 export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay(): void }) {
   const { settings, update, t } = useSettings()
-  const [deleting, setDeleting] = useState<'no' | 'asking' | 'failed'>('no')
+  const [theme, setTheme] = useTheme()
+  const [deleting, setDeleting] = useState<'no' | 'asking' | 'failed' | 'shared'>('no')
   // A full reload, so nothing already read into memory survives.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  const erase = () => eraseMyData().then(() => window.location.assign('/'), () => setDeleting('failed'))
+  const erase = () => eraseMyData(deleting === 'shared').then(() => window.location.assign('/'), (e) => setDeleting(e instanceof StillShared ? 'shared' : 'failed'))
   return (
     <section id="settings" aria-label={t('settings.open')} className="border-b border-line bg-card">
       <div className="mx-auto max-w-5xl px-4 py-4">
@@ -46,8 +47,8 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
           <Toggle
             label={t('settings.theme')}
             help={t('settings.themeHelp')}
-            on={settings.theme === 'dark'}
-            onChange={(on) => update({ theme: on ? 'dark' : 'light' })}
+            on={theme === 'dark'}
+            onChange={(on) => setTheme(on ? 'dark' : 'light')}
           />
           <Toggle
             label={t('settings.mode')}
@@ -75,14 +76,14 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
           </div>
           <Disclosure open={deleting !== 'no'}>
             <div role={deleting !== 'no' ? 'alert' : undefined} className="mt-2 rounded-md border border-line p-3">
-              <p>{t(deleting === 'failed' ? 'settings.deleteFailed' : 'settings.deleteHelp')}</p>
+              <p>{t(deleting === 'failed' ? 'settings.deleteFailed' : deleting === 'shared' ? 'settings.deleteShared' : 'settings.deleteHelp')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className="btn btn-outline" onClick={() => setDeleting('no')}>
                   {t('report.cancel')}
                 </button>
-                {deleting === 'asking' && (
+                {deleting !== 'failed' && (
                   <button type="button" className="btn bg-alert-red text-white" onClick={() => void erase()}>
-                    {t('settings.deleteYes')}
+                    {t(deleting === 'shared' ? 'settings.deletePhone' : 'settings.deleteYes')}
                   </button>
                 )}
               </div>

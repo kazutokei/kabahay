@@ -1,5 +1,5 @@
 'use client'
-import { Check, ChevronDown, Copy, ExternalLink, Pencil, Phone, Share2 } from 'lucide-react'
+import { Check, ChevronDown, Copy, ExternalLink, LocateFixed, Pencil, Phone, Share2, X } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import {
   CHECKIN_LIMITS,
@@ -62,6 +62,8 @@ export function CheckInForm() {
   const [status, setStatus] = useState<SafetyStatus | null>(null)
   const [battery, setBattery] = useState('')
   const [note, setNote] = useState('')
+  const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null)
+  const [pinState, setPinState] = useState<'idle' | 'asking' | 'failed'>('idle')
   const [chooseError, setChooseError] = useState(false)
   const [changing, setChanging] = useState(false)
   const [more, setMore] = useState(false)
@@ -103,6 +105,20 @@ export function CheckInForm() {
   }
   const messageError = (field: keyof CheckIn) => errors[field] && t(errors[field])
 
+  const askPin = () => {
+    const failed = () => setPinState('failed')
+    if (!navigator.geolocation) return failed()
+    setPinState('asking')
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setPin({ lat: coords.latitude, lng: coords.longitude })
+        setPinState('idle')
+      },
+      failed,
+      { timeout: 15_000, maximumAge: 120_000 },
+    )
+  }
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!status) {
@@ -117,6 +133,7 @@ export function CheckInForm() {
       status,
       ...(parsedBatt !== undefined && { battery: parsedBatt }),
       ...(note.trim() && { note }),
+      ...(pin && { lat: pin.lat, lng: pin.lng }),
       lang: settings.lang,
       at: Date.now(),
     }
@@ -343,6 +360,30 @@ export function CheckInForm() {
         </button>
         <Disclosure id="safe-more-fields" open={more}>
           <div className="grid gap-3 pt-1 pb-4">
+            <div>
+              {pin ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-panel/60 px-3 py-2 text-sm">
+                  <span className="flex items-center gap-2 font-medium tabular-nums">
+                    <LocateFixed size={16} className="flex-none text-brand" aria-hidden="true" />
+                    {t('safe.gpsReady', { coords: `${pin.lat.toFixed(4)}, ${pin.lng.toFixed(4)}` })}
+                  </span>
+                  <button type="button" className="link -my-2 gap-1 text-sm" onClick={() => setPin(null)}>
+                    <X size={15} aria-hidden="true" />
+                    {t('safe.gpsRemove')}
+                  </button>
+                </div>
+              ) : (
+                <button type="button" className="btn btn-outline w-full sm:w-auto" disabled={pinState === 'asking'} onClick={askPin}>
+                  <LocateFixed size={18} aria-hidden="true" />
+                  {pinState === 'asking' ? t('app.loading') : t('safe.gpsAdd')}
+                </button>
+              )}
+              {pinState === 'failed' && (
+                <p role="alert" className="error mt-1">
+                  {t('safe.gpsFailed')}
+                </p>
+              )}
+            </div>
             <Field id="safe-battery" label={t('safe.battery')} error={messageError('battery')}>
               <input
                 id="safe-battery"
@@ -388,7 +429,7 @@ export function CheckInForm() {
 }
 
 /** For someone in danger, calling comes before any message. */
-function CallFirst({ t }: { t: T }) {
+export function CallFirst({ t }: { t: T }) {
   return (
     <div>
       <a href="tel:911" className="btn title min-h-15 w-full bg-call text-xl text-white">

@@ -10,7 +10,8 @@ export interface Settings {
   barangayChosen: boolean
   lang: Lang
   lite: boolean
-  theme: 'light' | 'dark'
+  /** 'auto' follows the phone. */
+  theme: 'auto' | 'light' | 'dark'
   mode: 'live' | 'demo'
   bisayaOffered: boolean
   /** Date of the terms this person agreed to. Changing LEGAL_VERSION asks everyone again. */
@@ -23,7 +24,7 @@ export const DEFAULTS: Settings = {
   barangayChosen: false,
   lang: 'en',
   lite: false,
-  theme: 'light',
+  theme: 'auto',
   mode: 'live',
   bisayaOffered: false,
   agreed: '',
@@ -37,7 +38,7 @@ const VALID: Record<keyof Settings, (v: unknown) => boolean> = {
   barangayChosen: isBool,
   lang: oneOf('en', 'taglish', 'bisaya'),
   lite: isBool,
-  theme: oneOf('light', 'dark'),
+  theme: oneOf('auto', 'light', 'dark'),
   mode: oneOf('live', 'demo'),
   bisayaOffered: isBool,
   agreed: (v) => typeof v === 'string',
@@ -117,6 +118,21 @@ export function useSettings() {
     const translate: T = (key, params) => t(lang, key, params)
     return { ...state, update: store.update, t: translate, barangay: getBarangay(barangayId) }
   }, [state])
+}
+
+const darkPhone = () => window.matchMedia('(prefers-color-scheme: dark)')
+function watchPhone(fn: () => void) {
+  const query = darkPhone()
+  query.addEventListener('change', fn)
+  return () => query.removeEventListener('change', fn)
+}
+
+/** The colors showing now. Choosing what the phone already uses goes back to following the phone. */
+export function useTheme() {
+  const { settings, update } = useSettings()
+  const phone = useSyncExternalStore(watchPhone, () => (darkPhone().matches ? 'dark' : 'light'), () => 'light')
+  const choose = (theme: 'light' | 'dark') => update({ theme: theme === phone ? 'auto' : theme })
+  return [settings.theme === 'auto' ? phone : settings.theme, choose] as const
 }
 
 export const shouldOfferBisaya = (s: Settings) =>

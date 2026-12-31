@@ -179,6 +179,6 @@ test('when storage is full, a go-bag tick says it will not be saved', async ({ p
   await page.getByRole('link', { name: /^Go-bag/ }).click()
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError') } })
   await page.getByLabel('Whistle').check()
-  await expect(page.getByText('Your changes will be lost when you close Silong.')).toBeVisible()
+  await expect(page.getByText('Your changes will be lost when you close KaBahay.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Go-bag: 1/12' })).toBeVisible()
 })

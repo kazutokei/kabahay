@@ -54,6 +54,16 @@ function renderCard(c: CheckIn) {
 
   const dl = el('dl', 'rows')
   dl.append(row(t('card.where'), c.place))
+  if (typeof c.lat === 'number' && typeof c.lng === 'number') {
+    const tr = el('div', 'row')
+    tr.append(el('dt', 'k', t('card.pin')))
+    const dd = el('dd', 'v')
+    const link = el('a', undefined, `${t('card.openMap')} (${c.lat.toFixed(4)}, ${c.lng.toFixed(4)})`)
+    link.href = `geo:${c.lat},${c.lng}?q=${c.lat},${c.lng}`
+    dd.append(link)
+    tr.append(dd)
+    dl.append(tr)
+  }
   const sentValue = () => `${manilaDateTime(c.at)} (${ageText(t, c.at, Date.now())})`
   dl.append(row(t('card.sent'), sentValue(), 'sent-value'))
   if (c.battery !== undefined) dl.append(row(t('card.battery'), `${c.battery}%`))
