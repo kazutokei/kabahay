@@ -102,14 +102,12 @@ export function ReportsView() {
       {status === 'loading' && <p role="status">{t('app.loading')}</p>}
       {status === 'ready' && shown.length === 0 && (
         <div className="card">
-          <p className="mb-3 font-semibold">{t('report.empty')}</p>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={clearFilters}
-          >
-            {t('filter.clear')}
-          </button>
+          <p className="font-semibold">{t(reports.length ? 'report.empty' : 'report.none')}</p>
+          {reports.length > 0 && (
+            <button type="button" className="btn btn-outline mt-3" onClick={clearFilters}>
+              {t('filter.clear')}
+            </button>
+          )}
         </div>
       )}
       {yours.length > 0 && (

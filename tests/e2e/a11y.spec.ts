@@ -27,7 +27,7 @@ for (const [look, settings] of Object.entries(LOOKS)) {
     for (const path of TABS) {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      if (path === '/shelters/' || path === '/reports/') await expect(page.getByRole('article').first()).toBeVisible()
+      if (path === '/shelters/') await expect(page.getByRole('article').first()).toBeVisible()
       expect(await problems(page), path).toEqual([])
     }
   })
@@ -42,8 +42,8 @@ for (const theme of ['light', 'dark']) {
     await expect(page.getByLabel('Ultra-Lite')).toBeVisible()
     expect(await problems(page), 'settings and go-bag').toEqual([])
     await page.goto('/shelters/')
-    await page.getByText('Filters', { exact: true }).click()
-    expect(await problems(page), 'filters').toEqual([])
+    await page.getByText('Farther away').click()
+    expect(await problems(page), 'every center').toEqual([])
     await page.goto('/reports/')
     await page.getByRole('button', { name: 'Report a problem' }).click()
     expect(await problems(page), 'kind of problem').toEqual([])

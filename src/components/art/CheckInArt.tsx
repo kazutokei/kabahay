@@ -17,7 +17,7 @@ export function CheckInArt({ status }: { status: CheckIn['status'] }) {
       {status === 'safe_elsewhere' && <AtPin />}
       {status === 'evacuation_center' && (
         <At x={186} y={46} scale={0.58}>
-          <CenterShape kind="court" filled={0.6} />
+          <CenterShape kind="court" inside={6} />
         </At>
       )}
       {status === 'need_assistance' && <OnRoof />}

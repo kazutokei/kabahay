@@ -3,9 +3,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef } from 'react'
 import type { LatLng } from '@/lib/places'
-import type { NearShelter, ShelterStatus } from '@/lib/shelters'
-
-const COLOR: Record<ShelterStatus, string> = { open: '#047857', nearly_full: '#b45309', full: '#b91c1c' }
+import type { NearShelter } from '@/lib/shelters'
 
 interface Props {
   shelters: NearShelter[]
@@ -31,14 +29,16 @@ export default function ShelterMap({ shelters, from, label, describe }: Props) {
     return () => void m.remove()
   }, [])
 
-  useEffect(() => void map.current?.setView([from.lat, from.lng], 15), [from])
+  // Close in on the barangay, but always with its nearest center in view.
+  const nearest = shelters[0]
+  useEffect(() => void map.current?.fitBounds(L.latLngBounds([[from.lat, from.lng], [nearest.lat, nearest.lng]]), { padding: [40, 40], maxZoom: 14 }), [from, nearest])
 
   useEffect(() => {
     pins.current?.clearLayers()
     for (const s of shelters) {
       const text = document.createElement('span')
       text.textContent = describe(s)
-      L.circleMarker([s.lat, s.lng], { radius: 14, color: '#fff', weight: 2, fillColor: COLOR[s.status], fillOpacity: 1 })
+      L.circleMarker([s.lat, s.lng], { radius: 14, color: '#fff', weight: 2, fillColor: '#1b469d', fillOpacity: 1 })
         .bindPopup(text)
         .addTo(pins.current!)
     }

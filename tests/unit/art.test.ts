@@ -33,11 +33,8 @@ describe('the home scene', () => {
   })
 })
 
-test('people inside a center show how full it is, and it never looks full while there is space', () => {
-  for (const kind of ['court', 'school', 'hall'] as const) {
-    const people = [0, 0.02, 0.58, 0.96, 1].map((filled) => count(draw(h(Building, { kind, filled })), 'person'))
-    expect(people).toEqual([0, 1, 6, 9, 10])
-  }
+test('a center is drawn without people, because the app cannot know how full it is', () => {
+  for (const kind of ['court', 'school', 'hall'] as const) expect(count(draw(h(Building, { kind })), 'person')).toBe(0)
 })
 
 test('the flood is drawn to scale beside an average adult', () => {
@@ -62,7 +59,7 @@ test('a house in the circle is lit only when there is recent news', () => {
 test('drawings are hidden from screen readers, and two on one page do not mix up their colors', () => {
   const look = { sky: 'storm', night: false, windy: true, water: true } as const
   const all = draw(
-    h('div', null, h(Scene, { look }), h(Scene, { look: { ...look, sky: 'clear' } }), h(Building, { kind: 'court', filled: 1 }), h(Street, { depth: 'knee' }), h(Street, {}),
+    h('div', null, h(Scene, { look }), h(Scene, { look: { ...look, sky: 'clear' } }), h(Building, { kind: 'court' }), h(Street, { depth: 'knee' }), h(Street, {}),
       h(Neighbor, { status: 'need_assistance', lit: true }), h(Neighbor, { lit: false }), ...CATEGORIES.flatMap((kind) => [h(ProblemArt, { key: kind, kind }), h(ProblemThumb, { key: `${kind}-thumb`, kind })]),
       h(Gauge, { depth: 'knee' }), h(FloodPerson, { depth: 'knee' }), h(FloodPerson, { depth: 'waist' }),
       ...SAFETY_STATUSES.map((status) => h(CheckInArt, { key: status, status }))),

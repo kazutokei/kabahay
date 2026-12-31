@@ -9,7 +9,19 @@ export async function withSettings(page: Page, patch: Partial<typeof DEFAULTS> =
   await page.addInitScript((s) => {
     if (!localStorage.getItem('silong.settings.v1')) localStorage.setItem('silong.settings.v1', JSON.stringify(s))
   }, { ...DEFAULTS, ...patch })
+  await mockLiveReports(page, [])
 }
+
+export interface LiveReport { lat: number; lng: number; title: string; depth?: number }
+/** MapaKalamidad's answer, written an hour ago. Tests never ask the real site. */
+export const mockLiveReports = (page: Page, reports: LiveReport[]) =>
+  page.context().route('https://data.mapakalamidad.ph/**', (route) => route.fulfill({
+    headers: { 'access-control-allow-origin': '*' },
+    json: { result: { features: reports.map(({ lat, lng, title, depth }, i) => ({
+      type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] },
+      properties: { pkey: i + 1, created_at: new Date(Date.now() - 3_600_000).toISOString(), disaster_type: 'flood', title, report_data: { flood_depth: depth } },
+    })) } },
+  }))
 
 /** Pick an option from SelectMenu (or native <select> in Ultra-Lite). */
 export async function pickOption(trigger: Locator, value: string) {

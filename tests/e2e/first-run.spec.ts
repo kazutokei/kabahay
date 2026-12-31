@@ -241,8 +241,7 @@ test('deleting my data clears everything and starts over', async ({ page }) => {
       const names = [...open.result.objectStoreNames]
       const tx = open.result.transaction(names)
       let n = Object.keys(localStorage).filter((k) => k.startsWith('silong.')).length
-      // The app's own sample reports come back; nothing the person made may.
-      for (const name of names) tx.objectStore(name).getAll().onsuccess = (e) => { n += (e.target as IDBRequest<{ origin?: string }[]>).result.filter((r) => r.origin !== 'sample').length }
+      for (const name of names) tx.objectStore(name).count().onsuccess = (e) => { n += (e.target as IDBRequest<number>).result }
       tx.oncomplete = () => resolve(n)
     }
   }))

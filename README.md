@@ -6,7 +6,7 @@ _Malayo man o malapit, magkaBahay._ (Far or near, one home.)
 
 **Typhoon help that works offline.** A phone-first web and Android app for Philippine barangays, in English, Taglish and Bisaya.
 
-> **Silong is a portfolio project, not an emergency service.** Evacuation centers are samples, reports never leave your device, and rain levels are estimates. In danger, call 911. For official warnings, use [PAGASA](https://www.pagasa.dost.gov.ph/).
+> **Silong is a portfolio project, not an emergency service.** The list of evacuation centers is incomplete, reports never leave your device, and rain levels are estimates. In danger, call 911. For official warnings, use [PAGASA](https://www.pagasa.dost.gov.ph/).
 
 When a typhoon arrives, signal and power usually go first. Silong saves itself to the phone on the first visit, so every tab still opens with no connection.
 
@@ -18,7 +18,7 @@ When a typhoon arrives, signal and power usually go first. Silong saves itself t
 
 - **Home:** one short message about what to do, over a house whose sky follows the forecast. Below it: rain, wind, a go-bag checklist and emergency numbers.
 - **911:** the same red button in the same corner of every screen.
-- **Shelters:** the nearest sample evacuation center with space first, then the rest by distance, with filters and an optional map.
+- **Shelters:** the nearest real evacuation center first, then the rest by distance, with an optional map. Where none is listed nearby, it says so. It cannot tell if a center is open or full, so it always says to call the barangay first.
 - **Reports:** flood, power, water and road problems, reported in short steps. Pick a flood depth on a person drawn to scale.
 - **I'm Safe:** tap a picture, then "Share how I am". You get a ready-to-send message, plus a link to a 10 KB status card that needs no app.
 - **Ultra-Lite:** no map, brand fonts or drawings, for weak signal and low battery.
@@ -71,6 +71,7 @@ npm run check                      # lint, types, unit tests
 npx playwright install chromium    # once
 npm run e2e                        # browser tests, after npm run build
 npm run bisaya                     # refresh the translation wording list
+npm run centers                    # refresh the evacuation centers from OpenStreetMap; read the diff
 ```
 
 ### Android app
@@ -102,6 +103,7 @@ Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Au
 
 ## Limits
 
+- **Evacuation centers are only as complete as OpenStreetMap.** Many are mapped in Batangas, Pampanga and Marikina, and almost none around Cebu City. No official public list with locations was found.
 - **No live storm signals.** Silong links to PAGASA instead of guessing.
 - **Rain colors are estimates** made from hourly Open-Meteo forecasts using PAGASA's hourly thresholds. They are not PAGASA warnings.
 - **Reports are not shared with anyone.** Send real flood reports through [MapaKalamidad](https://mapakalamidad.ph/).
@@ -115,7 +117,8 @@ Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Au
 
 - Wind signals: [PAGASA](https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal)
 - Flood depths: the MMDA flood gauge, as reported by [Rappler](https://www.rappler.com/nation/weather/36829-mmda-releases-standard-flood-measurements/) and [Philkotse](https://philkotse.com/market-news/mmda-flood-guide-11003). Not checked against an MMDA page.
-- Weather: [Open-Meteo](https://open-meteo.com/). Maps: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Weather: [Open-Meteo](https://open-meteo.com/). Maps and [evacuation centers](src/lib/centers-data.json): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL.
+- Flood reports: [MapaKalamidad](https://mapakalamidad.ph/). A report is shown under a barangay only within 2 km of its center.
 - Fonts: [Archivo](public/fonts/OFL.txt) and [Atkinson Hyperlegible Next](public/fonts/OFL-atkinson.txt), made for low-vision readers, both under the SIL Open Font License.
 - Drawings: made for Silong in code.
 

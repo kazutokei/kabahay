@@ -1,6 +1,6 @@
 import { openDb } from './db'
 import type { Key } from './i18n'
-import { demoReports, sampleReports } from './report-samples'
+import { demoReports } from './report-samples'
 
 export const CATEGORIES = ['flood', 'power', 'water', 'road'] as const
 export type Category = (typeof CATEGORIES)[number]
@@ -30,7 +30,7 @@ export interface Report {
   subsided: number
   createdAt: number
   lastStillAt?: number
-  origin: 'sample' | 'demo' | 'mine' | 'live'
+  origin: 'demo' | 'mine' | 'live'
   sync: 'queued' | 'synced'
 }
 export type NewReport = Pick<Report, 'barangayId' | 'category' | 'floodDepth' | 'location' | 'summary'>
@@ -77,11 +77,14 @@ let demo: Report[] | undefined
 const demoVotes = new Map<string, Vote>()
 
 export async function listReports(mode: 'live' | 'demo', now: number): Promise<Report[]> {
-  const tx = (await openDb()).transaction('reports', 'readwrite')
-  // Fixed ids, so two tabs starting together cannot add the samples twice.
-  if (!(await tx.store.get('sample-1'))) await Promise.all(sampleReports(now).map((r) => tx.store.put(r)))
-  const saved = await tx.store.getAll()
-  await tx.done
+  const db = await openDb()
+  // Older versions saved made-up samples on the phone. They must not pass for real reports.
+  if (await db.get('reports', 'sample-1')) {
+    const tx = db.transaction(['reports', 'votes'], 'readwrite')
+    const samples = IDBKeyRange.bound('sample-', 'sample-\uffff')
+    await Promise.all([tx.objectStore('reports').delete(samples), tx.objectStore('votes').delete(samples), tx.done])
+  }
+  const saved = await db.getAll('reports')
   if (mode === 'demo') demo ??= demoReports(now)
   return [...saved, ...(mode === 'demo' ? demo! : [])].sort((a, b) => b.createdAt - a.createdAt)
 }

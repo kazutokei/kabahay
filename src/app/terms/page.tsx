@@ -16,18 +16,18 @@ export default function Page() {
           .
         </p>
       </Part>
-      <Part title="What the information means" short="Some of it is an estimate or a sample. Official sources come first.">
+      <Part title="What the information means" short="Some of it is an estimate or out of date. Official sources come first.">
         <ul>
           <li>Rain levels are estimates made from a forecast. They are not PAGASA warnings, and they can be wrong or out of date.</li>
-          <li>Evacuation centers and their capacity are samples. Confirm a real center with your barangay before you go.</li>
-          <li>Flood reports may be samples or old. Never use them to decide that a road is safe.</li>
+          <li>Evacuation centers come from a list made by OpenStreetMap volunteers. Some may be missing, wrong or closed, and the app cannot see if one is open or full. Call your barangay before you go.</li>
+          <li>Flood reports come from the public and may be wrong or old. Never use them to decide that a road is safe.</li>
           <li>The Storm Simulator shows a made-up storm.</li>
         </ul>
         <p>If KaBahay and an official source disagree, follow the official source.</p>
       </Part>
-      <Part title="Using KaBahay fairly" short="Do not pass off samples as real alerts.">
+      <Part title="Using KaBahay fairly" short="Do not pass off the simulator as a real alert.">
         <ul>
-          <li>Do not present simulator screens, samples or status cards as real alerts.</li>
+          <li>Do not present simulator screens or status cards as real alerts.</li>
           <li>Do not make a status message for someone else without their permission.</li>
           <li>Do not put other people&apos;s personal details in reports.</li>
         </ul>
@@ -40,7 +40,7 @@ export default function Page() {
       </Part>
       <Part title="Other services" short="Weather, maps and My Circle depend on other companies.">
         <p>
-          Weather comes from Open-Meteo, storm signals from PAGASA, recent flood reports from MapaKalamidad and maps from OpenStreetMap. My Circle runs
+          Weather comes from Open-Meteo, storm signals from PAGASA, recent flood reports from MapaKalamidad and evacuation centers and maps from OpenStreetMap. My Circle runs
           on Cloudflare. Their own terms apply, and they may be unavailable. The{' '}
           <a href="/privacy/">Privacy Policy</a> explains what they receive.
         </p>

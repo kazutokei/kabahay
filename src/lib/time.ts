@@ -31,6 +31,7 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 }
 
 export const manilaTime = format({ hour: 'numeric', minute: '2-digit' })
+export const manilaDate = format({ dateStyle: 'medium' })
 export const manilaDateTime = format({ dateStyle: 'medium', timeStyle: 'short' })
 
 const manilaHour = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', hourCycle: 'h23' })

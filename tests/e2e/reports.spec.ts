@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { pickOption, savedForOffline, statusLine, withSettings } from './helpers'
+import { mockLiveReports, pickOption, savedForOffline, statusLine, withSettings } from './helpers'
 
 const cards = (page: Page) => page.getByRole('article')
 const mine = (page: Page) => cards(page).filter({ hasText: 'Yours' })
@@ -46,8 +46,29 @@ test('says plainly that reports stay here, and where to send a real one', async 
   await page.goto('/reports/')
   await expect(page.getByText('Demo sync. Reports stay on this device.')).toBeVisible()
   await expect(page.getByRole('link', { name: /MapaKalamidad/ })).toHaveAttribute('href', 'https://mapakalamidad.ph/')
-  await expect(cards(page).first()).toBeVisible()
-  for (const card of await cards(page).all()) await expect(card).toContainText('Sample')
+})
+
+test('nothing is made up outside the simulator, and an empty page does not promise dry streets', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await expect(page.getByText('No reports yet.')).toBeVisible()
+  await expect(page.getByText('This does not mean the streets are dry.')).toBeVisible()
+  await expect(cards(page)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Clear filters' })).toHaveCount(0)
+  await expect(page.locator('main')).not.toContainText('Sample')
+})
+
+test('reports from MapaKalamidad show, and a flood without a depth is never given one', async ({ page }) => {
+  await withSettings(page)
+  await mockLiveReports(page, [{ lat: 14.661, lng: 121.101, title: 'Tumana Bridge' }])
+  await page.goto('/reports/')
+  await expect(page.getByRole('heading', { name: 'Flood in Tumana.' })).toBeVisible()
+  const hero = page.locator('main > section').first()
+  await expect(hero).toContainText('Depth not given')
+  await expect(hero.locator('.silong-art')).toHaveCount(0)
+  await expect(cards(page)).toHaveCount(1)
+  await expect(cards(page)).toContainText('MapaKalamidad')
+  await expect(page.locator('main')).not.toContainText('-deep')
 })
 
 test('mistakes are explained beside each field', async ({ page }) => {
@@ -71,11 +92,11 @@ test('mistakes are explained beside each field', async ({ page }) => {
 })
 
 test('filters combine', async ({ page }) => {
-  await withSettings(page)
+  await withSettings(page, { mode: 'demo' })
   await page.goto('/reports/')
   await pickOption(page.getByLabel('Barangay'), 'lahug')
   await expect(cards(page)).toHaveCount(2)
-  await page.getByRole('radio', { name: 'Power' }).check()
+  await page.getByRole('radio', { name: 'Road' }).check()
   await expect(cards(page)).toHaveCount(1)
   await page.getByRole('radio', { name: 'Water', exact: true }).check()
   await expect(page.getByText('No reports match these filters.')).toBeVisible()
@@ -84,7 +105,7 @@ test('filters combine', async ({ page }) => {
 })
 
 test('old reports sit behind "Older", and votes can be changed', async ({ page }) => {
-  await withSettings(page)
+  await withSettings(page, { mode: 'demo' })
   await page.goto('/reports/')
   const older = page.getByText('Older reports (1)')
   const inOlder = page.locator('details article')
@@ -94,19 +115,19 @@ test('old reports sit behind "Older", and votes can be changed', async ({ page }
   const card = cards(page).filter({ hasText: 'Riverside streets' })
   const still = card.getByRole('button', { name: /Still happening/ })
   const gone = card.getByRole('button', { name: /Subsided/ })
-  await expect(still).toContainText('5')
+  await expect(still).toContainText('3')
   await still.click()
-  await expect(still).toContainText('6')
+  await expect(still).toContainText('4')
   await expect(still).toHaveAttribute('aria-pressed', 'true')
   await gone.click()
-  await expect(still).toContainText('5')
+  await expect(still).toContainText('3')
   await expect(gone).toContainText('1')
 })
 
 test('if saving fails, the text stays and the app says so', async ({ page }) => {
   await withSettings(page)
   await page.goto('/reports/')
-  await expect(cards(page).first()).toBeVisible()
+  await expect(page.getByText('No reports yet.')).toBeVisible()
   await page.evaluate(() => {
     IDBObjectStore.prototype.add = () => { throw new DOMException('full', 'QuotaExceededError') }
   })
@@ -157,7 +178,7 @@ test('two open tabs deliver one report once', async ({ page, context }) => {
 })
 
 test('category tabs filter the list', async ({ page }) => {
-  await withSettings(page)
+  await withSettings(page, { mode: 'demo' })
   await page.goto('/reports/')
   await expect(page.getByRole('radio', { name: 'All' })).toBeChecked()
   await page.getByRole('radio', { name: 'Power' }).check()
@@ -185,12 +206,12 @@ test('Report a problem is always in reach and covers nothing', async ({ page }) 
 })
 
 test('a row says whose it is and how high the water is', async ({ page }) => {
-  await withSettings(page)
+  await withSettings(page, { mode: 'demo' })
   await page.goto('/reports/')
   const row = cards(page).filter({ hasText: 'Creekside homes' })
   await expect(row).toContainText('Sample')
-  await expect(row).toContainText('Knee-deep')
-  await expect(row).toContainText('Not passable to light vehicles')
+  await expect(row).toContainText('Tire-deep')
+  await expect(row).toContainText('No vehicles can pass')
   await expect(row.locator('[data-part="water"]')).toHaveCount(1)
 })
 
@@ -242,7 +263,7 @@ test('Back goes one step at a time and keeps what was typed', async ({ page }) =
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(stepTitle(page)).toHaveText('What is the problem?')
   await page.goBack()
-  await expect(cards(page).first()).toBeVisible()
+  await expect(page.getByText('No reports yet.')).toBeVisible()
   await expect(page).toHaveURL('/reports/')
   // Even leaving by accident loses nothing.
   await page.getByRole('button', { name: 'Report a problem' }).click()

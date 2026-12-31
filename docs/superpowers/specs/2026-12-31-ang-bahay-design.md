@@ -204,3 +204,11 @@ The story is the brand line: lights far and near come home under one roof.
 - **Setup, three steps:** a greeting in each language (Come in, Tuloy ka, Dayon), "Where is home?", then what to know before starting. The house lights up after the first answer and the neighbors after the second. Nothing is requested for the weather before agreeing.
 - **Guide, five steps:** the three other tabs share one step.
 - **Policies:** a short answer first, in the chosen language, then the full English text one question at a time. The meaning did not change, so nobody is asked to agree again.
+
+## Addendum: real evacuation centers, no samples
+
+- Centers come from OpenStreetMap and ship inside the app, so the list works offline. `npm run centers` refreshes it.
+- The app cannot see if a center is open or how full it is. So there are no statuses, bars, features or filters, and the building is drawn with its lights on and no people. "Call your barangay first" always sits with the first center shown.
+- "Near" is 5 km. Centers 5 to 30 km away wait behind one tap. With none within 5 km, the page says none is listed, and never presents a far one as the answer.
+- The map always follows the barangay, never the phone's location, because asking for map pictures would reveal it.
+- Made-up reports exist only in the Storm Simulator. A real flood report without a depth says "Depth not given", and no street is drawn.

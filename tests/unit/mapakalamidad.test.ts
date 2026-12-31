@@ -31,7 +31,7 @@ describe('MapaKalamidad parser', () => {
             },
           },
           {
-            // Far outside any Silong barangay (> 30 km away)
+            // Far outside any Silong barangay (> 2 km away)
             type: 'Feature',
             geometry: { type: 'Point', coordinates: [125.6, 7.1] },
             properties: {
@@ -58,5 +58,16 @@ describe('MapaKalamidad parser', () => {
       origin: 'live',
       sync: 'synced',
     })
+  })
+  const at = (lng: number, lat: number, report_data: { flood_depth?: number } | null) => parseMapaKalamidad({
+    result: { features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: { pkey: 1, created_at: '2026-12-31T07:30:00.000Z', disaster_type: 'flood', report_data } }] },
+  })
+  test('a flood with no depth is shown without one, never with a guess', () => {
+    const [report] = at(121.101, 14.661, null)
+    expect(report.category).toBe('flood')
+    expect(report.floodDepth).toBeUndefined()
+  })
+  test('a flood in another barangay is not reported as being in this one', () => {
+    expect(at(121.06, 14.68, { flood_depth: 50 })).toEqual([])
   })
 })

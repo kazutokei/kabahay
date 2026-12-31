@@ -55,11 +55,18 @@ describe('saving', () => {
     await expect(addReport({ ...flood, location: '' }, now)).rejects.toThrow()
     expect(await mine()).toEqual([])
   })
-  test('starts with at least ten labeled samples, timed from first use, added once', async () => {
-    const first = await listReports('live', now)
-    expect(first.filter((r) => r.origin === 'sample').length).toBeGreaterThanOrEqual(10)
-    expect(first.every((r) => r.createdAt <= now)).toBe(true)
-    expect(await listReports('live', now + HOUR)).toEqual(first)
+  test('starts empty: nothing is made up outside the simulator', async () => {
+    expect(await listReports('live', now)).toEqual([])
+  })
+  test('samples saved by an older version are removed with their votes, and what the person wrote stays', async () => {
+    const own = await addReport(flood, now)
+    const db = await openDb()
+    await db.put('reports', { ...own, id: 'sample-1', sync: 'synced', origin: 'sample' } as unknown as Report)
+    await db.put('votes', { id: 'sample-1', vote: 'still' })
+    await db.put('votes', { id: own.id, vote: 'still' })
+    expect(await listReports('live', now)).toEqual([own])
+    expect(await db.getAllKeys('reports')).toEqual([own.id])
+    expect(await db.getAllKeys('votes')).toEqual([own.id])
   })
   test('demo reports appear only in the simulator and are never stored', async () => {
     const demo = (await listReports('demo', now)).filter((r) => r.origin === 'demo')

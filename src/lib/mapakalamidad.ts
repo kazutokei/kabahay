@@ -4,7 +4,8 @@ import { LIMITS, type Category, type FloodDepth, type Report } from './reports'
 
 export const MAPAKALAMIDAD_API = 'https://data.mapakalamidad.ph/reports?geoformat=geojson&timeperiod=604800'
 const STORAGE_KEY = 'silong.mk.v1'
-const MAX_MATCH_KM = 30
+/** About one barangay across. Farther than this, the flood is somewhere else. */
+const MAX_MATCH_KM = 2
 
 interface MkFeature {
   type: 'Feature'
@@ -88,7 +89,7 @@ export function parseMapaKalamidad(payload: MkResponse): Report[] {
     const category = mapCategory(props.disaster_type)
     const rawDepth = props.report_data?.flood_depth
     const depthCm = rawDepth !== undefined && rawDepth !== null && rawDepth !== '' ? Number(rawDepth) : NaN
-    const floodDepth = category === 'flood' ? cmToFloodDepth(Number.isFinite(depthCm) && depthCm > 0 ? depthCm : 35) : undefined
+    const floodDepth = category === 'flood' && Number.isFinite(depthCm) && depthCm > 0 ? cmToFloodDepth(depthCm) : undefined
 
     const rawLoc = (props.title || props.tags?.instance_region_code || 'MapaKalamidad.ph').trim()
     const rawText = (props.text || '').trim()
