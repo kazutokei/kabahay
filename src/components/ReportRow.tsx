@@ -25,16 +25,18 @@ export function ReportRow({ r, mine, now, t }: { r: Report; mine?: Vote; now: nu
   )
   return (
     <article className="flex flex-col border-b border-line py-4">
-      <div className="flex gap-3.5">
+      <div className="flex gap-[16px]">
         <div
-          className={`grid w-[92px] flex-none place-items-center self-start overflow-hidden rounded-md lite:hidden ${flood ? 'h-32 bg-[#c9d9e3]' : 'h-[92px] bg-panel'} ${freshness(r, now) === 'fresh' ? '' : 'opacity-60'}`}
+          className={`grid w-[96px] flex-none place-items-center self-start overflow-hidden rounded-md lite:hidden ${flood ? 'h-[128px] bg-[#c9d9e3]' : 'h-[96px] bg-panel'} ${freshness(r, now) === 'fresh' ? '' : 'opacity-60'}`}
         >
           {r.floodDepth ? <FloodPerson depth={r.floodDepth} /> : <Icon size={36} strokeWidth={1.75} className="text-brand" aria-hidden="true" />}
         </div>
         <div className="min-w-0 flex-1 wrap-anywhere">
           <div className="flex flex-wrap items-start justify-between gap-x-2">
             <h2 className="title text-xl">{t(r.floodDepth ? `depth.${r.floodDepth}` : `report.${r.category}`)}</h2>
-            <span className="tag border border-line font-medium text-muted">{t(r.origin === 'mine' ? 'report.mine' : 'report.sample')}</span>
+            <span className="tag border border-line font-medium text-muted">
+              {t(r.origin === 'mine' ? 'report.mine' : r.origin === 'live' ? 'report.live' : 'report.sample')}
+            </span>
           </div>
           {flood && <p className={`mt-1 leading-snug font-semibold ${ACCESS_TEXT[flood.access]}`}>{t(`access.${flood.access}`)}</p>}
           {r.summary && <p className="mt-1 leading-snug">{r.summary}</p>}
@@ -56,10 +58,12 @@ export function ReportRow({ r, mine, now, t }: { r: Report; mine?: Vote; now: nu
           )}
         </div>
       )}
-      <div className="mt-auto flex flex-wrap gap-2.5 pt-3">
-        {button('still')}
-        {button('subsided')}
-      </div>
+      {r.origin !== 'live' && (
+        <div className="mt-auto flex flex-wrap gap-2.5 pt-3">
+          {button('still')}
+          {button('subsided')}
+        </div>
+      )}
     </article>
   )
 }

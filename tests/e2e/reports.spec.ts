@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { savedForOffline, statusLine, withSettings } from './helpers'
+import { pickOption, savedForOffline, statusLine, withSettings } from './helpers'
 
 const cards = (page: Page) => page.getByRole('article')
 const mine = (page: Page) => cards(page).filter({ hasText: 'Yours' })
@@ -10,7 +10,7 @@ async function writeReport(page: Page, summary = 'Knee-deep water on our street'
   await form.getByRole('button', { name: 'Flood' }).click()
   await form.getByRole('radio', { name: /^Knee-deep/ }).check()
   await form.getByRole('button', { name: 'Next' }).click()
-  await form.getByLabel('Barangay').selectOption('lahug')
+  await pickOption(form.getByLabel('Barangay'), 'lahug')
   await form.getByLabel('Street or landmark').fill('Gorordo Ave')
   await form.getByLabel('Note (optional)').fill(summary)
   await form.getByRole('button', { name: 'Save report' }).click()
@@ -73,7 +73,7 @@ test('mistakes are explained beside each field', async ({ page }) => {
 test('filters combine', async ({ page }) => {
   await withSettings(page)
   await page.goto('/reports/')
-  await page.getByLabel('Barangay').selectOption('lahug')
+  await pickOption(page.getByLabel('Barangay'), 'lahug')
   await expect(cards(page)).toHaveCount(2)
   await page.getByRole('radio', { name: 'Power' }).check()
   await expect(cards(page)).toHaveCount(1)

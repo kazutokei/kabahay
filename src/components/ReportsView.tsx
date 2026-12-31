@@ -63,6 +63,9 @@ export function ReportsView() {
         </fieldset>
       </div>
       <LocalOnly t={t} />
+      {settings.mode === 'live' && reports.some((r) => r.origin === 'live') && (
+        <p className="text-sm text-muted">{t('report.liveSource')}</p>
+      )}
       <div className="md:w-80">
         <label htmlFor="filter-barangay" className="sr-only">
           {t('filter.barangay')}

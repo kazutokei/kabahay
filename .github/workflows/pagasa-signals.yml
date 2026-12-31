@@ -1,0 +1,46 @@
+name: Update PAGASA Storm Signals
+
+on:
+  schedule:
+    # PAGASA updates tropical cyclone bulletins roughly every 3 hours; polling every 15 min keeps Silong fresh.
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-signals
+  cancel-in-progress: true
+
+jobs:
+  update-signals:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch PAGASA storm signals
+        run: |
+          mkdir -p _site
+          node scripts/fetch-signals.mjs _site/signals.json
+          cat _site/signals.json
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

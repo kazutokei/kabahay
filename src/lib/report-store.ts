@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { recheck } from './connection'
+import { fetchLiveReports, readLiveReportsCache } from './mapakalamidad'
 import { simulatedServer } from './report-server'
 import { addReport, countQueued, listReports, myVotes, vote, type NewReport, type Report, type Vote } from './reports'
 import { retryDelayMs, syncQueue } from './sync'
@@ -25,7 +26,9 @@ const set = (next: State) => {
 async function refresh() {
   const wanted = mode
   try {
-    const [reports, votes, queued] = [await listReports(wanted, Date.now()), await myVotes(), await countQueued()]
+    const [localReports, votes, queued] = [await listReports(wanted, Date.now()), await myVotes(), await countQueued()]
+    const liveReports = wanted === 'live' ? readLiveReportsCache() : []
+    const reports = [...liveReports, ...localReports].sort((a, b) => b.createdAt - a.createdAt)
     if (wanted === mode) set({ reports, votes, queued, status: 'ready' })
   } catch {
     set({ ...START, status: 'blocked' })
@@ -59,12 +62,16 @@ export async function castVote(id: string, v: Vote) {
   await refresh()
 }
 
-/** Keeps the queue moving for the whole app. Used once, in Shell. */
-export function useKeepReports(nextMode: Mode, reachable: boolean) {
+/** Keeps the queue moving and refreshes live MapaKalamidad.ph reports. Used once, in Shell. */
+export function useKeepReports(nextMode: Mode, reachable: boolean, fetchLive = false) {
   useEffect(() => {
     mode = nextMode
     const start = async () => {
       await refresh()
+      if (fetchLive && nextMode === 'live' && reachable) {
+        const fetched = await fetchLiveReports()
+        if (fetched) await refresh()
+      }
       attempt = 0
       await sendQueued()
     }
@@ -75,7 +82,7 @@ export function useKeepReports(nextMode: Mode, reachable: boolean) {
       document.removeEventListener('visibilitychange', onVisible)
       clearTimeout(timer)
     }
-  }, [nextMode, reachable])
+  }, [nextMode, reachable, fetchLive])
 }
 
 const subscribe = (fn: () => void) => {

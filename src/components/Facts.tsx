@@ -17,8 +17,7 @@ const Unit = ({ children }: { children: string }) => <span className="font-body 
 
 /** Opens the go-bag list and moves to it. */
 function openBag() {
-  const list = document.getElementById('go-bag') as HTMLDetailsElement | null
-  if (list) list.open = true
+  window.dispatchEvent(new CustomEvent('silong:open-bag'))
 }
 
 /** Three numbers. `forecast` is left out when it cannot be trusted to cover the next hours. */

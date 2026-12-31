@@ -28,7 +28,7 @@ export function NavBar({ only }: { only?: string }) {
               data-tour={href}
               inert={only !== undefined && only !== href}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-center text-sm leading-tight md:min-h-13 md:flex-row md:gap-2 md:px-4 ${
+              className={`relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-center text-sm leading-tight transition-[color,transform] duration-150 active:scale-[0.96] md:min-h-13 md:flex-row md:gap-2 md:px-4 ${
                 active
                   ? 'font-bold text-brand before:absolute before:inset-x-5 before:top-0 before:h-[3px] before:bg-brand md:before:inset-x-0 md:before:top-auto md:before:bottom-0'
                   : 'font-medium text-muted hover:text-fg'

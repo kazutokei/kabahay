@@ -5,10 +5,12 @@ import { useConnection } from '@/lib/connection'
 import { useKeepForecast } from '@/lib/forecast-store'
 import { htmlLang } from '@/lib/i18n'
 import { useKeepReports } from '@/lib/report-store'
+import { useKeepSignals } from '@/lib/signals'
 import { useOfflineReady } from '@/lib/offline-ready'
 import { LEGAL_VERSION, useSettings } from '@/lib/settings'
 import { useSaveFailed } from '@/lib/storage-health'
 import { BisayaOffer } from './BisayaOffer'
+import { Disclosure } from './Disclosure'
 import { Header } from './Header'
 import { NavBar } from './NavBar'
 import { SettingsPanel } from './SettingsPanel'
@@ -35,7 +37,8 @@ export function Shell({ children }: { children: ReactNode }) {
   // False until saved settings are read, so nothing is requested for a default barangay or before agreement.
   const loaded = useSyncExternalStore(never, () => true, () => false)
   useKeepForecast(barangay, loaded && agreed && mode === 'live', reachable)
-  useKeepReports(mode, reachable)
+  useKeepSignals(loaded && agreed && mode === 'live', reachable)
+  useKeepReports(mode, reachable, loaded && agreed)
   // Start saving the app for offline use on whichever page opens first.
   useOfflineReady()
 
@@ -92,7 +95,9 @@ export function Shell({ children }: { children: ReactNode }) {
             <p className="error mx-auto max-w-5xl px-4 py-2">{t('settings.cannotSave')}</p>
           </div>
         )}
-        {open && <SettingsPanel onClose={() => setOpenPath(null)} onReplay={replay} />}
+        <Disclosure open={open}>
+          <SettingsPanel onClose={() => setOpenPath(null)} onReplay={replay} />
+        </Disclosure>
       </div>
       <NavBar only={touring ? (isTab(TOUR[step]) ? TOUR[step].target : '') : undefined} />
       {touring && <Tour step={step} onStep={setStep} onClose={endTour} />}

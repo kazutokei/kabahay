@@ -107,7 +107,7 @@ export function Tour({ step, onStep, onClose }: { step: number; onStep(step: num
           <div className={dim} style={{ top: hole.top, left: hole.left + hole.width, right: 0, height: hole.height }} />
           <div
             data-tour-ring
-            className={`fixed z-40 rounded-md outline-3 outline-white ${isTab(current) ? 'pointer-events-none motion-safe:animate-pulse lite:animate-none' : ''}`}
+            className={`fixed z-40 rounded-md outline-3 outline-white ${isTab(current) ? 'pointer-events-none' : ''}`}
             style={hole}
           />
         </>
@@ -115,11 +115,12 @@ export function Tour({ step, onStep, onClose }: { step: number; onStep(step: num
         <div className={`${dim} inset-0`} />
       )}
       <div
+        key={step}
         ref={card}
         role="dialog"
         aria-labelledby="tour-title"
         aria-describedby="tour-text"
-        className="fixed inset-x-3 z-50 mx-auto max-w-sm rounded-lg border border-line bg-card p-4"
+        className="enter fixed inset-x-3 z-50 mx-auto max-w-sm rounded-lg border border-line bg-card p-4 shadow-[0_12px_32px_rgba(12,27,46,0.18)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.55)]"
         style={{ top: cardTop }}
       >
         <div className="flex items-center justify-between gap-3">

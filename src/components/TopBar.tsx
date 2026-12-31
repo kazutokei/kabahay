@@ -10,7 +10,7 @@ export function TopBar({ sky, name, children }: { sky?: SkyColors | null; name: 
   const light = sky && !sky.dark
   return (
     <header className={light ? 'text-navy' : 'on-head bg-head text-white'} style={sky ? { backgroundColor: sky.stops[0] } : undefined}>
-      <div className="mx-auto flex max-w-5xl items-center gap-[10px] px-[16px] py-[10px]">
+      <div className="mx-auto flex max-w-5xl items-center gap-[12px] px-[16px] py-[8px]">
         <Logo size={34} className="flex-none" />
         {name}
         {children}

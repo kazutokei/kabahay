@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { statusLine, withSettings } from './helpers'
+import { pickOption, statusLine, withSettings } from './helpers'
 
 const TABS = ['/', '/shelters/', '/reports/', '/safe/']
 
@@ -18,7 +18,7 @@ test('choosing a Cebuano area offers Bisaya once and never switches by itself', 
   await withSettings(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Tumana, Marikina City. Change' }).click()
-  await page.getByLabel('Barangay', { exact: true }).selectOption('lahug')
+  await pickOption(page.getByLabel('Barangay', { exact: true }), 'lahug')
   await expect(page.getByRole('button', { name: 'Lahug, Cebu City. Change' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Yes, use Bisaya' }).click()

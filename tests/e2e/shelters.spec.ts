@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { savedForOffline, withSettings } from './helpers'
+import { pickOption, savedForOffline, withSettings } from './helpers'
 
 const TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
 
@@ -32,7 +32,7 @@ test('filters combine, and an empty result can be cleared', async ({ page }) => 
   await withSettings(page, { mode: 'demo' })
   await page.goto('/shelters/')
   await page.getByText('Filters', { exact: true }).click()
-  await page.getByLabel('City').selectOption('Manila')
+  await pickOption(page.getByLabel('City'), 'Manila')
   await expect(cards(page)).toHaveCount(1)
   await page.getByLabel('Pets allowed').check()
   await expect(page.getByText('No centers match these filters.')).toBeVisible()

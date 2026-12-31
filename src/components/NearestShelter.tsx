@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import type { T } from '@/lib/i18n'
 import type { NearShelter } from '@/lib/shelters'
+import { Disclosure } from './Disclosure'
 import { Building } from './Drawings'
 import { ShelterDetails, STATUS_TEXT } from './ShelterDetails'
 
@@ -17,7 +18,7 @@ export function NearestShelter({ s, mapButton, t }: { s: NearShelter; mapButton:
       </div>
       <div className="panel md:flex md:flex-col md:justify-center">
         <h2 className="title text-[1.625rem]">{s.name}</h2>
-        <p className="mt-1.5 text-muted">
+        <p className="mt-1.5 text-muted tabular-nums">
           {t('shelter.away', { n: s.km.toFixed(1) })}. {t('shelter.families', { n: s.occupiedFamilies, total: s.maxFamilies })}.{' '}
           <strong className={STATUS_TEXT[s.status]}>{t(`shelter.${s.status}`)}</strong>
         </p>
@@ -27,9 +28,11 @@ export function NearestShelter({ s, mapButton, t }: { s: NearShelter; mapButton:
           </button>
           {mapButton}
         </div>
-        <div id="nearest-details" hidden={!open} className="mt-4">
-          {open && <ShelterDetails s={s} t={t} />}
-        </div>
+        <Disclosure id="nearest-details" open={open}>
+          <div className="pt-4">
+            <ShelterDetails s={s} t={t} />
+          </div>
+        </Disclosure>
       </div>
     </article>
   )

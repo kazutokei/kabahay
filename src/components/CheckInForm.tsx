@@ -19,6 +19,7 @@ import { placeName } from '@/lib/places'
 import { useSettings } from '@/lib/settings'
 import { manilaDateTime } from '@/lib/time'
 import { CheckInArt } from './Drawings'
+import { Disclosure } from './Disclosure'
 import { Field } from './Field'
 import { Notice } from './Notice'
 
@@ -328,48 +329,56 @@ export function CheckInForm() {
         </div>
       )}
 
-      <details open={more} onToggle={(e) => setMore(e.currentTarget.open)} className="group border-y border-line">
-        <summary className="flex min-h-12 list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
+      <div className="border-y border-line">
+        <button
+          type="button"
+          aria-expanded={more}
+          aria-controls="safe-more-fields"
+          onClick={() => setMore(!more)}
+          className="flex min-h-12 w-full items-center gap-2 text-left font-semibold transition-transform duration-150 active:scale-[0.99]"
+        >
           {t('safe.more')}
-          {battery && !more && <span className="font-normal text-muted">{t('msg.battery', { n: battery })}</span>}
-          <ChevronDown size={20} className="ml-auto flex-none text-muted group-open:rotate-180" aria-hidden="true" />
-        </summary>
-        <div className="grid gap-3 pt-1 pb-4">
-          <Field id="safe-battery" label={t('safe.battery')} error={messageError('battery')}>
-            <input
-              id="safe-battery"
-              type="text"
-              inputMode="numeric"
-              className="field tabular-nums sm:max-w-44"
-              maxLength={3}
-              autoComplete="off"
-              aria-invalid={!!errors.battery}
-              aria-describedby="safe-battery-error"
-              value={battery}
-              onChange={(e) => {
-                batteryTouched.current = true
-                setBattery(e.target.value)
-                clearError('battery')
-              }}
-            />
-          </Field>
-          <Field id="safe-note" label={t('safe.note')} error={messageError('note')}>
-            <textarea
-              id="safe-note"
-              className="field py-2"
-              rows={2}
-              maxLength={CHECKIN_LIMITS.note}
-              aria-invalid={!!errors.note}
-              aria-describedby="safe-note-error"
-              value={note}
-              onChange={(e) => {
-                setNote(e.target.value)
-                clearError('note')
-              }}
-            />
-          </Field>
-        </div>
-      </details>
+          {battery && !more && <span className="font-normal text-muted tabular-nums">{t('msg.battery', { n: battery })}</span>}
+          <ChevronDown size={18} className={`ml-auto flex-none text-muted transition-transform duration-200 ${more ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+        <Disclosure id="safe-more-fields" open={more}>
+          <div className="grid gap-3 pt-1 pb-4">
+            <Field id="safe-battery" label={t('safe.battery')} error={messageError('battery')}>
+              <input
+                id="safe-battery"
+                type="text"
+                inputMode="numeric"
+                className="field tabular-nums sm:max-w-44"
+                maxLength={3}
+                autoComplete="off"
+                aria-invalid={!!errors.battery}
+                aria-describedby="safe-battery-error"
+                value={battery}
+                onChange={(e) => {
+                  batteryTouched.current = true
+                  setBattery(e.target.value)
+                  clearError('battery')
+                }}
+              />
+            </Field>
+            <Field id="safe-note" label={t('safe.note')} error={messageError('note')}>
+              <textarea
+                id="safe-note"
+                className="field py-2"
+                rows={2}
+                maxLength={CHECKIN_LIMITS.note}
+                aria-invalid={!!errors.note}
+                aria-describedby="safe-note-error"
+                value={note}
+                onChange={(e) => {
+                  setNote(e.target.value)
+                  clearError('note')
+                }}
+              />
+            </Field>
+          </div>
+        </Disclosure>
+      </div>
 
       <button type="submit" className={`btn title text-lg ${help ? 'btn-line min-h-14' : 'btn-main in-reach md:static'}`}>
         {t(help ? 'safe.tellHelp' : 'safe.tell')}

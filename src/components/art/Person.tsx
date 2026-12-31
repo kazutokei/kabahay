@@ -81,7 +81,15 @@ export function Gauge({ depth }: { depth?: FloodDepth }) {
       <At x={54} y={floor}>
         <Adult height={person} />
       </At>
-      {depth && <Water id={`${id}w`} y={level(depth)} width={width} bottom={height} />}
+      {depth && (
+        <>
+          <defs>
+            <Fade id={`${id}w`} stops={[[0, '#5b8fb4', 0.72], [1, '#1b4766', 0.94]]} />
+          </defs>
+          <rect data-part="water" className="gauge-water" x="0" y={level(depth)} width={width} height={height - level(depth)} fill={`url(#${id}w)`} />
+          <rect className="gauge-water" y={level(depth)} width={width} height="2" fill="#e4f1f9" />
+        </>
+      )}
       {[...DEPTHS].reverse().map((d, i) => (
         <Line key={d} d={`M${post + 16} ${level(d)}H${post + 26}L${width} ${24 + i * 48}`} color={d === depth ? '#0c1b2e' : '#ffffff'} width={d === depth ? 2.5 : 1.5} />
       ))}

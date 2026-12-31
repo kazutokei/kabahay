@@ -36,12 +36,16 @@
   --brand: #0b47c2;
   --on-brand: #ffffff;
   --head: #0c1b2e;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 150ms;
+  --t-mid: 210ms;
+  --t-slow: 280ms;
 }
 [data-theme='dark'] {
   color-scheme: dark;
   --bg: #09090b;
   --fg: #fafafa;
-  --muted: #a1a1aa;
+  --muted: #b0b0ba;
   --line: #27272e;
   --field: #71717a;
   --card: #141418;
@@ -57,10 +61,28 @@
   --head: #0c1b2e;
 }
 
-/* Ultra-Lite uses the phone's own lettering, so nothing is downloaded. */
+/* Ultra-Lite uses the phone's own lettering and turns off motion to save battery. */
 [data-lite] {
   --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --display: var(--body);
+  --t-fast: 0ms;
+  --t-mid: 0ms;
+  --t-slow: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-mid: 0ms;
+    --t-slow: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @theme inline {
@@ -174,7 +196,7 @@
   }
   /* The white sheet that slides over the bottom of a picture. */
   .panel {
-    @apply relative -mx-4 -mt-[18px] rounded-t-[18px] border-b border-line bg-card p-4 md:mx-0 md:mt-0 md:rounded-lg md:border;
+    @apply relative -mx-4 -mt-4 rounded-t-[16px] border-b border-line bg-card p-4 md:mx-0 md:mt-0 md:rounded-lg md:border;
   }
   /* Grows with the phone's text size, but never so much that it pushes 911 off a small screen. */
   .head-text {
@@ -182,7 +204,16 @@
     overflow-wrap: anywhere;
   }
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-panel px-4 text-center font-semibold text-brand transition-colors;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-panel px-4 text-center font-semibold text-brand;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease),
+      opacity var(--t-fast) var(--ease);
+  }
+  .btn:not(:disabled):active {
+    transform: scale(0.98);
   }
   .btn-outline {
     @apply border border-line bg-transparent text-fg hover:bg-panel;
@@ -202,6 +233,10 @@
   }
   .field {
     @apply min-h-12 w-full rounded-md border border-field bg-card px-3 text-base text-fg;
+    transition:
+      border-color var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease),
+      box-shadow var(--t-fast) var(--ease);
   }
   select.field,
   .select {
@@ -221,27 +256,44 @@
   }
   .check {
     @apply size-6 flex-none appearance-none rounded-[4px] border-2 border-field bg-card bg-center bg-no-repeat;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .check:active {
+    transform: scale(0.92);
   }
   .check:checked {
     @apply border-brand bg-brand;
     background-image: var(--tick);
   }
   .switch {
-    @apply relative h-8 w-13 flex-none cursor-pointer appearance-none rounded-full bg-field transition-colors;
+    @apply relative h-8 w-13 flex-none cursor-pointer appearance-none rounded-full bg-field;
+    transition: background-color var(--t-mid) var(--ease);
   }
   .switch::before {
-    @apply absolute top-1 left-1 size-6 rounded-full bg-card transition-[left];
+    @apply absolute top-1 left-1 size-6 rounded-full bg-card shadow-[0_1px_2px_rgba(0,0,0,0.18)];
     content: '';
+    transition: transform var(--t-mid) var(--ease);
   }
   .switch:checked {
     @apply bg-brand;
   }
   .switch:checked::before {
-    left: 1.5rem;
+    transform: translateX(1.25rem);
   }
   /* A radio button or checkbox that fills its label. */
   .pick {
-    @apply relative flex cursor-pointer items-center justify-center gap-1.5 border border-line bg-card font-semibold transition-colors;
+    @apply relative flex cursor-pointer items-center justify-center gap-1.5 border border-line bg-card font-semibold;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .pick:active {
+    transform: scale(0.97);
   }
   .pick input {
     @apply absolute inset-0 size-full cursor-pointer opacity-0;
@@ -252,6 +304,14 @@
   /* A flood depth beside the gauge. Both themes keep the gauge's daylight colors. */
   .depth {
     @apply relative flex h-full min-h-11 cursor-pointer items-center justify-center rounded-md border border-[#64748b] bg-white px-2 py-1 text-center leading-tight font-semibold text-navy;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .depth:active {
+    transform: scale(0.98);
   }
   .depth input {
     @apply absolute inset-0 size-full cursor-pointer opacity-0;
@@ -269,6 +329,9 @@
   }
   .tab {
     @apply relative flex min-h-12 cursor-pointer items-center border-b-[3px] border-transparent font-medium text-muted;
+    transition:
+      color var(--t-fast) var(--ease),
+      border-color var(--t-mid) var(--ease);
   }
   .tab input {
     @apply absolute inset-0 size-full cursor-pointer opacity-0;
@@ -314,12 +377,21 @@
   /* A picture you can choose. The drawing always leaves the left side for words. */
   .choice {
     @apply relative flex min-h-29 cursor-pointer flex-col items-start justify-between gap-2 overflow-hidden rounded-lg p-4 text-white;
+    transition:
+      box-shadow var(--t-mid) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .choice:active {
+    transform: scale(0.985);
   }
   .choice input {
     @apply absolute inset-0 z-1 size-full cursor-pointer opacity-0;
   }
   .choice .mark {
     @apply relative size-7 rounded-full border-2 border-white;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      transform var(--t-mid) var(--ease);
   }
   .choice:has(:checked) {
     box-shadow:
@@ -328,9 +400,107 @@
   }
   .choice:has(:checked) .mark {
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b47c2' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / 20px no-repeat;
+    transform: scale(1.06);
   }
   .choice:has(:focus-visible) {
     outline: 3px solid var(--fg);
     outline-offset: 8px;
+  }
+
+  /* Smooth Apple-like reveal for disclosures, drawers, and panels (GPU-only: no layout/height clipping). */
+  @keyframes silong-reveal {
+    from {
+      opacity: 0.85;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .reveal {
+    animation: silong-reveal var(--t-mid) var(--ease) both;
+  }
+
+  /* Floating menu popover (dropdowns). */
+  .popover {
+    @apply absolute inset-x-0 z-30 mt-1.5 max-h-72 overflow-y-auto overscroll-contain rounded-[12px] border border-line bg-card p-1.5;
+    box-shadow:
+      0 12px 32px rgba(12, 27, 46, 0.14),
+      0 2px 6px rgba(12, 27, 46, 0.06);
+    transform-origin: top center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-4px) scale(0.98);
+    transition:
+      opacity var(--t-mid) var(--ease),
+      transform var(--t-mid) var(--ease),
+      visibility 0s linear var(--t-mid);
+  }
+  [data-theme='dark'] .popover {
+    box-shadow:
+      0 16px 40px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+  .popover[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity var(--t-mid) var(--ease),
+      transform var(--t-mid) var(--ease),
+      visibility 0s;
+  }
+  .popover-up {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 0.375rem;
+    transform-origin: bottom center;
+    transform: translateY(4px) scale(0.98);
+  }
+  .popover-up[data-open='true'] {
+    transform: translateY(0) scale(1);
+  }
+  .popover-item {
+    @apply flex min-h-11 w-full items-center justify-between gap-2 rounded-[8px] px-2.5 py-2 text-left text-base text-fg;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      transform var(--t-fast) var(--ease);
+  }
+  .popover-item:hover,
+  .popover-item[data-active='true'] {
+    @apply bg-panel;
+  }
+  .popover-item:active {
+    transform: scale(0.985);
+  }
+  .popover-item[aria-selected='true'] {
+    @apply font-semibold text-brand;
+  }
+
+  /* Calm entrance for dialogs/steps (Tour, ReportForm steps). */
+  @keyframes silong-rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .enter {
+    animation: silong-rise var(--t-mid) var(--ease) both;
+  }
+
+  /* Smooth water level rise/fall on the flood gauge. */
+  .gauge-water {
+    transition:
+      y var(--t-slow) var(--ease),
+      height var(--t-slow) var(--ease);
   }
 }

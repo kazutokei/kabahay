@@ -30,7 +30,7 @@ export interface Report {
   subsided: number
   createdAt: number
   lastStillAt?: number
-  origin: 'sample' | 'demo' | 'mine'
+  origin: 'sample' | 'demo' | 'mine' | 'live'
   sync: 'queued' | 'synced'
 }
 export type NewReport = Pick<Report, 'barangayId' | 'category' | 'floodDepth' | 'location' | 'summary'>

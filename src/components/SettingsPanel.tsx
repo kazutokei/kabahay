@@ -6,6 +6,7 @@ import type { Lang } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { BarangaySelect } from './BarangaySelect'
 import { Chips } from './Chips'
+import { Disclosure } from './Disclosure'
 import { Toggle } from './Toggle'
 import { LANGS } from './Welcome'
 
@@ -16,7 +17,7 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   const erase = () => eraseMyData().then(() => window.location.assign('/'), () => setDeleting('failed'))
   return (
-    <section id="settings" aria-label={t('settings.open')} className="border-b-2 border-line bg-card">
+    <section id="settings" aria-label={t('settings.open')} className="border-b border-line bg-card">
       <div className="mx-auto max-w-5xl px-4 py-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="h2">{t('settings.open')}</h2>
@@ -24,9 +25,9 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
             type="button"
             aria-label={t('settings.close')}
             onClick={onClose}
-            className="-mr-2 grid size-11 place-items-center rounded-md text-muted hover:bg-panel hover:text-fg"
+            className="-mr-2 grid size-11 place-items-center rounded-md text-muted transition-[background-color,color,transform] duration-150 hover:bg-panel hover:text-fg active:scale-95"
           >
-            <X size={20} aria-hidden="true" />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
         <label htmlFor="settings-barangay" className="mb-1 block text-sm font-semibold">
@@ -72,8 +73,8 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
               </button>
             )}
           </div>
-          {deleting !== 'no' && (
-            <div role="alert" className="mt-2 rounded-md border border-line p-3">
+          <Disclosure open={deleting !== 'no'}>
+            <div role={deleting !== 'no' ? 'alert' : undefined} className="mt-2 rounded-md border border-line p-3">
               <p>{t(deleting === 'failed' ? 'settings.deleteFailed' : 'settings.deleteHelp')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className="btn btn-outline" onClick={() => setDeleting('no')}>
@@ -86,7 +87,7 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
                 )}
               </div>
             </div>
-          )}
+          </Disclosure>
         </div>
       </div>
     </section>

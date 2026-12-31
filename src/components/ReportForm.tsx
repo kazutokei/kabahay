@@ -89,7 +89,7 @@ export function ReportForm({ step, draft: report, onDraft, onNext, onBack, onSav
               <button
                 key={c}
                 type="button"
-                className="title flex min-h-36 flex-col items-center justify-center gap-3 rounded-lg border border-line bg-card p-3 text-xl hover:bg-panel"
+                className="title flex min-h-36 flex-col items-center justify-center gap-3 rounded-lg border border-line bg-card p-3 text-xl transition-[background-color,border-color,transform] duration-150 hover:bg-panel active:scale-[0.98]"
                 onClick={() => {
                   change({ category: c })
                   onNext()

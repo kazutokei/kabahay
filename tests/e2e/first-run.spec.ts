@@ -1,13 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { withSettings } from './helpers'
+import { pickOption, withSettings } from './helpers'
 
 const guide = (page: Page) => page.getByRole('dialog', { name: /./ })
 const next = (page: Page) => guide(page).getByRole('button', { name: 'Next' })
 
 async function setUp(page: Page) {
   await page.goto('/')
-  await page.getByLabel('Your barangay').selectOption('ermita')
+  await pickOption(page.getByLabel('Your barangay'), 'ermita')
   await page.getByRole('button', { name: 'Agree and start' }).click()
 }
 
@@ -28,7 +28,7 @@ test('first launch asks for language, barangay and agreement, with 911 always th
   await page.getByRole('radio', { name: 'Taglish' }).check()
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil')
   await page.getByRole('radio', { name: 'English' }).check()
-  await page.getByLabel('Your barangay').selectOption('ermita')
+  await pickOption(page.getByLabel('Your barangay'), 'ermita')
   await page.getByRole('button', { name: 'Agree and start' }).click()
   await expect(guide(page)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Ermita, Manila. Change', includeHidden: true })).toBeVisible()

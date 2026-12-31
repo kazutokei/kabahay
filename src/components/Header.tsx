@@ -43,9 +43,9 @@ export function Header({ open, onSettings, onPlace }: { open: boolean; onSetting
         aria-expanded={open}
         aria-controls={open ? 'settings' : undefined}
         onClick={onSettings}
-        className="grid size-[44px] flex-none place-items-center rounded-md hover:bg-current/10"
+        className="grid size-[44px] flex-none place-items-center rounded-md transition-[background-color,transform] duration-150 hover:bg-current/10 active:scale-95"
       >
-        <Gear size={22} aria-hidden="true" />
+        <Gear size={20} className={`transition-transform duration-200 ${open ? 'rotate-45' : ''}`} aria-hidden="true" />
       </button>
     </TopBar>
   )

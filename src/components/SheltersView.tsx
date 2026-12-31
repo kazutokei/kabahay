@@ -6,8 +6,12 @@ import { CITIES, placeName, type LatLng } from '@/lib/places'
 import { useSettings } from '@/lib/settings'
 import { AMENITIES, findShelters, getShelters, nearestWithSpace, STATUSES, type NearShelter, type ShelterFilters, type ShelterStatus } from '@/lib/shelters'
 import { Chips } from './Chips'
+import { Disclosure } from './Disclosure'
 import { NearestShelter } from './NearestShelter'
+import { SelectMenu } from './SelectMenu'
 import { ShelterRow } from './ShelterRow'
+
+const CITY_OPTIONS = CITIES.map((city) => ({ value: city, label: city }))
 
 type MapComponent = typeof import('./ShelterMap').default
 const NEARBY_KM = 30
@@ -95,60 +99,64 @@ export function SheltersView() {
         </button>
       </div>
 
-      <section id="filters" aria-label={t('filter.title')} hidden={!showFilters} className="card">
-        <div className="grid gap-4">
-          <div className="border-b border-line pb-4">
-            {gps ? (
-              <button type="button" className="btn w-full md:w-auto" onClick={() => setGps(null)}>
-                {t('shelter.gpsOff')}
-              </button>
-            ) : (
-              <button type="button" className="btn w-full md:w-auto" disabled={gpsState === 'asking'} onClick={askGps}>
-                <LocateFixed size={18} aria-hidden="true" />
-                {gpsState === 'asking' ? t('app.loading') : t('shelter.gps')}
-              </button>
-            )}
-            <p className="mt-2 text-sm text-muted">{t('shelter.gpsNote')}</p>
-            {gpsState === 'failed' && (
-              <p role="alert" className="error mt-1">
-                {t('shelter.gpsFailed')}
-              </p>
-            )}
-          </div>
-          <Chips<ShelterStatus | ''>
-            name="status"
-            legend={t('filter.status')}
-            value={filters.status ?? ''}
-            onChange={(status) => setFilters({ ...filters, status: status || undefined })}
-            options={[{ value: '', label: t('filter.all') }, ...STATUSES.map((s) => ({ value: s, label: t(`shelter.${s}`) }))]}
-          />
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold">{t('filter.amenities')}</legend>
-            <div className="flex flex-wrap gap-2">
-              {AMENITIES.map((a) => (
-                <label key={a} className="pick chip">
-                  <input type="checkbox" checked={filters.amenities?.includes(a) ?? false} onChange={(e) => toggleAmenity(a, e.target.checked)} />
-                  {t(`amenity.${a}`)}
-                </label>
-              ))}
+      <Disclosure id="filters" open={showFilters}>
+        <section aria-label={t('filter.title')} className="card">
+          <div className="grid gap-4">
+            <div className="border-b border-line pb-4">
+              {gps ? (
+                <button type="button" className="btn w-full md:w-auto" onClick={() => setGps(null)}>
+                  {t('shelter.gpsOff')}
+                </button>
+              ) : (
+                <button type="button" className="btn w-full md:w-auto" disabled={gpsState === 'asking'} onClick={askGps}>
+                  <LocateFixed size={18} aria-hidden="true" />
+                  {gpsState === 'asking' ? t('app.loading') : t('shelter.gps')}
+                </button>
+              )}
+              <p className="mt-2 text-sm text-muted">{t('shelter.gpsNote')}</p>
+              {gpsState === 'failed' && (
+                <p role="alert" className="error mt-1">
+                  {t('shelter.gpsFailed')}
+                </p>
+              )}
             </div>
-          </fieldset>
-          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div className="md:w-72">
-              <label htmlFor="city" className="mb-1 block text-sm font-semibold">
-                {t('filter.city')}
-              </label>
-              <select id="city" className="field" value={filters.city ?? ''} onChange={(e) => setFilters({ ...filters, city: e.target.value || undefined })}>
-                <option value="">{t('filter.all')}</option>
-                {CITIES.map((city) => (
-                  <option key={city}>{city}</option>
+            <Chips<ShelterStatus | ''>
+              name="status"
+              legend={t('filter.status')}
+              value={filters.status ?? ''}
+              onChange={(status) => setFilters({ ...filters, status: status || undefined })}
+              options={[{ value: '', label: t('filter.all') }, ...STATUSES.map((s) => ({ value: s, label: t(`shelter.${s}`) }))]}
+            />
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-semibold">{t('filter.amenities')}</legend>
+              <div className="flex flex-wrap gap-2">
+                {AMENITIES.map((a) => (
+                  <label key={a} className="pick chip">
+                    <input type="checkbox" checked={filters.amenities?.includes(a) ?? false} onChange={(e) => toggleAmenity(a, e.target.checked)} />
+                    {t(`amenity.${a}`)}
+                  </label>
                 ))}
-              </select>
+              </div>
+            </fieldset>
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div className="md:w-72">
+                <label htmlFor="city" className="mb-1 block text-sm font-semibold">
+                  {t('filter.city')}
+                </label>
+                <SelectMenu
+                  id="city"
+                  placement="up"
+                  value={filters.city ?? ''}
+                  allLabel={t('filter.all')}
+                  options={CITY_OPTIONS}
+                  onChange={(city) => setFilters({ ...filters, city: city || undefined })}
+                />
+              </div>
+              {clear}
             </div>
-            {clear}
           </div>
-        </div>
-      </section>
+        </section>
+      </Disclosure>
 
       {found.length === 0 ? (
         <div className="card">

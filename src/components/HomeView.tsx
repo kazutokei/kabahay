@@ -1,7 +1,10 @@
 'use client'
 import { ChevronRight, RefreshCw, TriangleAlert } from 'lucide-react'
 import { refreshForecast } from '@/lib/forecast-store'
+import { placeName } from '@/lib/places'
 import { useSettings } from '@/lib/settings'
+import { matchSignalForBarangay, useSignals } from '@/lib/signals'
+import { manilaDateTime } from '@/lib/time'
 import { useHome } from '@/lib/use-home'
 import { nextHours } from '@/lib/weather'
 import { BisayaOffer } from './BisayaOffer'
@@ -15,6 +18,8 @@ import { RainChart } from './RainChart'
 export function HomeView() {
   const { settings, t, barangay } = useSettings()
   const { headline, notices, second, level, scene, forecast, now, demo, loading } = useHome()
+  const signalsFeed = useSignals()
+  const liveSignal = matchSignalForBarangay(now ? signalsFeed : null, barangay, now)
   const hours = forecast && now ? nextHours(forecast, now) : []
   const refresh = () => void refreshForecast(barangay, true)
   return (
@@ -66,9 +71,28 @@ export function HomeView() {
           <Hotlines t={t} />
           {!demo && (
             <section className="card">
-              <h2 className="h2">{t('wind.officialTitle')}</h2>
-              <p className="mt-1 mb-3 text-muted">{t('wind.official')}</p>
-              <a className="btn w-full sm:w-auto" href="https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin" target="_blank" rel="noreferrer">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="h2">{t('wind.officialTitle')}</h2>
+                {liveSignal.status === 'signal' && (
+                  <span className="tag bg-alert-red text-white tabular-nums">{t('wind.signalActive', { level: liveSignal.level })}</span>
+                )}
+              </div>
+              {liveSignal.status === 'signal' ? (
+                <div className="mt-1.5 mb-3 space-y-1">
+                  <p className="font-semibold">
+                    {liveSignal.cyclone} &middot; {liveSignal.bulletinNumber}
+                  </p>
+                  <p className="text-sm text-muted">{t('wind.issued', { time: manilaDateTime(liveSignal.issuedAt) })}</p>
+                </div>
+              ) : liveSignal.status === 'none' ? (
+                <div className="mt-1 mb-3 space-y-1">
+                  <p className="font-medium">{t('wind.signalNone', { place: placeName(barangay) })}</p>
+                  <p className="text-sm text-muted">{t('wind.checked', { time: manilaDateTime(liveSignal.checkedAt) })}</p>
+                </div>
+              ) : (
+                <p className="mt-1 mb-3 text-muted">{t('wind.official')}</p>
+              )}
+              <a className="btn w-full sm:w-auto" href={liveSignal.sourceUrl} target="_blank" rel="noreferrer">
                 {t('wind.pagasa')}
                 <ChevronRight size={18} aria-hidden="true" />
               </a>
