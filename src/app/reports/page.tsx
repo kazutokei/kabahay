@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { PageTitle } from '@/components/PageTitle'
+import { ReportsView } from '@/components/ReportsView'
 
-export const metadata: Metadata = { title: "Reports" }
+export const metadata: Metadata = { title: 'Reports' }
 
 export default function Page() {
-  return <PageTitle k="report.title" />
+  return <ReportsView />
 }

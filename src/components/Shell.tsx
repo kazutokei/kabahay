@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useConnection } from '@/lib/connection'
 import { useKeepForecast } from '@/lib/forecast-store'
 import { htmlLang } from '@/lib/i18n'
+import { useKeepReports } from '@/lib/report-store'
 import { shouldOfferBisaya, useSettings } from '@/lib/settings'
 import { Header } from './Header'
 import { NavBar } from './NavBar'
@@ -14,6 +15,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { lang, theme, lite, mode } = settings
   const { reachable } = useConnection()
   useKeepForecast(barangay, mode === 'live', reachable)
+  useKeepReports(mode, reachable)
 
   useEffect(() => {
     const root = document.documentElement

@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test'
+import { withSettings } from './helpers'
+
+const cards = (page: Page) => page.getByRole('article')
+const mine = (page: Page) => cards(page).filter({ hasText: 'Yours' })
+
+async function writeReport(page: Page, summary = 'Knee-deep water on our street') {
+  await page.getByRole('button', { name: 'Report a problem' }).click()
+  const form = page.getByRole('form')
+  await form.getByLabel('Barangay').selectOption('lahug')
+  await form.getByLabel('Problem').selectOption('flood')
+  await form.getByLabel('How deep is the flood?').selectOption('knee')
+  await form.getByLabel('Street or landmark').fill('Gorordo Ave')
+  await form.getByLabel('What is happening?').fill(summary)
+  await form.getByRole('button', { name: 'Save report' }).click()
+}
+
+test('a report written offline waits, survives a reload, and is delivered exactly once', async ({ page, context }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await expect(page.getByText('Ready to use offline')).toBeVisible()
+  await context.setOffline(true)
+  await expect(page.getByRole('status', { name: 'Offline' })).toBeVisible()
+  await writeReport(page)
+  await expect(mine(page)).toContainText('Queued: will send when online')
+  await expect(page.getByText('1 queued')).toBeVisible()
+  await page.reload()
+  await expect(mine(page)).toContainText('Queued: will send when online')
+  await context.setOffline(false)
+  await expect(mine(page)).toContainText('Synced (demo)')
+  await expect(mine(page)).toHaveCount(1)
+  await expect(page.getByText(/\d queued/)).toHaveCount(0)
+  const delivered = await page.evaluate(() => new Promise<number>((resolve) => {
+    const open = indexedDB.open('silong')
+    open.onsuccess = () => {
+      const count = open.result.transaction('server').objectStore('server').count()
+      count.onsuccess = () => resolve(count.result)
+    }
+  }))
+  expect(delivered).toBe(1)
+})
+
+test('says plainly that reports stay here, and where to send a real one', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await expect(page.getByText('Demo sync. Reports stay on this device.')).toBeVisible()
+  await expect(page.getByRole('link', { name: /MapaKalamidad/ })).toHaveAttribute('href', 'https://mapakalamidad.ph/')
+  for (const card of await cards(page).all()) await expect(card).toContainText('Sample')
+})
+
+test('mistakes are explained beside each field', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await page.getByRole('button', { name: 'Report a problem' }).click()
+  await expect(page.getByText('Do not include names, phone numbers')).toBeVisible()
+  await page.getByRole('button', { name: 'Save report' }).click()
+  await expect(page.getByText('Fill this in.')).toHaveCount(2)
+  await expect(page.getByText('Choose a flood depth.')).toBeVisible()
+  await expect(mine(page)).toHaveCount(0)
+})
+
+test('filters combine', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await page.getByLabel('Barangay').selectOption('lahug')
+  await expect(cards(page)).toHaveCount(2)
+  await page.getByLabel('Problem').selectOption('power')
+  await expect(cards(page)).toHaveCount(1)
+  await page.getByLabel('Problem').selectOption('water')
+  await expect(page.getByText('No reports match these filters.')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(cards(page).first()).toBeVisible()
+})
+
+test('old reports sit behind "Older", and votes can be changed', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  const older = page.getByText('Older reports (1)')
+  const inOlder = page.locator('details article')
+  await expect(inOlder).toBeHidden()
+  await older.click()
+  await expect(inOlder.getByText('Likely subsided')).toBeVisible()
+  const card = cards(page).filter({ hasText: 'Riverside streets' })
+  const still = card.getByRole('button', { name: /Still happening/ })
+  const gone = card.getByRole('button', { name: /Subsided/ })
+  await expect(still).toContainText('5')
+  await still.click()
+  await expect(still).toContainText('6')
+  await expect(still).toHaveAttribute('aria-pressed', 'true')
+  await gone.click()
+  await expect(still).toContainText('5')
+  await expect(gone).toContainText('1')
+})
+
+test('if saving fails, the text stays and the app says so', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await expect(cards(page).first()).toBeVisible()
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.add = () => { throw new DOMException('full', 'QuotaExceededError') }
+  })
+  await writeReport(page, 'Do not lose this')
+  await expect(page.getByText('Your report was not saved.')).toBeVisible()
+  await expect(page.getByLabel('What is happening?')).toHaveValue('Do not lose this')
+  await expect(mine(page)).toHaveCount(0)
+})
+
+test('chest-deep floods show 911', async ({ page }) => {
+  await withSettings(page, { mode: 'demo' })
+  await page.goto('/reports/')
+  const card = cards(page).filter({ hasText: 'Chest-deep or more' })
+  await expect(card.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
+})
