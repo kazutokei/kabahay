@@ -12,6 +12,7 @@ import {
   type SafetyStatus,
 } from '@/lib/checkin'
 import type { CardKey } from '@/lib/i18n/card'
+import { siteOrigin } from '@/lib/native'
 import { placeName } from '@/lib/places'
 import { useSettings } from '@/lib/settings'
 import { manilaDateTime } from '@/lib/time'
@@ -124,8 +125,8 @@ export function CheckInForm() {
     const liveCheckIn: CheckIn = { ...created, lang: settings.lang }
     const msg = checkInMessage(liveCheckIn)
     const hash = encodeCheckIn(liveCheckIn)
-    const cardPath = `/card.html#${hash}`
-    const cardUrl = typeof window !== 'undefined' ? `${window.location.origin}${cardPath}` : cardPath
+    const site = siteOrigin()
+    const cardUrl = site && `${site}/card.html#${hash}`
     const help = liveCheckIn.status === 'need_assistance'
 
     const copyText = async (text: string, kind: 'copied' | 'linkCopied') => {
@@ -189,17 +190,19 @@ export function CheckInForm() {
                 {feedback === 'copied' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
                 {t('safe.copy')}
               </button>
-              <button type="button" className="btn btn-outline" onClick={() => void copyText(cardUrl, 'linkCopied')}>
-                <Share2 size={18} aria-hidden="true" />
-                {t('safe.share')}
-              </button>
+              {cardUrl && (
+                <button type="button" className="btn btn-outline" onClick={() => void copyText(cardUrl, 'linkCopied')}>
+                  <Share2 size={18} aria-hidden="true" />
+                  {t('safe.share')}
+                </button>
+              )}
             </div>
 
             <p role="status" aria-live="polite" className={feedback === 'copyFailed' ? 'error' : feedback ? 'text-sm font-semibold text-safe' : 'sr-only'}>
               {feedback && t(`safe.${feedback}`)}
             </p>
 
-            {showLinkBox && (
+            {showLinkBox && cardUrl && (
               <input
                 ref={linkRef}
                 readOnly
@@ -210,15 +213,15 @@ export function CheckInForm() {
               />
             )}
 
-            <Notice>
+            {cardUrl && <Notice>
               <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <p className="font-semibold">{t('safe.linkWarning')}</p>
-                <a href={cardPath} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4 sm:-my-2">
+                <a href={cardUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4 sm:-my-2">
                   {t('safe.preview')}
                   <ExternalLink size={15} className="flex-none" aria-hidden="true" />
                 </a>
               </div>
-            </Notice>
+            </Notice>}
 
             <div className="flex justify-start border-t border-line pt-3">
               <button type="button" className="btn btn-outline" onClick={() => setCreated(null)}>

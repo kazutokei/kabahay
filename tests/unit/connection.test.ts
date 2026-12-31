@@ -37,3 +37,16 @@ describe('checkConnection', () => {
     expect(await run({ fetchFn: reply(10, false) })).toEqual({ status: 'offline', reachable: false })
   })
 })
+
+describe('inside the Android app', () => {
+  afterEach(() => void Reflect.deleteProperty(globalThis, '__TAURI_INTERNALS__'))
+
+  test('asks the internet, because the app’s own files always answer', async () => {
+    const fetchFn = vi.fn().mockResolvedValue({ ok: true } as Response)
+    await checkConnection({ fetchFn, onLine: true })
+    expect(fetchFn.mock.calls[0][0]).toBe('/ping.txt')
+    Object.assign(globalThis, { __TAURI_INTERNALS__: {} })
+    await checkConnection({ fetchFn, onLine: true })
+    expect(fetchFn.mock.calls[1][0]).toMatch(/^https:\/\/api\.open-meteo\.com\//)
+  })
+})

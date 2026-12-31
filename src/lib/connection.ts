@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { isApp } from './native'
 
 export type ConnStatus = 'online' | 'weak' | 'offline'
 export interface Conn {
@@ -8,6 +9,9 @@ export interface Conn {
 }
 
 const OFFLINE: Conn = { status: 'offline', reachable: false }
+
+/** The app's own files always answer, so the app asks the weather service instead. Always Manila, never the person's place. */
+const APP_CHECK = 'https://api.open-meteo.com/v1/forecast?latitude=14.6&longitude=121&current=weather_code'
 
 interface Options {
   fetchFn?: typeof fetch
@@ -23,7 +27,7 @@ export async function checkConnection({ fetchFn = fetch, onLine = navigator.onLi
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), timeoutMs)
   try {
-    const reply = await fetchFn('/ping.txt', { cache: 'no-store', signal: abort.signal })
+    const reply = await fetchFn(isApp() ? APP_CHECK : '/ping.txt', { cache: 'no-store', signal: abort.signal })
     if (!reply.ok) return OFFLINE
     return { status: Date.now() - started > slowMs ? 'weak' : 'online', reachable: true }
   } catch {

@@ -172,6 +172,19 @@ Tumana and Malanday (Marikina), Santolan (Pasig), Bagong Silangan (Quezon City),
 5. I'm Safe and status card
 6. Bisaya review, tests, measurements and README
 
+7. First launch: setup and policies, spotlight guide with replay, delete my data (added 2026-12-31)
+8. Android app (added 2026-12-31)
+
+## Android app
+
+Tauri 2 wraps the same `out/` files. App ID `io.github.kazutokei.silong`, which cannot change once published.
+
+- Phone calls and outside links are handed to Android in Rust, because plain `tel:` links do nothing in a web view.
+- The connection check asks Open-Meteo for Manila weather. The app's own files always answer, so they prove nothing.
+- No service worker is needed. The files ship inside the app.
+- Status card links are hidden until there is a public website for them to open.
+- Location is requested only after "Use my location". Android cloud backup is off, so reports and names stay on the phone.
+
 ## Done when
 
 - Lint, type checks, tests and production build pass.

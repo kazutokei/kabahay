@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from 'react'
+import { isApp } from './native'
 
 let ready = false
 
-/** Registers the service worker and reports when Silong can open offline. */
+/** Registers the service worker and reports when Silong can open offline. The app already holds every file. */
 function subscribe(fn: () => void) {
+  if (isApp()) return () => {}
   if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return () => {}
   let live = true
   navigator.serviceWorker.register('/sw.js').catch(() => {})
@@ -20,4 +22,4 @@ function subscribe(fn: () => void) {
   return () => void (live = false)
 }
 
-export const useOfflineReady = () => useSyncExternalStore(subscribe, () => ready, () => false)
+export const useOfflineReady = () => useSyncExternalStore(subscribe, () => ready || isApp(), () => false)

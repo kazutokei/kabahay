@@ -74,7 +74,7 @@ test('Need Assistance warns that Silong does not alert rescuers and shows 911 in
   await expect(page.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
 
   const href = await page.getByRole('link', { name: 'Open status card' }).getAttribute('href')
-  expect(href).toMatch(/^\/card\.html#1\./)
+  expect(href).toMatch(/^http:\/\/localhost:4173\/card\.html#1\./)
   await page.goto(href!)
   await expect(page.locator('body')).toHaveAttribute('data-tone', 'help')
   await expect(page.getByText('Silong does not alert rescuers.')).toBeVisible()

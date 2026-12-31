@@ -2,7 +2,7 @@
 
 # Silong
 
-**Typhoon help that works offline.** A phone-first web app for Philippine barangays, in English, Taglish and Bisaya.
+**Typhoon help that works offline.** A phone-first web and Android app for Philippine barangays, in English, Taglish and Bisaya.
 
 > **Silong is a portfolio project, not an emergency service.** Evacuation centers are samples, reports never leave your device, and rain levels are estimates. In danger, call 911. For official warnings, use [PAGASA](https://www.pagasa.dost.gov.ph/).
 
@@ -70,11 +70,26 @@ npm run e2e                        # browser tests, after npm run build
 npm run bisaya                     # refresh the translation review list
 ```
 
+### Android app
+
+The same pages run inside [Tauri 2](https://tauri.app), a small Rust shell. It hands phone calls and outside links to Android, and the app's files are already on the phone, so even the first launch works offline.
+
+You need Rust with its Android targets, JDK 17, and Google's command-line tools. Android Studio is not required.
+
+```bash
+rustup target add aarch64-linux-android armv7-linux-androideabi
+sdkmanager platform-tools platforms/android-36 build-tools/36.0.0 ndk/28.2.13676358
+# set JAVA_HOME, ANDROID_HOME and NDK_HOME, then:
+npm run apk        # small APK for 32-bit and 64-bit phones; sign it before installing
+```
+
+Set `NEXT_PUBLIC_SITE_URL` to the public website before building to turn on status card links in the app.
+
 **Hosting:** upload `out/` to any static host, at the root of an HTTPS address. HTTPS is required for offline use and location. Serve `sw.js` without long caching so updates arrive.
 
 ## Built with
 
-Next.js (static export), React, TypeScript, Tailwind CSS, IndexedDB, a hand-written service worker, and Leaflet only when the map is opened. The status card uses no framework. Tested with Vitest, Playwright and axe.
+Next.js (static export), React, TypeScript, Tailwind CSS, IndexedDB, a hand-written service worker, and Leaflet only when the map is opened. Tauri 2 and Rust for Android. The status card uses no framework. Tested with Vitest, Playwright and axe.
 
 Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Automated checks cannot catch everything, and it has not been tested with screen reader users.
 
@@ -85,7 +100,7 @@ Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Au
 - **Reports are not shared with anyone.** Send real flood reports through [MapaKalamidad](https://mapakalamidad.ph/).
 - **"I need help" does not alert rescuers.** It only prepares a message.
 - **Status links are readable by anyone who has them.** Details sit after the `#`, so they are not sent to the web server.
-- **The first visit needs a connection,** and a browser may clear saved data when storage is low.
+- **On the web, the first visit needs a connection,** and a browser may clear saved data when storage is low.
 - **Bisaya is under review.** Lines a fluent speaker has not approved show in English. See the [review list](docs/bisaya-review.md).
 - **Open-Meteo's free service is for non-commercial use only.**
 

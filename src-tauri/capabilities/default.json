@@ -1,0 +1,11 @@
+{
+  "identifier": "default",
+  "description": "Silong pages may only open web pages and phone calls",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "opener:allow-open-url",
+    "opener:allow-default-urls"
+  ]
+}

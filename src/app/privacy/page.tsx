@@ -26,13 +26,14 @@ export default function Page() {
       <p>Like any website, each service you connect to can see your IP address and basic browser details.</p>
       <ul>
         <li>
-          <strong>Open-Meteo</strong> receives your chosen barangay&apos;s position to return the forecast.
+          <strong>Open-Meteo</strong> receives your chosen barangay&apos;s position to return the forecast. The Android app also asks it
+          for Manila weather to check whether your internet works.
         </li>
         <li>
           <strong>OpenStreetMap</strong> receives the map area around your barangay, only if you tap &ldquo;Show map&rdquo;.
         </li>
         <li>
-          <strong>The company hosting Silong</strong> may keep standard visit logs.
+          <strong>The company hosting Silong</strong> may keep standard visit logs, if you use the website.
         </li>
       </ul>
       <p>Links to other sites, such as PAGASA and MapaKalamidad, follow those sites&apos; own policies.</p>
@@ -44,7 +45,7 @@ export default function Page() {
       </p>
       <h2>Deleting your data</h2>
       <p>
-        Open Settings and choose &ldquo;Delete my data&rdquo;, or clear this site&apos;s data in your browser. We cannot see, recover or delete it
+        Open Settings and choose &ldquo;Delete my data&rdquo;, clear this site&apos;s data in your browser, or uninstall the app. We cannot see, recover or delete it
         for you, because we never receive it.
       </p>
       <h2>Your rights</h2>
