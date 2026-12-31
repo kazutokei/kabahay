@@ -1,6 +1,6 @@
 # Silong redesign: Ang Bahay
 
-Status: waiting for approval. Changes how Silong looks and how its screens are arranged. It replaces the **Brand** and layout parts of [the first design](2026-12-31-silong-design.md). Every safety, honesty, offline and data rule there still applies.
+Status: approved 2026-12-31. Changes how Silong looks and how its screens are arranged. It replaces the **Brand** and layout parts of [the first design](2026-12-31-silong-design.md). Every safety, honesty, offline and data rule there still applies.
 
 Mockups: [open the page](../../design/ang-bahay.html), or see the pictures below. Where the mockups and this document differ, this document wins.
 
