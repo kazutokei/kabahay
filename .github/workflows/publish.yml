@@ -4,9 +4,8 @@ name: Publish KaBahay
 on:
   push:
     branches: [master]
-  schedule:
-    # Off the hour, when GitHub's scheduler is less busy. Runs can still start late.
-    - cron: '7,22,37,52 * * * *'
+  # The Cloudflare worker starts this every 15 minutes (worker/wrangler.toml).
+  # Do not add a schedule here: GitHub disables scheduled workflows after 60 quiet days, which would block the worker too.
   workflow_dispatch:
 
 permissions:

@@ -28,3 +28,16 @@ npx wrangler deploy
 ```
 
 3. Set `NEXT_PUBLIC_CIRCLE_API=https://kabahay-circle-relay.<your-subdomain>.workers.dev` when building KaBahay (and tighten `ALLOWED_ORIGINS` in `wrangler.toml` to your production domain + `tauri://localhost`).
+
+## Storm signal timer
+
+Every 15 minutes the Worker also starts the `publish.yml` workflow on GitHub, which reads PAGASA's page again. It needs a GitHub fine-grained token:
+
+- **Repository access:** only `kabahay`
+- **Permissions:** Actions, read and write. Nothing else.
+
+```bash
+npx wrangler secret put GITHUB_TOKEN
+```
+
+When the token expires, updates stop and the app shows "could not verify". Make a new token and run the command again.

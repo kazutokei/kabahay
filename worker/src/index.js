@@ -79,6 +79,26 @@ async function checkRateLimit(db, ip, method, now) {
   return { ok: true, retryAfterSec: 0 }
 }
 
+const REFRESH_CRON = '7,22,37,52 * * * *' // must match wrangler.toml
+const PUBLISH_URL = 'https://api.github.com/repos/kazutokei/kabahay/actions/workflows/publish.yml/dispatches'
+
+/** GitHub's own timer proved unreliable, so this worker starts the storm signal update. */
+async function startSignalRefresh(token) {
+  if (!token) throw new Error('GITHUB_TOKEN is not set')
+  const res = await fetch(PUBLISH_URL, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token}`,
+      'User-Agent': 'signal-refresh',
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
+    body: JSON.stringify({ ref: 'master' }),
+    signal: AbortSignal.timeout(20_000),
+  })
+  if (!res.ok) throw new Error(`GitHub refused the signal refresh: ${res.status}`)
+}
+
 const worker = {
   async fetch(request, env) {
     const headers = corsHeaders(request, env)
@@ -190,7 +210,9 @@ const worker = {
     return jsonResponse({ error: 'Method not allowed' }, 405, headers)
   },
 
-  async scheduled(_event, env) {
+  async scheduled(event, env) {
+    if (event.cron === REFRESH_CRON) return startSignalRefresh(env.GITHUB_TOKEN)
+
     const now = Date.now()
     await env.DB.prepare('DELETE FROM circle_members WHERE expires_at <= ?').bind(now).run()
     await env.DB.prepare('DELETE FROM rate_limits WHERE reset_at <= ?').bind(now).run()
