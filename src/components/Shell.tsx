@@ -14,6 +14,7 @@ import { NavBar } from './NavBar'
 import { SettingsPanel } from './SettingsPanel'
 import { StatusLine } from './StatusLine'
 import { isTab, Tour, TOUR } from './Tour'
+import { BAR_NAME, TopBar } from './TopBar'
 import { Welcome } from './Welcome'
 
 const never = () => () => {}
@@ -60,10 +61,10 @@ export function Shell({ children }: { children: ReactNode }) {
   if (!agreed && !reading) return <Welcome />
   if (!agreed) {
     return (
-      <main className="px-4 pt-4 pb-10">
-        <h1 className="title mx-auto max-w-2xl text-2xl">{t(path.startsWith('/privacy') ? 'legal.privacy' : 'legal.terms')}</h1>
-        {children}
-      </main>
+      <>
+        <TopBar name={<h1 className={BAR_NAME}>{t(path.startsWith('/privacy') ? 'legal.privacy' : 'legal.terms')}</h1>} />
+        <main className="px-4 pt-4 pb-10">{children}</main>
+      </>
     )
   }
 

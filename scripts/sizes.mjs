@@ -30,7 +30,7 @@ async function firstLoad(path, lite) {
 
 try {
   console.log('| Page | First visit | Ultra-Lite |\n|---|---|---|')
-  for (const [name, path] of [['Alerts', '/'], ['Shelters', '/shelters/'], ['Reports', '/reports/'], ["I'm Safe", '/safe/']])
+  for (const [name, path] of [['Home', '/'], ['Shelters', '/shelters/'], ['Reports', '/reports/'], ["I'm Safe", '/safe/']])
     console.log(`| ${name} | ${kb(await firstLoad(path, false))} | ${kb(await firstLoad(path, true))} |`)
   const files = JSON.parse(readFileSync('out/sw.js', 'utf8').match(/const FILES = (\[.*\])/)[1])
   const size = files.reduce((sum, url) => {

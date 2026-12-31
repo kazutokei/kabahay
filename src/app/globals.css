@@ -36,8 +36,6 @@
   --brand: #0b47c2;
   --on-brand: #ffffff;
   --head: #0c1b2e;
-  --rib: #0c1b2e;
-  --mark: #ffffff;
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -57,8 +55,6 @@
   --brand: #8db4ff;
   --on-brand: #09090b;
   --head: #0c1b2e;
-  --rib: #0c1b2e;
-  --mark: #ffffff;
 }
 
 /* Ultra-Lite uses the phone's own lettering, so nothing is downloaded. */
@@ -82,9 +78,7 @@
   --color-brand: var(--brand);
   --color-on-brand: var(--on-brand);
   --color-head: var(--head);
-  --color-mark: var(--mark);
   --color-navy: #0c1b2e;
-  --color-light: #ffc24a;
   --color-call: #c9252d;
   --color-safe: #047857;
   --color-alert-red: #dc2626;
@@ -98,9 +92,16 @@
   html {
     scroll-padding-bottom: 6.5rem;
   }
+  /* The floating button takes room above the tabs too. */
+  html:has(.in-reach) {
+    scroll-padding-bottom: 10rem;
+  }
   @media (min-width: 768px) {
     html {
       scroll-padding-bottom: 2rem;
+    }
+    html:has(.in-reach) {
+      scroll-padding-bottom: 6rem;
     }
   }
   [data-tour] {
@@ -164,6 +165,13 @@
   [data-lite] .hero {
     padding-bottom: 1.5rem;
   }
+  /* First launch shows the whole drawing, moon included, under the words. */
+  .welcome {
+    padding-bottom: min(65vw, 20.5rem);
+  }
+  [data-lite] .welcome {
+    padding-bottom: 0.75rem;
+  }
   /* The white sheet that slides over the bottom of a picture. */
   .panel {
     @apply relative -mx-4 -mt-[18px] rounded-t-[18px] border-b border-line bg-card p-4 md:mx-0 md:mt-0 md:rounded-lg md:border;
@@ -184,9 +192,6 @@
   }
   .btn-main {
     @apply bg-brand font-bold text-on-brand;
-  }
-  .btn-call {
-    @apply bg-fg font-bold text-card;
   }
   /* A button that sits on the page itself instead of inside a card. */
   .btn-card {
@@ -213,9 +218,6 @@
   }
   .h2 {
     @apply text-lg leading-snug font-bold tracking-tight;
-  }
-  .label-xs {
-    @apply text-xs font-bold tracking-wide uppercase;
   }
   .check {
     @apply size-6 flex-none appearance-none rounded-[4px] border-2 border-field bg-card bg-center bg-no-repeat;

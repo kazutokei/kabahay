@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { DEFAULTS, withSettings } from './helpers'
 import { mockWeather } from './weather-mock'
 
@@ -13,6 +13,10 @@ const LOOKS: Record<string, Partial<typeof DEFAULTS>> = {
 }
 
 async function problems(page: Page) {
+  // At the end of the page the floating button rests below everything. Whether it hides things before that is tested on its own.
+  if (await page.locator('.in-reach').count()) await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  // A color halfway through its change is not the color people read.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))))
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   return violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} (${n.any[0]?.message ?? v.help})`))
 }
@@ -70,6 +74,35 @@ for (const theme of ['light', 'dark']) {
 }
 
 // axe cannot judge words over a drawing, so this looks at the real pixels behind them.
+async function worstContrast(page: Page, words: Locator) {
+  const color = await words.evaluate((el) => {
+    const { color } = getComputedStyle(el)
+    el.style.color = 'transparent'
+    return color
+  })
+  const picture = (await words.screenshot()).toString('base64')
+  return page.evaluate(async ({ picture, color }) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${picture}`
+    await image.decode()
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+    const pen = canvas.getContext('2d')!
+    pen.drawImage(image, 0, 0)
+    const { data } = pen.getImageData(0, 0, image.width, image.height)
+    const light = (rgb: ArrayLike<number>, at = 0) => [0.2126, 0.7152, 0.0722].reduce((sum, w, i) => {
+      const c = rgb[at + i] / 255
+      return sum + w * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+    }, 0)
+    const text = light(color.match(/[\d.]+/g)!.map(Number))
+    let lowest = 21
+    for (let i = 0; i < data.length; i += 4) {
+      const behind = light(data, i)
+      lowest = Math.min(lowest, (Math.max(text, behind) + 0.05) / (Math.min(text, behind) + 0.05))
+    }
+    return lowest
+  }, { picture, color })
+}
+
 const SKIES: [name: string, hour: number, rain: number][] = [
   ['clear day', 14, 0], ['clear night', 21, 0], ['cloudy day', 14, 8], ['cloudy night', 21, 8], ['rain, day', 14, 16], ['rain, night', 21, 16], ['storm', 14, 31],
 ]
@@ -82,33 +115,42 @@ for (const [name, hour, rain] of SKIES) {
     await mockWeather(page, now, [rain, ...Array(20).fill(rain > 0 ? 1 : 0)])
     await page.goto('/')
     await expect(page.locator('.silong-art')).toHaveCount(1)
-    const words = page.locator('[data-tour="now"]')
-    const color = await words.evaluate((el) => {
-      const { color } = getComputedStyle(el)
-      el.style.color = 'transparent'
-      return color
-    })
-    const picture = (await words.screenshot()).toString('base64')
-    const worst = await page.evaluate(async ({ picture, color }) => {
-      const image = new Image()
-      image.src = `data:image/png;base64,${picture}`
-      await image.decode()
-      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
-      const pen = canvas.getContext('2d')!
-      pen.drawImage(image, 0, 0)
-      const { data } = pen.getImageData(0, 0, image.width, image.height)
-      const light = (rgb: ArrayLike<number>, at = 0) => [0.2126, 0.7152, 0.0722].reduce((sum, w, i) => {
-        const c = rgb[at + i] / 255
-        return sum + w * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-      }, 0)
-      const text = light(color.match(/[\d.]+/g)!.map(Number))
-      let lowest = 21
-      for (let i = 0; i < data.length; i += 4) {
-        const behind = light(data, i)
-        lowest = Math.min(lowest, (Math.max(text, behind) + 0.05) / (Math.min(text, behind) + 0.05))
-      }
-      return lowest
-    }, { picture, color })
-    expect(worst).toBeGreaterThanOrEqual(4.5)
+    expect(await worstContrast(page, page.locator('[data-tour="now"]'))).toBeGreaterThanOrEqual(4.5)
+  })
+}
+
+for (const [lang, width] of [['taglish', 360], ['en', 700], ['en', 1280]] as const) {
+  test(`the welcome words can be read over the night sky: ${lang}, ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 })
+    await withSettings(page, { lang, agreed: '' })
+    await page.goto('/')
+    await expect(page.locator('.silong-art')).toHaveCount(1)
+    expect(await worstContrast(page, page.locator('[data-welcome]'))).toBeGreaterThanOrEqual(4.5)
+  })
+}
+
+for (const path of ['/reports/', '/safe/']) {
+  test(`the floating button never hides what the keyboard is on: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await withSettings(page)
+    await page.goto(path)
+    await expect(page.locator('.in-reach')).toBeVisible()
+    if (path === '/safe/') await page.getByText('Add more').click()
+    await page.evaluate(() => { window.scrollTo(0, 0); (document.activeElement as HTMLElement | null)?.blur() })
+    const hidden: string[] = []
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press('Tab')
+      const covered = await page.evaluate(() => {
+        const el = document.activeElement
+        const bar = document.querySelector('.in-reach')!
+        if (!el || el === document.body || el === bar || el.closest('nav, header')) return null
+        const a = el.getBoundingClientRect()
+        const b = bar.getBoundingClientRect()
+        const overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+        return overlap > 1 ? `${el.tagName} ${el.id || el.textContent?.slice(0, 30)} by ${Math.round(overlap)}px` : null
+      })
+      if (covered) hidden.push(covered)
+    }
+    expect(hidden).toEqual([])
   })
 }

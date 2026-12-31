@@ -1,20 +1,26 @@
-import { CloudRain, Phone, ShieldAlert, Smartphone } from 'lucide-react'
+import { CloudRain, ShieldAlert, Smartphone } from 'lucide-react'
 import Link from 'next/link'
-import { useState, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent } from 'react'
 import { useOfflineReady } from '@/lib/offline-ready'
+import type { SceneLook } from '@/lib/home'
 import type { Lang } from '@/lib/i18n'
 import { LEGAL_VERSION, useSettings } from '@/lib/settings'
+import { skyColors, skyGradient } from '@/lib/sky'
 import { BarangaySelect } from './BarangaySelect'
 import { Chips } from './Chips'
+import { Scene } from './Drawings'
 import { Field } from './Field'
 import { Logo } from './Logo'
-import { YeroEdge } from './YeroEdge'
+import { BAR_NAME, TopBar } from './TopBar'
 
 export const LANGS: { value: Lang; label: string }[] = [
   { value: 'en', label: 'English' },
   { value: 'taglish', label: 'Taglish' },
   { value: 'bisaya', label: 'Bisaya' },
 ]
+// A calm night with the light on, whatever the real weather is: nothing has been checked yet.
+const NIGHT: SceneLook = { sky: 'clear', night: true, windy: false, water: false }
+const SKY = skyColors(NIGHT)
 const KNOW = [
   { key: 'setup.k1', Icon: ShieldAlert },
   { key: 'setup.k2', Icon: CloudRain },
@@ -40,26 +46,28 @@ export function Welcome() {
 
   return (
     <>
-      <header>
-        <div className="on-head roof text-white">
-          <div className="mx-auto max-w-lg px-4 pt-6 pb-4">
-            <Logo size={44} className="text-mark" />
-            <h1 className="title mt-2 text-[1.75rem]">{t('setup.title')}</h1>
-            <p className="mt-1 text-white/90">{t('app.tagline')}</p>
+      <TopBar sky={settings.lite ? null : SKY} name={<span className={BAR_NAME}>Silong</span>} />
+      <main className="mx-auto max-w-lg px-4 pt-4 pb-10">
+        <div
+          className="bleed welcome relative isolate overflow-hidden text-white md:rounded-t-lg lite:bg-none! lite:bg-head"
+          style={{ backgroundImage: skyGradient(SKY), '--sky': SKY.stops[0] } as CSSProperties}
+        >
+          <div className="hero-art absolute inset-x-0 bottom-0 -z-10">
+            <Scene look={NIGHT} />
+          </div>
+          <div className="hero-words px-4 pt-2 pb-7">
+            <Logo size={68} />
+            <div data-welcome>
+              <h1 className="title mt-2 text-[2.125rem] text-balance">{t('setup.title')}</h1>
+              <p className="mt-1.5 text-lg font-medium">{t('app.tagline')}</p>
+            </div>
           </div>
         </div>
-        <YeroEdge tone="blue" />
-      </header>
-      <main className="mx-auto grid max-w-lg gap-4 px-4 pt-5 pb-10">
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-semibold">{t('setup.urgent')}</p>
-          <a href="tel:911" className="btn btn-call flex-none">
-            <Phone size={18} aria-hidden="true" />
-            {t('call.911')}
-          </a>
-        </div>
-        <form noValidate onSubmit={start} className="card grid gap-5">
-          <Chips<Lang> name="setup-lang" legend={t('settings.language')} options={LANGS} value={settings.lang} onChange={(lang) => update({ lang })} />
+        <form noValidate onSubmit={start} className="panel grid gap-5 md:mt-0 md:rounded-t-none">
+          <div>
+            <Chips<Lang> name="setup-lang" legend={t('settings.language')} options={LANGS} value={settings.lang} onChange={(lang) => update({ lang })} />
+            <p className="mt-1.5 text-sm text-muted">{t('setup.langHelp')}</p>
+          </div>
           <div>
             <Field id="setup-place" label={t('setup.place')} error={missing ? t('setup.placeError') : undefined}>
               <BarangaySelect
