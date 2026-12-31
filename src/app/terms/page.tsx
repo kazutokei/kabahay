@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { LegalPage, Part } from '@/components/LegalPage'
 
 export const metadata: Metadata = { title: 'Terms of Service' }
@@ -42,7 +43,7 @@ export default function Page() {
         <p>
           Weather comes from Open-Meteo, storm signals from PAGASA, recent flood reports from MapaKalamidad and evacuation centers and maps from OpenStreetMap. My Circle runs
           on Cloudflare. Their own terms apply, and they may be unavailable. The{' '}
-          <a href="/privacy/">Privacy Policy</a> explains what they receive.
+          <Link href="/privacy/">Privacy Policy</Link> explains what they receive.
         </p>
       </Part>
       <Part title="Changes and governing law" short="Philippine law applies.">

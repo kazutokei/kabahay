@@ -1,0 +1,65 @@
+name: Publish KaBahay
+
+# GitHub Pages replaces the whole site on every deploy, so the app and the storm signals are always published together.
+on:
+  push:
+    branches: [master]
+  schedule:
+    # Off the hour, when GitHub's scheduler is less busy. Runs can still start late.
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  NEXT_PUBLIC_BASE_PATH: /kabahay
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # The app is checked and built once per commit. Signal updates reuse that build.
+      - name: Find the finished app
+        id: app
+        uses: actions/cache@v6
+        with:
+          path: out
+          key: app-${{ github.sha }}
+
+      - name: Check and build the app
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npm run card
+          npm run check
+          npm run build
+
+      - name: Read PAGASA's storm signals
+        run: |
+          node scripts/fetch-signals.mjs out/signals.json
+          cat out/signals.json
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5

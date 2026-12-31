@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { isApp } from './native'
+import { BASE, isApp } from './native'
 
 export type ConnStatus = 'online' | 'weak' | 'offline'
 export interface Conn {
@@ -27,7 +27,7 @@ export async function checkConnection({ fetchFn = fetch, onLine = navigator.onLi
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), timeoutMs)
   try {
-    const reply = await fetchFn(isApp() ? APP_CHECK : '/ping.txt', { cache: 'no-store', signal: abort.signal })
+    const reply = await fetchFn(isApp() ? APP_CHECK : `${BASE}/ping.txt`, { cache: 'no-store', signal: abort.signal })
     if (!reply.ok) return OFFLINE
     return { status: Date.now() - started > slowMs ? 'weak' : 'online', reachable: true }
   } catch {

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { isApp } from './native'
+import { BASE, isApp } from './native'
 
 let ready = false
 
@@ -28,7 +28,7 @@ function subscribe(fn: () => void) {
   if (isApp()) return () => {}
   if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return () => {}
   let live = true
-  navigator.serviceWorker.register('/sw.js').then(switchVersion, () => {})
+  navigator.serviceWorker.register(`${BASE}/sw.js`).then(switchVersion, () => {})
   // .ready can resolve while the worker is still activating.
   void navigator.serviceWorker.ready.then(({ active }) => {
     const check = () => {

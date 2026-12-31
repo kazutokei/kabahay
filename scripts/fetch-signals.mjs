@@ -1,160 +1,142 @@
 /**
- * Fetches PAGASA's public CAP XML alert feed and Severe Weather Bulletin page,
- * extracts active Tropical Cyclone Wind Signals (TCWS 1-5), and writes a small
- * static JSON file for KaBahay.
+ * Reads the storm signals from PAGASA's own Tropical Cyclone Bulletin page and writes a small JSON file for KaBahay.
  *
- * Safety rule: if PAGASA cannot be reached or parsed cleanly, `ok` is false so
- * KaBahay never falsely displays "No signal".
+ * Safety rule: "no signal" is written only when PAGASA says so in words. If the page cannot be reached, or anything
+ * on it is not understood, `ok` is false and the app sends people to PAGASA instead.
+ *
+ * PAGASA's CAP alert feed is not used: it can go weeks without any wind signal entry, so silence there proves nothing.
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const CAP_FEED_URL = 'https://publicalert.pagasa.dost.gov.ph/feeds/'
 const BULLETIN_PAGE_URL = 'https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin'
 const USER_AGENT = 'KaBahay-PAGASA-Signals/1.0 (+https://github.com/kazutokei/kabahay)'
+const HOUR = 3_600_000
+/** PAGASA issues a bulletin at least every 12 hours while a storm is active. */
+const MAX_BULLETIN_AGE = 24 * HOUR
+/** "northern and central portions" is one area, not two. */
+const DIRECTION = /\b(?:central|(?:north|south|east|west)(?:east|west)?(?:ern)?)$/i
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 
-async function fetchText(url, timeoutMs = 15_000) {
-  const res = await fetch(url, {
-    headers: { 'User-Agent': USER_AGENT, Accept: 'application/xml,text/xml,text/html,*/*' },
-    signal: AbortSignal.timeout(timeoutMs),
-  })
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`)
-  return res.text()
+async function fetchText(url, tries = 3) {
+  for (let left = tries - 1; ; left--) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'text/html' }, signal: AbortSignal.timeout(20_000) })
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`)
+      return await res.text()
+    } catch (err) {
+      if (left <= 0) throw err
+      await new Promise((done) => setTimeout(done, 5_000))
+    }
+  }
 }
 
-function decodeXml(s) {
-  return s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&amp;/g, '&')
+const decode = (s) =>
+  s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .trim()
-}
+    .replace(/&amp;/g, '&')
+const text = (html) => decode(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 
-function tag(xml, name) {
-  const m = new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, 'i').exec(xml)
-  return m ? decodeXml(m[1]) : ''
-}
-
-function allTags(xml, name) {
-  return [...xml.matchAll(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, 'gi'))].map((m) => decodeXml(m[1]))
-}
-
-/** Extract CAP alert entry links from PAGASA's Atom/RSS feed. */
-export function parseCapFeedLinks(xml) {
-  const entries = [...xml.matchAll(/<entry[\s\S]*?<\/entry>/gi)].map((m) => m[0])
-  const links = []
-  for (const entry of entries) {
-    const title = tag(entry, 'title')
-    const linkMatch = /<link[^>]+href="([^"]+)"/i.exec(entry)
-    const href = linkMatch ? decodeXml(linkMatch[1]) : ''
-    if (href && /tropical\s*cyclone|wind\s*signal|tcws|typhoon|storm/i.test(title + ' ' + href)) {
-      links.push({ title, href })
-    }
+/**
+ * @param {string} line
+ * @returns {string[]}
+ * "Batanes, Isabela, and the northern and central portions of Aurora (Dilasag, Casiguran)" becomes three areas.
+ * Town lists stay with their province.
+ */
+export function splitAreas(line) {
+  const areas = []
+  let depth = 0
+  let area = ''
+  for (const part of line.split(/([(),;]|\s+and\s+)/)) {
+    if (part === '(') depth++
+    if (part === ')') depth--
+    if (depth < 0) throw new Error(`Unbalanced brackets: ${line}`)
+    const joins = /^\s+and\s+$/.test(part) && DIRECTION.test(area)
+    if (depth === 0 && !joins && /^(?:[,;]|\s+and\s+)$/.test(part)) {
+      areas.push(area)
+      area = ''
+    } else area += part
   }
-  return links
+  if (depth !== 0) throw new Error(`Unbalanced brackets: ${line}`)
+  areas.push(area)
+  return areas.map((a) => a.replace(/^\s*and\s+/i, '').replace(/\s+/g, ' ').trim()).filter((a) => a && !/^[-–.]+$/.test(a))
 }
 
-/** Parse a single PAGASA CAP XML alert document into a structured bulletin if it carries TCWS. */
-export function parseCapAlert(xml, fallbackUrl = BULLETIN_PAGE_URL) {
-  const msgType = tag(xml, 'msgType').toLowerCase()
-  if (msgType === 'cancel') return null
-  const sent = tag(xml, 'sent')
-  const infos = [...xml.matchAll(/<info[\s\S]*?<\/info>/gi)].map((m) => m[0])
-  const signalsByLevel = new Map()
-  let cyclone = ''
-  let bulletinNumber = ''
-  let sourceUrl = fallbackUrl
-
-  for (const info of infos) {
-    const event = tag(info, 'event')
-    const headline = tag(info, 'headline')
-    const description = tag(info, 'description')
-    const web = tag(info, 'web')
-    if (web && /^https?:\/\//i.test(web)) sourceUrl = web
-
-    const combined = `${event} ${headline} ${description}`
-    const sigMatch = /(?:tcws|wind\s*signal|signal)\s*(?:no\.?|#)?\s*([1-5])\b/i.exec(combined)
-    if (!sigMatch) continue
-
-    const level = Number(sigMatch[1])
-    if (!cyclone) {
-      const nameMatch = /(?:super\s+typhoon|typhoon|severe\s+tropical\s+storm|tropical\s+storm|tropical\s+depression)\s+["']?([A-Z][A-Za-z-]+)["']?/i.exec(combined)
-      if (nameMatch) cyclone = nameMatch[0].replace(/["']/g, '').trim()
-    }
-    if (!bulletinNumber) {
-      const numMatch = /tropical\s+cyclone\s+bulletin\s*#?\s*\d+[A-Z]?/i.exec(combined)
-      if (numMatch) bulletinNumber = numMatch[0].trim()
-    }
-
-    const areas = allTags(info, 'areaDesc')
-      .flatMap((a) => a.split(/[;,\n]+/))
-      .map((a) => a.trim())
-      .filter(Boolean)
-
-    if (areas.length > 0) {
-      const existing = signalsByLevel.get(level) ?? new Set()
-      for (const a of areas) existing.add(a)
-      signalsByLevel.set(level, existing)
-    }
-  }
-
-  if (signalsByLevel.size === 0) return null
-  const signals = [...signalsByLevel.entries()]
-    .sort((a, b) => b[0] - a[0])
-    .map(([level, set]) => ({ level, areas: [...set] }))
-
-  return {
-    cyclone: cyclone || 'Tropical Cyclone',
-    bulletinNumber: bulletinNumber || 'PAGASA Tropical Cyclone Bulletin',
-    issuedAt: sent || new Date().toISOString(),
-    sourceUrl,
-    signals,
-  }
+function parseIssued(panel, now) {
+  const m = /Issued at\s+(\d{1,2}):(\d{2})\s*(am|pm),?\s+(\d{1,2})\s+([a-z]+)\s+(\d{4})/i.exec(text(panel))
+  const month = m ? MONTHS.indexOf(m[5].toLowerCase()) : -1
+  if (month < 0) throw new Error('No readable issue time')
+  const hour = (Number(m[1]) % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0)
+  const issued = Date.UTC(Number(m[6]), month, Number(m[4]), hour - 8, Number(m[2])) // Philippine time is UTC+8
+  if (now - issued > MAX_BULLETIN_AGE || issued - now > HOUR) throw new Error(`Bulletin time is not current: ${new Date(issued).toISOString()}`)
+  return new Date(issued).toISOString()
 }
 
-async function run() {
-  const checkedAt = new Date().toISOString()
-  const outPath = resolve(process.argv[2] || 'signals.json')
+function parseSignals(panel) {
+  const sections = panel.split(/<th[^>]*class="signalno(?=\d)/i).slice(1)
+  const headings = panel.match(/Tropical Cyclone Wind Signal no\b/gi)?.length ?? 0
+  if (headings !== sections.length) throw new Error(`Found ${headings} signal headings but could read ${sections.length}`)
+  if (sections.length === 0) {
+    if (/\bNo (?:Tropical Cyclone )?Wind Signals? (?:is|are|currently|hoisted|raised)\b/i.test(text(panel))) return []
+    throw new Error('No signals listed, and PAGASA does not say there are none')
+  }
+  return sections
+    .map((section) => {
+      const level = Number(section[0])
+      const picture = /tcws(\d)\.png/i.exec(section)?.[1]
+      if (level < 1 || level > 5 || (picture && Number(picture) !== level)) throw new Error(`Unclear signal number: ${level}, picture ${picture}`)
+      const cell = /Affected Areas\s*<\/strong>\s*<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>/i.exec(section)?.[1]
+      if (!cell) throw new Error(`No affected areas for signal ${level}`)
+      const areas = cell
+        .replace(/<strong>\s*(?:Luzon|Visayas|Mindanao)\s*<\/strong>/gi, '')
+        .split(/<\/?(?:li|ul)[^>]*>/i)
+        .flatMap((line) => splitAreas(text(line)))
+      if (areas.length === 0) throw new Error(`No affected areas for signal ${level}`)
+      return { level, areas }
+    })
+    .sort((a, b) => b.level - a.level)
+}
 
+/**
+ * Every active storm on PAGASA's bulletin page. Throws when the page is not fully understood.
+ * @param {string} html
+ * @returns {{ cyclone: string, bulletinNumber: string, issuedAt: string, sourceUrl: string, signals: { level: number, areas: string[] }[] }[]}
+ */
+export function parseBulletinPage(html, now = Date.now()) {
+  const start = html.indexOf('tropical-cyclone-weather-bulletin-page')
+  if (start < 0) throw new Error('Not the bulletin page')
+  const body = html.slice(start).replace(/<!--[\s\S]*?-->/g, '')
+  const panels = body.split(/<div[^>]*role="tabpanel"[^>]*>/i).slice(1)
+  if (panels.length === 0) {
+    if (/No Active Tropical Cyclone within the Philippine Area of Responsibility/i.test(text(body)) && !/signalno/i.test(body)) return []
+    throw new Error('No bulletin, and PAGASA does not say there is no active cyclone')
+  }
+  const tabs = [...body.matchAll(/<a\b([^>]*href="#tcwb-\d+"[^>]*)>([\s\S]*?)<\/a>/gi)]
+  if (tabs.length !== panels.length) throw new Error(`${tabs.length} storm tabs but ${panels.length} bulletins`)
+  return panels.map((panel, i) => {
+    const cyclone = text(tabs[i][2]).replace(/["“”]/g, '')
+    const bulletinNumber = decode(/data-header="([^"]+)"/i.exec(tabs[i][1])?.[1] ?? '').trim()
+    if (!cyclone || !bulletinNumber) throw new Error('Storm name or bulletin number is missing')
+    return { cyclone, bulletinNumber, issuedAt: parseIssued(panel, now), sourceUrl: BULLETIN_PAGE_URL, signals: parseSignals(panel) }
+  })
+}
+
+async function run(outPath) {
+  let result
   try {
-    const feedXml = await fetchText(CAP_FEED_URL)
-    if (!/<feed\b|<rss\b/i.test(feedXml)) {
-      throw new Error('Unexpected CAP feed format')
-    }
-    const entries = parseCapFeedLinks(feedXml).slice(0, 10)
-    const bulletins = []
-
-    for (const entry of entries) {
-      const url = new URL(entry.href, CAP_FEED_URL).toString()
-      const alertXml = await fetchText(url)
-      const parsed = parseCapAlert(alertXml, BULLETIN_PAGE_URL)
-      if (parsed) bulletins.push(parsed)
-    }
-
-    const payload = {
-      ok: true,
-      checkedAt,
-      sourceUrl: BULLETIN_PAGE_URL,
-      bulletins,
-    }
-    writeFileSync(outPath, JSON.stringify(payload, null, 2) + '\n', 'utf8')
-    console.log(`Wrote ${outPath} (ok: true, bulletins: ${bulletins.length})`)
+    result = { ok: true, bulletins: parseBulletinPage(await fetchText(BULLETIN_PAGE_URL)) }
   } catch (err) {
-    const payload = {
-      ok: false,
-      checkedAt,
-      sourceUrl: BULLETIN_PAGE_URL,
-      bulletins: [],
-      error: err instanceof Error ? err.message : String(err),
-    }
-    writeFileSync(outPath, JSON.stringify(payload, null, 2) + '\n', 'utf8')
-    console.warn(`Wrote ${outPath} (ok: false, error: ${payload.error})`)
+    result = { ok: false, bulletins: [], error: err instanceof Error ? err.message : String(err) }
+    // Shows as a warning on the workflow run.
+    console.warn(`::warning::PAGASA signals could not be verified: ${result.error}`)
   }
+  const { ok, ...rest } = result
+  writeFileSync(outPath, JSON.stringify({ ok, checkedAt: new Date().toISOString(), sourceUrl: BULLETIN_PAGE_URL, ...rest }, null, 2) + '\n', 'utf8')
+  console.log(`Wrote ${outPath} (ok: ${ok}, storms: ${rest.bulletins.length})`)
 }
 
-if (import.meta.url === `file://${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('fetch-signals.mjs')) {
-  void run()
-}
+if (process.argv[1]?.endsWith('fetch-signals.mjs')) await run(resolve(process.argv[2] ?? 'signals.json'))

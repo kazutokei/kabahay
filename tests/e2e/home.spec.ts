@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { DEFAULTS, withSettings } from './helpers'
+import { DEFAULTS, mockSignals, withSettings } from './helpers'
 import { mockWeather } from './weather-mock'
 
 const NOW = Date.UTC(2026, 11, 31, 6, 15) // 2:15 PM in Manila
@@ -39,6 +39,20 @@ test('live weather names no signal and is marked as an estimate', async ({ page 
   await expect(page.getByRole('link', { name: 'Open PAGASA' })).toHaveAttribute('href', /pagasa\.dost\.gov\.ph/)
   await expect(page.getByText('Heaviest: 18 mm in the hour to 3:00 PM')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Weather data by Open-Meteo' })).toBeVisible()
+})
+
+test('a PAGASA signal for this barangay is shown with its storm, bulletin and time', async ({ page }) => {
+  await withSettings(page)
+  await mockSignals(page, {
+    ok: true,
+    checkedAt: new Date(NOW).toISOString(),
+    bulletins: [{ cyclone: 'Typhoon Rosal', bulletinNumber: 'Tropical Cyclone Bulletin #9', issuedAt: '2026-12-31T03:00:00.000Z', sourceUrl: 'https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin', signals: [{ level: 2, areas: ['Metro Manila', 'Rizal'] }] }],
+  })
+  await page.clock.install({ time: NOW })
+  await mockWeather(page, NOW, RAIN)
+  await page.goto('/')
+  await expect(page.getByText('Signal #2')).toBeVisible()
+  await expect(page.getByText('Typhoon Rosal, Tropical Cyclone Bulletin #9')).toBeVisible()
 })
 
 test('the demo shows both warnings, and turning it off brings live weather back', async ({ page }) => {

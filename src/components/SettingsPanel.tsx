@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { eraseMyData, StillShared } from '@/lib/erase'
 import type { Lang } from '@/lib/i18n'
+import { BASE } from '@/lib/native'
 import { useSettings, useTheme } from '@/lib/settings'
 import { BarangaySelect } from './BarangaySelect'
 import { Chips } from './Chips'
@@ -16,7 +17,7 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
   const [deleting, setDeleting] = useState<'no' | 'asking' | 'failed' | 'shared'>('no')
   // A full reload, so nothing already read into memory survives.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  const erase = () => eraseMyData(deleting === 'shared').then(() => window.location.assign('/'), (e) => setDeleting(e instanceof StillShared ? 'shared' : 'failed'))
+  const erase = () => eraseMyData(deleting === 'shared').then(() => window.location.assign(`${BASE}/`), (e) => setDeleting(e instanceof StillShared ? 'shared' : 'failed'))
   return (
     <section id="settings" aria-label={t('settings.open')} className="border-b border-line bg-card">
       <div className="mx-auto max-w-5xl px-4 py-4">

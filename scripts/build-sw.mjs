@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, renameSync, rmdirSync, writeFileSync } from 
 import { dirname, join } from 'node:path'
 
 const OUT = 'out'
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 const listFiles = () =>
   readdirSync(OUT, { recursive: true, withFileTypes: true })
     .filter((f) => f.isFile())
@@ -19,6 +20,14 @@ for (const path of listFiles()) {
 }
 const files = listFiles()
 
+// Next.js adds the base path to its own files, but not to font addresses written in our CSS.
+if (BASE) {
+  for (const path of files.filter((f) => f.endsWith('.css'))) {
+    const css = readFileSync(join(OUT, path), 'utf8')
+    writeFileSync(join(OUT, path), css.replace(/url\((['"]?)\/fonts\//g, `url($1${BASE}/fonts/`))
+  }
+}
+
 // Leaflet is found by its CSS class name, because chunk names change on every build.
 const isMapCode = (path) => /\.(js|css)$/.test(path) && readFileSync(join(OUT, path), 'utf8').includes('leaflet-container')
 const skip = (path) => /\.map$|^\/(ping\.txt|sw\.js|fonts\/.*\.txt|404|_not-found)/.test(path) || isMapCode(path)
@@ -29,9 +38,10 @@ for (const path of list) hash.update(path).update(readFileSync(join(OUT, path)))
 hash.update(readFileSync('scripts/sw-template.js'))
 
 // Pages are cached under the address people visit: /safe/ rather than /safe/index.html
-const urls = list.map((path) => path.replace(/index\.html$/, ''))
+const urls = list.map((path) => BASE + path.replace(/index\.html$/, ''))
 const sw = readFileSync('scripts/sw-template.js', 'utf8')
   .replace('__VERSION__', hash.digest('hex').slice(0, 12))
+  .replace('__BASE__', BASE)
   .replace('__FILES__', () => JSON.stringify(urls))
 writeFileSync(join(OUT, 'sw.js'), sw)
 console.log(`Service worker: ${urls.length} files available offline`)

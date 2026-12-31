@@ -5,6 +5,7 @@ import { extname, join, normalize, sep } from 'node:path'
 import { createGzip } from 'node:zlib'
 
 const ROOT = normalize('out')
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 const PORT = Number(process.env.PORT ?? 4173)
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -15,7 +16,8 @@ const TYPES = {
 createServer((req, res) => {
   let file
   try {
-    file = join(ROOT, normalize(decodeURIComponent(new URL(req.url, 'http://localhost').pathname)))
+    const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
+    file = path.startsWith(`${BASE}/`) ? join(ROOT, normalize(path.slice(BASE.length))) : join(ROOT, 'missing')
   } catch {
     return res.writeHead(400).end()
   }
@@ -33,4 +35,4 @@ createServer((req, res) => {
   const body = createReadStream(file).on('error', () => res.destroy())
   if (zip) body.pipe(createGzip()).pipe(res)
   else body.pipe(res)
-}).listen(PORT, () => console.log(`KaBahay is at http://localhost:${PORT}`))
+}).listen(PORT, () => console.log(`KaBahay is at http://localhost:${PORT}${BASE}/`))

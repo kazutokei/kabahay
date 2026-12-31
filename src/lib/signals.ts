@@ -46,29 +46,37 @@ export type BarangaySignal =
       sourceUrl: string
     }
 
-const REGION_ALIASES: Record<string, string[]> = {
-  'Metro Manila': ['metro manila', 'ncr', 'national capital region'],
-  'Central Visayas': ['cebu', 'metro cebu'],
-  'Northern Mindanao': ['misamis oriental', 'cagayan de oro'],
+/** PAGASA raises signals by province. Metro Manila always shares one signal. */
+const PROVINCE_NAMES: Record<string, string[]> = {
+  'Metro Manila': ['metro manila', 'metropolitan manila', 'ncr', 'national capital region'],
+  'Central Visayas': ['cebu', 'central visayas'],
+  'Northern Mindanao': ['misamis oriental', 'cagayan de oro', 'northern mindanao'],
 }
 
-function areaTermsFor(b: Barangay): string[] {
-  const cityBase = b.city.replace(/\s+city$/i, '').trim().toLowerCase()
-  const terms = [b.name.toLowerCase(), b.city.toLowerCase(), cityBase, ...(REGION_ALIASES[b.region] ?? [])]
-  return [...new Set(terms.filter(Boolean))]
-}
+/** "City of Talisay" and "Talisay City" are the same place. */
+const townName = (s: string) => s.toLowerCase().replace(/\bcity of\b|\bcity\b/g, '').replace(/\s+/g, ' ').trim()
 
-function areaMatches(areaText: string, terms: string[]): boolean {
-  const norm = areaText.toLowerCase()
-  return terms.some((term) => {
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    return new RegExp(`\\b${escaped}\\b`, 'i').test(norm)
-  })
+type Fit = 'yes' | 'no' | /** Only towns that do not include this one. */ 'elsewhere' | /** Part of the province, without saying which towns. */ 'unclear'
+
+/** One area as PAGASA writes it: "Cebu", "the rest of Cebu" or "the northern portion of Cebu (Bogo City, Danao City)". */
+function areaFit(area: string, b: Barangay): Fit {
+  const outside = area.toLowerCase().replace(/\([^)]*\)/g, ' ')
+  const name = (PROVINCE_NAMES[b.region] ?? [b.region.toLowerCase()]).find((n) => new RegExp(`\\b${n}\\b`).test(outside))
+  // Big cities can be named on their own. "Quezon" alone is the province, never Quezon City.
+  const sameTown = townName(outside) === townName(b.city) && (/\bcity\b/.test(outside) || townName(outside) !== 'quezon')
+  if (sameTown) return 'yes'
+  if (!name) return 'no'
+  const words = outside.replace(name, ' ')
+  if (/\b(rest|remaining)\b/.test(words) || !/\b(portions?|parts?|central|(north|south|east|west)\w*)\b/.test(words)) return 'yes'
+  const towns = [...area.matchAll(/\(([^)]*)\)/g)].flatMap((m) => m[1].split(/,|\band\b/)).map(townName).filter(Boolean)
+  if (towns.length === 0) return 'unclear'
+  return towns.includes(townName(b.city)) ? 'yes' : 'elsewhere'
 }
 
 /**
  * Matches a parsed PAGASA signals feed to a barangay.
- * Safety rule: returns 'unverified' if the feed is missing, failed, or older than 6 hours.
+ * Safety rule: returns 'unverified' if the feed is missing, failed, or older than 6 hours, and when only part of the
+ * province has a signal and this city is not clearly in or out of it.
  */
 export function matchSignalForBarangay(feed: SignalsFeed | null, barangay: Barangay, now: number): BarangaySignal {
   const fallbackUrl = feed?.sourceUrl || PAGASA_URL
@@ -79,13 +87,17 @@ export function matchSignalForBarangay(feed: SignalsFeed | null, barangay: Baran
     return { status: 'unverified', sourceUrl: fallbackUrl }
   }
 
-  const terms = areaTermsFor(barangay)
+  let elsewhere = false
+  let unclear = 0
   let best: Extract<BarangaySignal, { status: 'signal' }> | null = null
 
   for (const b of feed.bulletins) {
     for (const s of b.signals) {
       if (s.level < 1 || s.level > 5) continue
-      if (s.areas.some((area) => areaMatches(area, terms))) {
+      const fits = s.areas.map((area) => areaFit(area, barangay))
+      if (fits.includes('elsewhere')) elsewhere = true
+      if (fits.includes('unclear')) unclear = Math.max(unclear, s.level)
+      if (fits.includes('yes')) {
         if (!best || s.level > best.level) {
           const issuedAt = Date.parse(b.issuedAt)
           best = {
@@ -101,6 +113,7 @@ export function matchSignalForBarangay(feed: SignalsFeed | null, barangay: Baran
     }
   }
 
+  if (unclear > (best?.level ?? 0) || (elsewhere && !best)) return { status: 'unverified', sourceUrl: fallbackUrl }
   if (best) return best
   return { status: 'none', checkedAt, sourceUrl: fallbackUrl }
 }

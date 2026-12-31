@@ -4,6 +4,8 @@
 
 _Malayo man o malapit, magkaBahay._ (Far or near, one home.)
 
+**[Open KaBahay](https://kazutokei.github.io/kabahay/)**
+
 **Typhoon help that works offline.** A phone-first web and Android app for Philippine barangays, in English, Taglish and Bisaya.
 
 > **KaBahay is a portfolio project, not an emergency service.** The list of evacuation centers is incomplete, reports never leave your device, and rain levels are estimates. In danger, call 911. For official warnings, use [PAGASA](https://www.pagasa.dost.gov.ph/).
@@ -89,7 +91,9 @@ npm run apk        # small APK for 32-bit and 64-bit phones; sign it before inst
 
 Set `NEXT_PUBLIC_SITE_URL` to the public website before building to turn on status card links in the app.
 
-**Hosting:** upload `out/` to any static host, at the root of an HTTPS address. HTTPS is required for offline use and location. Serve `sw.js` without long caching so updates arrive.
+**Hosting:** every push to `master` is checked, built and published to GitHub Pages by [`publish.yml`](.github/workflows/publish.yml), which also refreshes the storm signals. For any other static host, upload `out/` to the root of an HTTPS address, or set `NEXT_PUBLIC_BASE_PATH` (such as `/kabahay`) before building for a folder. HTTPS is required for offline use and location. Serve `sw.js` without long caching so updates arrive.
+
+To check a published copy: `PUBLISHED_URL=https://kazutokei.github.io/kabahay/ npx playwright test published`
 
 ## Design
 
@@ -104,7 +108,7 @@ Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Au
 ## Limits
 
 - **Evacuation centers are only as complete as OpenStreetMap.** Many are mapped in Batangas, Pampanga and Marikina, and almost none around Cebu City. No official public list with locations was found.
-- **No live storm signals.** KaBahay links to PAGASA instead of guessing.
+- **Storm signals can be late.** They are copied from PAGASA's bulletin page about every 15 minutes, but GitHub can start a check late. If the page cannot be read or is older than 6 hours, KaBahay says so and links to PAGASA instead of guessing.
 - **Rain colors are estimates** made from hourly Open-Meteo forecasts using PAGASA's hourly thresholds. They are not PAGASA warnings.
 - **Reports are not shared with anyone.** Send real flood reports through [MapaKalamidad](https://mapakalamidad.ph/).
 - **"I need help" does not alert rescuers.** It only prepares a message.
@@ -115,7 +119,7 @@ Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Au
 
 ## Sources
 
-- Wind signals: [PAGASA](https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal)
+- Wind signals: [what they mean](https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal) and the [live bulletin](https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin), both PAGASA
 - Flood depths: the MMDA flood gauge, as reported by [Rappler](https://www.rappler.com/nation/weather/36829-mmda-releases-standard-flood-measurements/) and [Philkotse](https://philkotse.com/market-news/mmda-flood-guide-11003). Not checked against an MMDA page.
 - Weather: [Open-Meteo](https://open-meteo.com/). Maps and [evacuation centers](src/lib/centers-data.json): © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL.
 - Flood reports: [MapaKalamidad](https://mapakalamidad.ph/). A report is shown under a barangay only within 2 km of its center.

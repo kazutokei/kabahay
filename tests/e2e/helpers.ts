@@ -10,7 +10,15 @@ export async function withSettings(page: Page, patch: Partial<typeof DEFAULTS> =
     if (!localStorage.getItem('kabahay.settings.v1')) localStorage.setItem('kabahay.settings.v1', JSON.stringify(s))
   }, { ...DEFAULTS, ...patch })
   await mockLiveReports(page, [])
+  await mockSignals(page)
 }
+
+/** The storm signals file KaBahay publishes. By default it says PAGASA could not be checked. */
+export const mockSignals = (page: Page, feed: object = { ok: false, bulletins: [] }) =>
+  page.context().route('https://kazutokei.github.io/kabahay/signals.json', (route) => route.fulfill({
+    headers: { 'access-control-allow-origin': '*' },
+    json: { checkedAt: new Date().toISOString(), sourceUrl: 'https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin', ...feed },
+  }))
 
 export interface LiveReport { lat: number; lng: number; title: string; depth?: number }
 /** MapaKalamidad's answer, written an hour ago. Tests never ask the real site. */

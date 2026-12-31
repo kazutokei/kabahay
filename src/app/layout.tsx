@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Shell } from '@/components/Shell'
+import { BASE } from '@/lib/native'
 import { LEGAL_VERSION, SETTINGS_KEY } from '@/lib/settings-key'
 import './globals.css'
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: '%s | KaBahay' },
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION, siteName: 'KaBahay' },
-  icons: { icon: '/icons/icon.svg', apple: '/icons/apple-180.png' },
+  icons: { icon: `${BASE}/icons/icon.svg`, apple: `${BASE}/icons/apple-180.png` },
   formatDetection: { telephone: false },
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0C1B2E' }
