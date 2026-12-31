@@ -43,7 +43,9 @@ export function validateReport(r: NewReport): ReportErrors {
   const errors: ReportErrors = {}
   for (const field of ['location', 'summary'] as const) {
     const length = r[field].trim().length
-    if (!length) errors[field] = 'error.required'
+    // A flood's depth already says what is happening.
+    const optional = field === 'summary' && r.category === 'flood'
+    if (!length && !optional) errors[field] = 'error.required'
     else if (length > LIMITS[field]) errors[field] = 'error.long'
   }
   if (r.category === 'flood' && !r.floodDepth) errors.floodDepth = 'error.depth'

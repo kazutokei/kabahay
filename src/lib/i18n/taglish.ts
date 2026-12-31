@@ -139,6 +139,8 @@ export const taglish: Record<Key, string> = {
   'report.water': 'Tubig',
   'report.waterTab': 'Tubig',
   'report.road': 'Daan',
+  'report.what': 'Ano ang problema?',
+  'report.where': 'Saan ito?',
   'report.depth': 'Gaano kalalim ang baha?',
   'report.location': 'Kalye o landmark',
   'report.summary': 'Ano ang nangyayari?',

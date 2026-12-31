@@ -42,9 +42,11 @@ test('the whole journey: load, lose signal, use every tab, report, reconnect, de
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
   await page.getByRole('button', { name: 'Report a problem' }).click()
+  await page.getByRole('button', { name: 'Flood' }).click()
   await page.getByRole('radio', { name: /^Waist-deep/ }).check()
+  await page.getByRole('button', { name: 'Next' }).click()
   await page.getByLabel('Street or landmark').fill('Near the chapel')
-  await page.getByLabel('What is happening?').fill('Water is rising')
+  await page.getByLabel('Note (optional)').fill('Water is rising')
   await page.getByRole('button', { name: 'Save report' }).click()
   const mine = page.getByRole('article').filter({ hasText: 'Water is rising' })
   await expect(mine).toContainText('Queued: will send when online')

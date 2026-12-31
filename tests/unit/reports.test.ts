@@ -30,9 +30,12 @@ test('flood scale matches MMDA’s seven levels', () => {
 describe('checking a report', () => {
   test('accepts a complete one', () => expect(validateReport(flood)).toEqual({}))
   test('needs real text within the limits', () => {
-    expect(validateReport({ ...flood, location: '  ', summary: '' })).toEqual({ location: 'error.required', summary: 'error.required' })
+    expect(validateReport({ ...flood, category: 'power', location: '  ', summary: '' })).toEqual({ location: 'error.required', summary: 'error.required' })
     expect(validateReport({ ...flood, location: 'x'.repeat(80), summary: 'x'.repeat(200) })).toEqual({})
     expect(validateReport({ ...flood, location: 'x'.repeat(81), summary: 'x'.repeat(201) })).toEqual({ location: 'error.long', summary: 'error.long' })
+  })
+  test('a flood needs no note, because the depth already says it', () => {
+    expect(validateReport({ ...flood, summary: '' })).toEqual({})
   })
   test('needs a depth only for floods', () => {
     expect(validateReport({ ...flood, floodDepth: undefined })).toEqual({ floodDepth: 'error.depth' })
@@ -49,7 +52,7 @@ describe('saving', () => {
     expect(await countQueued()).toBe(1)
   })
   test('refuses an invalid report', async () => {
-    await expect(addReport({ ...flood, summary: '' }, now)).rejects.toThrow()
+    await expect(addReport({ ...flood, location: '' }, now)).rejects.toThrow()
     expect(await mine()).toEqual([])
   })
   test('starts with at least ten labeled samples, timed from first use, added once', async () => {

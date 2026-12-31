@@ -118,7 +118,7 @@ test('deleting my data clears everything and starts over', async ({ page }) => {
   await page.getByLabel('Whistle').check()
   await page.getByRole('link', { name: 'Reports', exact: true }).click()
   await page.getByRole('button', { name: 'Report a problem' }).click()
-  await page.getByRole('radio', { name: 'Power' }).check()
+  await page.getByRole('button', { name: 'Power' }).click()
   await page.getByLabel('Street or landmark').fill('Main St')
   await page.getByLabel('What is happening?').fill('Brownout')
   await page.getByRole('button', { name: 'Save report' }).click()

@@ -7,11 +7,12 @@ const mine = (page: Page) => cards(page).filter({ hasText: 'Yours' })
 async function writeReport(page: Page, summary = 'Knee-deep water on our street') {
   await page.getByRole('button', { name: 'Report a problem' }).click()
   const form = page.getByRole('form')
-  await form.getByLabel('Barangay').selectOption('lahug')
-  await form.getByRole('radio', { name: 'Flood' }).check()
+  await form.getByRole('button', { name: 'Flood' }).click()
   await form.getByRole('radio', { name: /^Knee-deep/ }).check()
+  await form.getByRole('button', { name: 'Next' }).click()
+  await form.getByLabel('Barangay').selectOption('lahug')
   await form.getByLabel('Street or landmark').fill('Gorordo Ave')
-  await form.getByLabel('What is happening?').fill(summary)
+  await form.getByLabel('Note (optional)').fill(summary)
   await form.getByRole('button', { name: 'Save report' }).click()
 }
 
@@ -53,13 +54,19 @@ test('mistakes are explained beside each field', async ({ page }) => {
   await withSettings(page)
   await page.goto('/reports/')
   await page.getByRole('button', { name: 'Report a problem' }).click()
-  await expect(page.getByText('Do not include names, phone numbers')).toBeVisible()
-  await page.getByRole('button', { name: 'Save report' }).click()
-  await expect(page.getByText('Fill this in.')).toHaveCount(2)
+  const form = page.getByRole('form')
+  await form.getByRole('button', { name: 'Flood' }).click()
+  await form.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByText('Choose a flood depth.')).toBeVisible()
-  await expect(page.getByRole('radio', { name: /^Gutter-deep/ })).toBeFocused()
-  await page.getByRole('radio', { name: /^Tire-deep/ }).check()
-  await expect(page.getByRole('form')).toContainText('No vehicles can pass')
+  await expect(form.getByRole('radio').first()).toBeFocused()
+  await form.getByRole('radio', { name: /^Tire-deep/ }).check()
+  await expect(form).toContainText('No vehicles can pass')
+  await form.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByText('Do not include names, phone numbers')).toBeVisible()
+  await expect(page.getByText('Demo sync. Reports stay on this device.')).toBeVisible()
+  await form.getByRole('button', { name: 'Save report' }).click()
+  await expect(page.getByText('Fill this in.')).toHaveCount(1)
+  await expect(page.getByLabel('Street or landmark')).toBeFocused()
   await expect(mine(page)).toHaveCount(0)
 })
 
@@ -105,7 +112,7 @@ test('if saving fails, the text stays and the app says so', async ({ page }) => 
   })
   await writeReport(page, 'Do not lose this')
   await expect(page.getByText('Your report was not saved.')).toBeVisible()
-  await expect(page.getByLabel('What is happening?')).toHaveValue('Do not lose this')
+  await expect(page.getByLabel('Note (optional)')).toHaveValue('Do not lose this')
   await expect(mine(page)).toHaveCount(0)
 })
 
@@ -179,4 +186,77 @@ test('a row says whose it is and how high the water is', async ({ page }) => {
   await expect(row).toContainText('Knee-deep')
   await expect(row).toContainText('Not passable to light vehicles')
   await expect(row.locator('[data-part="water"]')).toHaveCount(1)
+})
+
+async function startFlood(page: Page) {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await page.getByRole('button', { name: 'Report a problem' }).click()
+  await page.getByRole('button', { name: 'Flood' }).click()
+}
+const stepTitle = (page: Page) => page.getByRole('form').getByRole('heading')
+
+test('all seven depths can be chosen, each with its height and what can pass', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await startFlood(page)
+  const depths = [
+    ['Chest-deep or more', 45, 'No vehicles can pass'], ['Waist-deep', 37, 'No vehicles can pass'], ['Tire-deep', 26, 'No vehicles can pass'],
+    ['Knee-deep', 19, 'Not passable to light vehicles'], ['Half-tire deep', 13, 'Not passable to light vehicles'],
+    ['Half-knee deep', 10, 'Passable to all vehicles'], ['Gutter-deep', 8, 'Passable to all vehicles'],
+  ] as const
+  await expect(page.getByRole('radio')).toHaveCount(7)
+  for (const [name, inches, access] of depths) {
+    const choice = page.getByRole('radio', { name, exact: true })
+    expect((await choice.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await choice.check()
+    const says = page.getByRole('form').getByRole('status')
+    await expect(says).toContainText(name)
+    await expect(says).toContainText(`about ${inches} in`)
+    await expect(says).toContainText(access)
+    await expect(page.getByRole('form').getByRole('link', { name: 'Call 911' })).toHaveCount(inches >= 37 ? 1 : 0)
+    if (inches >= 37) await expect(page.getByRole('form').getByRole('link', { name: 'Call 911' })).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('Back goes one step at a time and keeps what was typed', async ({ page }) => {
+  await startFlood(page)
+  await expect(stepTitle(page)).toHaveText('How deep is the flood?')
+  await expect(stepTitle(page)).toBeFocused()
+  await page.getByRole('radio', { name: 'Waist-deep' }).check()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(stepTitle(page)).toHaveText('Where is it?')
+  await expect(stepTitle(page)).toBeFocused()
+  await page.getByLabel('Street or landmark').fill('Near the chapel')
+  await page.goBack()
+  await expect(stepTitle(page)).toHaveText('How deep is the flood?')
+  await expect(page.getByRole('radio', { name: 'Waist-deep' })).toBeChecked()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByLabel('Street or landmark')).toHaveValue('Near the chapel')
+  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(stepTitle(page)).toHaveText('What is the problem?')
+  await page.goBack()
+  await expect(cards(page).first()).toBeVisible()
+  await expect(page).toHaveURL('/reports/')
+  // Even leaving by accident loses nothing.
+  await page.getByRole('button', { name: 'Report a problem' }).click()
+  await page.getByRole('button', { name: 'Flood' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByLabel('Street or landmark')).toHaveValue('Near the chapel')
+})
+
+test('other problems skip the depth and need a few words', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await page.getByRole('button', { name: 'Report a problem' }).click()
+  await page.getByRole('button', { name: 'Power' }).click()
+  await expect(stepTitle(page)).toHaveText('Where is it?')
+  await page.getByLabel('Street or landmark').fill('Main St')
+  await page.getByRole('button', { name: 'Save report' }).click()
+  await expect(page.getByText('Fill this in.')).toHaveCount(1)
+  await page.getByLabel('What is happening?').fill('Brownout')
+  await page.getByRole('button', { name: 'Save report' }).click()
+  await expect(mine(page)).toContainText('Brownout')
+  await page.goBack()
+  await expect(page.getByRole('form')).toHaveCount(0)
 })

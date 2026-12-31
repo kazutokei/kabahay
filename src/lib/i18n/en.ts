@@ -138,6 +138,8 @@ export const en = {
   'report.water': 'Water supply',
   'report.waterTab': 'Water',
   'report.road': 'Road',
+  'report.what': 'What is the problem?',
+  'report.where': 'Where is it?',
   'report.depth': 'How deep is the flood?',
   'report.location': 'Street or landmark',
   'report.summary': 'What is happening?',

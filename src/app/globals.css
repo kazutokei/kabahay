@@ -247,9 +247,19 @@
   .pick:has(:checked) {
     @apply border-brand bg-brand text-on-brand;
   }
-  /* Depth tiles keep a light surface when selected so the water graphic stays readable. */
-  .pick-soft:has(:checked) {
-    @apply border-2 border-brand bg-panel text-fg;
+  /* A flood depth beside the gauge. Both themes keep the gauge's daylight colors. */
+  .depth {
+    @apply relative flex h-full min-h-11 cursor-pointer items-center justify-center rounded-md border border-[#64748b] bg-white px-2 py-1 text-center leading-tight font-semibold text-navy;
+  }
+  .depth input {
+    @apply absolute inset-0 size-full cursor-pointer opacity-0;
+  }
+  .depth:has(:checked) {
+    @apply border-navy bg-navy text-white;
+  }
+  .depth:has(:focus-visible) {
+    outline: 3px solid #0b47c2;
+    outline-offset: 1px;
   }
   .pick:has(:focus-visible) {
     outline: 3px solid var(--brand);

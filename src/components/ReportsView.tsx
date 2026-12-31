@@ -3,18 +3,20 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useNow } from '@/lib/clock'
 import { useReports } from '@/lib/report-store'
-import { CATEGORIES, freshness, type Category, type Report } from '@/lib/reports'
+import { CATEGORIES, freshness, type Category, type NewReport, type Report } from '@/lib/reports'
 import { useSettings } from '@/lib/settings'
+import { useSteps } from '@/lib/use-steps'
 import { BarangaySelect } from './BarangaySelect'
 import { LocalOnly } from './LocalOnly'
 import { ReportForm } from './ReportForm'
 import { ReportRow } from './ReportRow'
 
 export function ReportsView() {
-  const { t } = useSettings()
+  const { settings, t } = useSettings()
+  const { step, next, back, finish } = useSteps()
+  const [draft, setDraft] = useState<NewReport | null>(null)
   const { reports, votes, status } = useReports()
   const now = useNow()
-  const [writing, setWriting] = useState(false)
   const [saved, setSaved] = useState(false)
   const [barangayId, setBarangayId] = useState('')
   const [category, setCategory] = useState<Category | ''>('')
@@ -28,14 +30,22 @@ export function ReportsView() {
     setBarangayId('')
     setCategory('')
   }
-  const done = (wasSaved: boolean) => {
+  const start = () => {
+    setSaved(false)
+    next()
+  }
+  const onSaved = () => {
     // A filter must not hide the report the person just wrote.
-    if (wasSaved) clearFilters()
-    setSaved(wasSaved)
-    setWriting(false)
+    clearFilters()
+    setDraft(null)
+    setSaved(true)
+    finish()
   }
 
-  if (writing) return <ReportForm onDone={done} />
+  if (step > 0) {
+    const blank: NewReport = { barangayId: settings.barangayId, category: 'flood', location: '', summary: '' }
+    return <ReportForm step={step} draft={draft ?? blank} onDraft={setDraft} onNext={next} onBack={back} onSaved={onSaved} />
+  }
   return (
     <>
       <div className="bleed border-b border-line bg-card px-4 md:rounded-lg md:border">
@@ -91,7 +101,7 @@ export function ReportsView() {
           <div className="grid gap-x-8 md:grid-cols-2">{older.map(row)}</div>
         </details>
       )}
-      <button type="button" className="btn btn-main in-reach title text-lg" onClick={() => setWriting(true)}>
+      <button type="button" className="btn btn-main in-reach title text-lg" onClick={start}>
         <Plus size={20} aria-hidden="true" />
         {t('report.new')}
       </button>
