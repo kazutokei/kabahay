@@ -8,8 +8,8 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "serve out -l 4173 --no-clipboard",
+    "build": "next build && node scripts/build-sw.mjs",
+    "start": "node scripts/serve.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -38,7 +38,6 @@
     "eslint-config-next": "^16.5.3",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
-    "serve": "^14.2.8",
     "tailwindcss": "^4.3.5",
     "typescript": ">=5.9 <6.1",
     "vitest": "^5.1.2"

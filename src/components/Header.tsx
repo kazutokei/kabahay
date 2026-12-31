@@ -1,6 +1,7 @@
 import { Settings as Gear } from 'lucide-react'
 import type { Lang } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
+import { ConnectionBar } from './ConnectionBar'
 import { Logo } from './Logo'
 import { YeroEdge } from './YeroEdge'
 
@@ -37,6 +38,7 @@ export function Header({ open, onToggle }: { open: boolean; onToggle(): void }) 
             <Gear aria-hidden="true" />
           </button>
         </div>
+        <ConnectionBar />
       </div>
       <YeroEdge tone="blue" />
     </header>
