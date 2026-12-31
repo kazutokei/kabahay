@@ -1,0 +1,34 @@
+import type { Metadata, Viewport } from 'next'
+import type { ReactNode } from 'react'
+import { Shell } from '@/components/Shell'
+import { SETTINGS_KEY } from '@/lib/settings-key'
+import './globals.css'
+
+const TITLE = 'Silong: typhoon help that works offline'
+const DESCRIPTION =
+  'Rain forecast, evacuation centers, barangay reports and "I\'m Safe" messages for the Philippines. Works offline, in English, Taglish and Bisaya.'
+
+export const metadata: Metadata = {
+  title: { default: TITLE, template: '%s | Silong' },
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, siteName: 'Silong' },
+  icons: { icon: '/icons/icon.svg', apple: '/icons/apple-180.png' },
+  formatDetection: { telephone: false },
+}
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0B47C2' }
+
+// Applies saved theme, Ultra-Lite and language before first paint, so nothing flashes.
+const EARLY = `try{var s=JSON.parse(localStorage.getItem('${SETTINGS_KEY}')||'{}'),r=document.documentElement;if(s.theme==='dark')r.dataset.theme='dark';if(s.lite===true)r.setAttribute('data-lite','');r.lang={taglish:'fil',bisaya:'ceb'}[s.lang]||'en'}catch(e){}`
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: EARLY }} />
+      </head>
+      <body>
+        <Shell>{children}</Shell>
+      </body>
+    </html>
+  )
+}

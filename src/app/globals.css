@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant lite (&:where([data-lite], [data-lite] *));
+
+@font-face {
+  font-family: 'Archivo Expanded';
+  src: url('/fonts/archivo-expanded-800.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #0b1220;
+  --muted: #4a5568;
+  --line: #c5cddb;
+  --field: #6b7688;
+  --panel: #eef3fc;
+  --brand: #0b47c2;
+  --on-brand: #ffffff;
+  --head: #0b47c2;
+  --rib: #093a9f;
+  --mark: #ffffff;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --fg: #ffffff;
+  --muted: #d4d4d8;
+  --line: #3f3f46;
+  --field: #8b8b95;
+  --panel: #18181b;
+  --brand: #8db4ff;
+  --on-brand: #09090b;
+  --head: #09090b;
+  --rib: #1c1c21;
+  --mark: #8db4ff;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-panel: var(--panel);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-head: var(--head);
+  --color-mark: var(--mark);
+  --color-safe: #047857;
+  --color-alert-red: #dc2626;
+  --color-alert-orange: #f97316;
+  --color-alert-yellow: #facc15;
+  --radius-md: 6px;
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .on-head :focus-visible {
+    outline-color: #ffffff;
+  }
+}
+
+@layer components {
+  .title {
+    font-family: 'Archivo Expanded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  [data-lite] .title {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-brand px-4 text-center font-bold text-brand;
+  }
+  .btn-main {
+    @apply bg-brand text-on-brand;
+  }
+  .btn-call {
+    @apply border-fg bg-fg text-bg;
+  }
+  .btn:disabled {
+    @apply opacity-60;
+  }
+  .field {
+    @apply min-h-12 w-full rounded-md border border-field bg-bg px-3 text-base text-fg;
+  }
+  .panel {
+    @apply rounded-md border border-line p-4;
+  }
+  .link {
+    @apply inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-2;
+  }
+  .error {
+    @apply text-sm font-semibold text-[#b91c1c] dark:text-[#fca5a5];
+  }
+}
