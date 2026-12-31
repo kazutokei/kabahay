@@ -37,7 +37,7 @@ test('live weather names no signal and is marked as an estimate', async ({ page 
   await expect(page.getByText('45 km/h')).toBeVisible()
   await expect(page.getByText(/signal\s*#?\d/i)).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Open PAGASA' })).toHaveAttribute('href', /pagasa\.dost\.gov\.ph/)
-  await expect(page.getByText('Heaviest: 18 mm in the hour to 3:00 PM')).toBeVisible()
+  await expect(page.getByText('Heaviest: 18 mm, 2:00 PM to 3:00 PM')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Weather data by Open-Meteo' })).toBeVisible()
 })
 
@@ -53,6 +53,18 @@ test('a PAGASA signal for this barangay is shown with its storm, bulletin and ti
   await page.goto('/')
   await expect(page.getByText('Signal #2')).toBeVisible()
   await expect(page.getByText('Typhoon Rosal, Tropical Cyclone Bulletin #9')).toBeVisible()
+})
+
+test('almost no rain is one sentence, not a chart', async ({ page }) => {
+  await open(page, [0, 0, 0.2, ...DRY])
+  await expect(page.getByText('Almost no rain. At most 0.2 mm in an hour.')).toBeVisible()
+  await expect(page.locator('[data-rain-bars]')).toHaveCount(0)
+})
+
+test('dry hours have no bar, and the flood line is explained', async ({ page }) => {
+  await open(page, RAIN)
+  await expect(page.locator('[data-rain-bars] [data-bar]')).toHaveCount(6)
+  await expect(page.getByText('Above this line, low areas may flood')).toBeVisible()
 })
 
 test('the demo shows both warnings, and turning it off brings live weather back', async ({ page }) => {
@@ -171,7 +183,7 @@ test('a wrong phone clock is pointed out, and the hours stay right', async ({ pa
   await mockWeather(page, NOW, RAIN)
   await page.goto('/')
   await expect(page.getByText("This phone's clock looks wrong.")).toBeVisible()
-  await expect(page.getByText('Heaviest: 18 mm in the hour to 3:00 PM')).toBeVisible()
+  await expect(page.getByText('Heaviest: 18 mm, 2:00 PM to 3:00 PM')).toBeVisible()
 })
 
 test('coming back to the app gets new weather, and a short forecast says where it ends', async ({ page }) => {

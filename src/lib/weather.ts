@@ -25,11 +25,14 @@ const HOUR = 3_600_000
 // Open-Meteo's own time is rounded down to 15 minutes and may lag a little.
 const CLOCK_ROUNDING = 30 * 60_000
 
+/** Where PAGASA's yellow rainfall band begins: low areas may flood. */
+export const FLOOD_MM = 7.5
+
 /** PAGASA's hourly rainfall bands. */
 export function rainLevel(mm: number): RainLevel {
   if (mm > 30) return 'red'
   if (mm > 15) return 'orange'
-  return mm >= 7.5 ? 'yellow' : 'none'
+  return mm >= FLOOD_MM ? 'yellow' : 'none'
 }
 
 const isNumbers = (list: unknown): list is number[] => Array.isArray(list) && list.length > 0 && list.every(Number.isFinite)
