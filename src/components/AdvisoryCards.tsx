@@ -26,7 +26,7 @@ function Tile({ title, value, unit, detail, note, demoTag, tone, Icon }: TilePro
   return (
     <section aria-label={title} className={`flex min-w-0 flex-col p-4 ${tone}`}>
       <div className="flex items-center justify-between gap-1.5">
-        <h2 className="label-xs opacity-90">{title}</h2>
+        <h2 className="label-xs">{title}</h2>
         {demoTag && <span className="rounded-[3px] border border-current/35 px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-wider uppercase">DEMO</span>}
       </div>
       <div className="mt-2.5 flex min-h-12 items-baseline justify-between gap-2">

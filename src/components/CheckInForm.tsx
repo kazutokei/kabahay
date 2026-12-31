@@ -152,7 +152,7 @@ export function CheckInForm() {
       <div className="mx-auto grid w-full max-w-2xl gap-4">
         <section className="overflow-hidden rounded-lg border border-line bg-card">
           <div className={`${help ? 'roof-help' : 'roof-safe'} px-4 pt-4 pb-3 text-white`}>
-            <p className="label-xs opacity-90">{manilaDateTime(liveCheckIn.at)}</p>
+            <p className="label-xs">{manilaDateTime(liveCheckIn.at)}</p>
             <h2 className="title mt-1 text-2xl">{t(HEADLINE[liveCheckIn.status], { name: liveCheckIn.name })}</h2>
             <p className="mt-1 text-sm text-white/90">{liveCheckIn.place}</p>
           </div>

@@ -15,7 +15,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "concurrently -g -n lint,types,unit \"npm:lint\" \"npm:typecheck\" \"npm:test\"",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "sizes": "node scripts/sizes.mjs",
+    "bisaya": "node scripts/bisaya-list.mjs"
   },
   "dependencies": {
     "idb": "^8.0.4",
