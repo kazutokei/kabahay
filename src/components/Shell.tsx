@@ -15,7 +15,7 @@ import { Header } from './Header'
 import { NavBar } from './NavBar'
 import { SettingsPanel } from './SettingsPanel'
 import { StatusLine } from './StatusLine'
-import { isTab, Tour, TOUR } from './Tour'
+import { Tour } from './Tour'
 import { BAR_NAME, TopBar } from './TopBar'
 import { Welcome } from './Welcome'
 
@@ -100,7 +100,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <SettingsPanel onClose={() => setOpenPath(null)} onReplay={replay} />
         </Disclosure>
       </div>
-      <NavBar only={touring ? (isTab(TOUR[step]) ? TOUR[step].target : '') : undefined} />
+      <NavBar inert={touring} />
       {touring && <Tour step={step} onStep={setStep} onClose={endTour} />}
       <main inert={touring} className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-4 pb-28 md:gap-4 md:pt-6 md:pb-12">
         {path !== '/' && <BisayaOffer />}

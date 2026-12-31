@@ -2,6 +2,8 @@
 
 # Silong
 
+_Malayo man o malapit, magkaBahay._ (Far or near, one home.)
+
 **Typhoon help that works offline.** A phone-first web and Android app for Philippine barangays, in English, Taglish and Bisaya.
 
 > **Silong is a portfolio project, not an emergency service.** Evacuation centers are samples, reports never leave your device, and rain levels are estimates. In danger, call 911. For official warnings, use [PAGASA](https://www.pagasa.dost.gov.ph/).
@@ -68,7 +70,7 @@ npm start          # serve out/ at http://localhost:4173
 npm run check                      # lint, types, unit tests
 npx playwright install chromium    # once
 npm run e2e                        # browser tests, after npm run build
-npm run bisaya                     # refresh the translation review list
+npm run bisaya                     # refresh the translation wording list
 ```
 
 ### Android app
@@ -106,7 +108,7 @@ Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Au
 - **"I need help" does not alert rescuers.** It only prepares a message.
 - **Status links are readable by anyone who has them.** Details sit after the `#`, so they are not sent to the web server.
 - **On the web, the first visit needs a connection,** and a browser may clear saved data when storage is low.
-- **Bisaya is under review.** Lines a fluent speaker has not approved show in English. See the [review list](docs/bisaya-review.md).
+- **Bisaya wording is open to corrections.** Every line has a number in the [wording list](docs/bisaya-review.md).
 - **Open-Meteo's free service is for non-commercial use only.**
 
 ## Sources

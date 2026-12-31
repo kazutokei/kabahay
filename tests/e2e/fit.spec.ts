@@ -1,36 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
-import { bisaya } from '../../src/lib/i18n/bisaya'
-import { en } from '../../src/lib/i18n/en'
-import { withSettings } from './helpers'
+import { pickOption, withSettings } from './helpers'
 import { mockWeather } from './weather-mock'
 
-// Bisaya lines nobody has approved yet show in English. Putting them on the page here shows whether they will fit.
-const DRAFTS = Object.entries(bisaya)
-  .filter(([, line]) => !line.reviewed)
-  .map(([key, line]) => [en[key as keyof typeof en], line.text] as const)
-  .sort(([a], [b]) => b.length - a.length)
-
 /** Words that stick out of their box, their picture or the screen. */
-const cutOff = (page: Page, drafts: typeof DRAFTS) => page.evaluate((drafts) => {
-  const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const swaps = drafts.map(([from, to]) => {
-    const names = [...from.matchAll(/\{(\w+)\}/g)].map((m) => m[1])
-    return { find: new RegExp(`^${from.split(/\{\w+\}/).map(escape).join('(.+?)')}$`), names, to }
-  })
+const cutOff = (page: Page) => page.evaluate(() => {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   const nodes: Text[] = []
   while (walker.nextNode()) nodes.push(walker.currentNode as Text)
-  let swapped = 0
-  for (const node of nodes) {
-    const text = node.data.trim()
-    for (const { find, names, to } of swaps) {
-      const found = find.exec(text)
-      if (!found) continue
-      node.data = node.data.replace(text, () => to.replace(/\{(\w+)\}/g, (_, name) => found[names.indexOf(name) + 1] ?? ''))
-      swapped++
-      break
-    }
-  }
   const problems: string[] = []
   const wide = document.documentElement.clientWidth
   if (document.documentElement.scrollWidth > wide) problems.push(`page scrolls sideways: ${document.documentElement.scrollWidth}`)
@@ -52,15 +28,12 @@ const cutOff = (page: Page, drafts: typeof DRAFTS) => page.evaluate((drafts) => 
       if (words.top < clip.top - 1 || words.bottom > clip.bottom + 1) problems.push(`up or down: ${node.data.trim()}`)
     }
   }
-  return { problems, swapped }
-}, drafts)
+  return problems
+})
 
 for (const lang of ['en', 'taglish', 'bisaya'] as const) {
-  const drafts = lang === 'bisaya' ? DRAFTS : []
   const fits = async (page: Page, what: string) => {
-    const { problems, swapped } = await cutOff(page, drafts)
-    expect(problems, what).toEqual([])
-    if (drafts.length) expect(swapped, `${what} has no drafts on it`).toBeGreaterThan(0)
+    expect(await cutOff(page), what).toEqual([])
   }
   // A phone's own lettering is a different width, so both are checked.
   for (const lite of [false, true]) {
@@ -70,14 +43,24 @@ for (const lang of ['en', 'taglish', 'bisaya'] as const) {
       await page.setViewportSize({ width: 360, height: 740 })
       await page.clock.install({ time: now })
       await mockWeather(page, now, Array(20).fill(0))
-      await withSettings(page, { lang, lite, agreed: '' })
+      await withSettings(page, { lang, lite, agreed: '', barangayChosen: false })
       await page.goto('/')
+      await expect(page.locator('.opening')).toHaveCount(0)
       await fits(page, 'first launch')
+      await page.locator('.door').nth(['en', 'taglish', 'bisaya'].indexOf(lang)).click()
+      await page.locator('main form [type="submit"]').click()
+      await page.waitForTimeout(500)
+      await fits(page, 'where is home, with its error')
+      await pickOption(page.locator('#setup-place'), 'ermita')
+      await page.locator('main form [type="submit"]').click()
+      await page.waitForTimeout(500)
+      await fits(page, 'before you start')
+      for (const button of await page.locator('main .btn').all()) expect((await button.boundingBox())!.height, 'one line').toBeLessThan(60)
       await page.evaluate(() => {
         const key = 'silong.settings.v1'
         localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), agreed: '2026-12-31' }))
       })
-      for (const path of ['/', '/shelters/', '/reports/', '/safe/']) {
+      for (const path of ['/', '/shelters/', '/reports/', '/safe/', '/privacy/', '/terms/']) {
         await page.goto(path)
         await page.waitForTimeout(400)
         await page.locator('summary').evaluateAll((all) => all.forEach((s) => ((s.parentElement as HTMLDetailsElement).open = true)))

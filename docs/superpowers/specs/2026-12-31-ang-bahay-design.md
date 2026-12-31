@@ -170,7 +170,7 @@ Same headlines, facts, order and buttons. No scenes, no building or person drawi
 
 ## Languages
 
-New lines are written in English, Taglish and Bisaya. New Bisaya lines join the review list and show in English until the user approves them. The current review should wait until this wording is final.
+Every line is written in English, Taglish and Bisaya, and shown in the language chosen. The user approved the Bisaya wording on the whole; corrections go through the numbered list in docs/bisaya-review.md.
 
 ## Done when
 
@@ -190,8 +190,17 @@ The home scene set the rule, and the other screens now follow it: a drawing is a
 
 - **Reports:** a street with a jeepney, a person and a flood post, drawn to scale. The water stands at the deepest recent report in the barangay. With no reports the street is dry, and the text says this does not prove the streets are dry. If the phone blocks saved data, no claim is made.
 - **My Circle:** each person is a house. A lit window means news in the last 4 hours, a red roof means they need help. The headline names whoever needs help first, then whoever has been quiet.
-- **Shelters:** kilometer posts along one road, nearest first. The bar and the word say if there is space; the exact count is in the details. Centers over 30 km away wait behind one tap.
+- **Shelters:** kilometer posts along one road, nearest first. The bar and the word say if there is space; no family counts are shown. Centers over 30 km away wait behind one tap.
 - **Report types:** four drawn scenes. **Go-bag:** a bag whose twelve things light up when packed. **Rain:** falls from the top, over day and night hours.
 - **Tabs:** the logo's lamp moves to the open tab, and the bar dips to hold it. Phones only; no motion in Ultra-Lite or with Reduce Motion.
 - **Lists** are rows under a place name, not boxes. **Dark mode** is the night navy of the drawings.
 - **Ultra-Lite** has none of the drawings and loses no information.
+
+## Addendum: first launch and policies
+
+The story is the brand line: lights far and near come home under one roof.
+
+- **Opening (first launch only, 3.45 seconds):** in the rain, lights far (small) and near (large) fly together into one lamp. The roof lands over it and the rain stops. The name appears, "Malayo man o malapit, mag" lights up beside it so that the name finishes the line, and the light spreads until it shows the house. 911 fades in with the house. A tap or key skips the opening and brings 911 at once. None in Ultra-Lite or with Reduce Motion.
+- **Setup, three steps:** a greeting in each language (Come in, Tuloy ka, Dayon), "Where is home?", then what to know before starting. The house lights up after the first answer and the neighbors after the second. Nothing is requested for the weather before agreeing.
+- **Guide, five steps:** the three other tabs share one step.
+- **Policies:** a short answer first, in the chosen language, then the full English text one question at a time. The meaning did not change, so nobody is asked to agree again.

@@ -155,10 +155,10 @@ test('the large center has space, even when a full one is nearer', async ({ page
   await page.goto('/shelters/')
   await expect(page.getByText('Nearest with space')).toBeVisible()
   await expect(cards(page).first()).toContainText('Sample High School')
-  // The exact count is only in the details: the bar and the word already say if there is space.
-  await expect(page.locator('main')).not.toContainText('of 220 families')
+  // No family counts, even in the details: the bar and the word already say if there is space.
+  await expect(page.locator('main')).not.toContainText('families')
   await cards(page).first().getByRole('button', { name: 'See details' }).click()
-  await expect(cards(page).first()).toContainText('143 of 220 families')
+  await expect(cards(page).first()).not.toContainText('families')
   await expect(cards(page).nth(1)).toContainText('Full')
   await expect(page.locator('[data-part="person"]')).toHaveCount(7)
 })

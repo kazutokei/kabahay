@@ -1,11 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { decryptCirclePayload, encryptCirclePayload, formatInviteCode, generateCircleKey, randomToken } from '../../src/lib/circle-crypto'
-import { bisaya } from '../../src/lib/i18n/bisaya'
-import { en } from '../../src/lib/i18n/en'
 import { withSettings } from './helpers'
-
-const DRAFTS = Object.fromEntries(Object.entries(bisaya).filter(([, line]) => !line.reviewed).map(([key, line]) => [en[key as keyof typeof en], line.text]))
 
 interface Row { memberId: string; ciphertext: string; updatedAt: number; expiresAt: number }
 
@@ -361,17 +357,14 @@ for (const lang of ['en', 'taglish', 'bisaya'] as const) {
     await page.context().grantPermissions(['geolocation'])
     await page.context().setGeolocation({ latitude: 14.65, longitude: 121.1 })
     await page.goto('/safe/')
-    // Bisaya lines still waiting for approval show in English, so the drafts are put in by hand.
-    const wrapped = (what: string) => page.locator('main .btn').evaluateAll((all, swaps) => all.flatMap((el) => {
+    const wrapped = (what: string) => page.locator('main .btn').evaluateAll((all) => all.flatMap((el) => {
       const words = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())
       if (!words) return []
-      const draft = swaps[words.textContent!.trim()]
-      if (draft) words.textContent = draft
       const range = document.createRange()
       range.selectNodeContents(words)
       const lines = new Set([...range.getClientRects()].map((box) => Math.round(box.top)))
       return lines.size > 1 ? [words.textContent] : []
-    }), lang === 'bisaya' ? DRAFTS : {}).then((found) => expect(found, what).toEqual([]))
+    })).then((found) => expect(found, what).toEqual([]))
     await page.locator('#tab-circle').click()
     await wrapped('start')
     await page.reload()

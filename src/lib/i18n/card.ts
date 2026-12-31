@@ -1,4 +1,4 @@
-import { draft, fill, ok, translate, type Lang, type Params, type Reviewed } from './core'
+import { fill, type Lang, type Params } from './core'
 
 /** The only lines the standalone status card needs. Kept apart so the card stays tiny. */
 export const cardEn = {
@@ -50,32 +50,32 @@ export const cardTaglish: Record<CardKey, string> = {
   'age.day': '{n} araw ang nakalipas',
 }
 
-export const cardBisaya: Record<CardKey, Reviewed> = {
-  'card.safeHome': ok('Luwas si {name}, naa sa balay'),
-  'card.safeAway': draft('Luwas si {name}, wala sa balay'),
-  'card.evac': draft('Naa si {name} sa evacuation center'),
-  'card.help': draft('Nagkinahanglan og tabang si {name}'),
-  'card.where': ok('Asa'),
-  'card.pin': draft('GPS pin'),
-  'card.openMap': draft('Ablihi ang mapa'),
-  'card.sent': ok('Gipadala'),
-  'card.battery': ok('Baterya'),
-  'card.note': ok('Note'),
-  'card.old': draft('Tan-awa ang petsa: kapin na sa 24 ka oras kini.'),
-  'card.clock': draft('Tan-awa ang petsa: basin sayop ang orasan sa phone.'),
-  'card.noRescue': draft('Dili mopadala og rescuer ang KaBahay.'),
-  'card.broken': draft('Guba kini nga link'),
-  'card.brokenHelp': draft('Basin naputol kini. Hangyoa ang nagpadala nga kopyahon ug ipadala kini pag-usab.'),
-  'call.911': ok('Tawag sa 911'),
-  'age.ahead': draft('dili klaro ang oras'),
-  'age.now': draft('karon lang'),
-  'age.min': ok('{n} min na'),
-  'age.hour': draft('{n} ka oras na'),
-  'age.day': draft('{n} ka adlaw na'),
+export const cardBisaya: Record<CardKey, string> = {
+  'card.safeHome': 'Luwas si {name}, naa sa balay',
+  'card.safeAway': 'Luwas si {name}, wala sa balay',
+  'card.evac': 'Naa si {name} sa evacuation center',
+  'card.help': 'Nagkinahanglan og tabang si {name}',
+  'card.where': 'Asa',
+  'card.pin': 'GPS pin',
+  'card.openMap': 'Ablihi ang mapa',
+  'card.sent': 'Gipadala',
+  'card.battery': 'Baterya',
+  'card.note': 'Note',
+  'card.old': 'Tan-awa ang petsa: kapin na sa 24 ka oras kini.',
+  'card.clock': 'Tan-awa ang petsa: basin sayop ang orasan sa phone.',
+  'card.noRescue': 'Dili makapahibalo sa mga rescuer ang KaBahay.',
+  'card.broken': 'Guba kining link',
+  'card.brokenHelp': 'Basin naputol kini. Hangyoa ang nagpadala nga kopyahon ug ipadala kini pag-usab.',
+  'call.911': 'Tawag sa 911',
+  'age.ahead': 'dili klaro ang oras',
+  'age.now': 'karon lang',
+  'age.min': '{n} min na',
+  'age.hour': '{n} ka oras na',
+  'age.day': '{n} ka adlaw na',
 }
 
 export function tc(lang: Lang, key: CardKey, params?: Params): string {
   const text =
-    lang === 'bisaya' ? translate(cardBisaya[key], cardEn[key]) : lang === 'taglish' ? cardTaglish[key] : cardEn[key]
+    lang === 'bisaya' ? cardBisaya[key] : lang === 'taglish' ? cardTaglish[key] : cardEn[key]
   return fill(text, params)
 }

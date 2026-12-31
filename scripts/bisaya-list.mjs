@@ -1,4 +1,4 @@
-// Writes docs/bisaya-review.md, the plain list a fluent speaker checks. Run: npm run bisaya
+// Writes docs/bisaya-review.md, every line in all three languages, for speakers to correct. Run: npm run bisaya
 import { build } from 'esbuild'
 import { writeFileSync } from 'node:fs'
 
@@ -15,7 +15,7 @@ const NAMES = {
   app: 'General', nav: 'Tabs', conn: 'Connection', demo: 'Demo', settings: 'Settings', place: 'Barangay', offer: 'Bisaya offer',
   wind: 'Wind', rain: 'Rain', wx: 'Forecast', bag: 'Go-bag', hot: 'Emergency numbers', shelter: 'Shelters', amenity: 'Shelter features',
   filter: 'Filters', report: 'Reports', depth: 'Flood depth', access: 'Can vehicles pass?', error: 'Mistakes in forms',
-  safe: "I'm Safe", msg: 'Text messages', setup: 'First launch', legal: 'Policies', tour: 'Guide', card: 'Status card', call: 'Calling', age: 'Time',
+  safe: "I'm Safe", msg: 'Text messages', setup: 'First launch', legal: 'Policies', priv: 'Privacy at a glance', term: 'Terms at a glance', tour: 'Guide', card: 'Status card', call: 'Calling', age: 'Time',
 }
 const cell = (s) => s.replaceAll('|', '\\|')
 const groups = new Map()
@@ -24,17 +24,16 @@ for (const key of Object.keys(en)) {
   groups.set(group, [...(groups.get(group) ?? []), key])
 }
 const total = Object.keys(en).length
-const waiting = Object.values(bisaya).filter((line) => !line.reviewed).length
 let n = 0
-let md = `# Bisaya review
+let md = `# Bisaya wording
 
-${total - waiting} of ${total} lines approved, ${waiting} waiting. Lines that are waiting show in English in the app.
+${total} lines, all shown in the app.
 
 Reply with the number of any line to change and the better wording. Words in {braces} are filled in by the app and must stay.
 `
 for (const [group, keys] of groups) {
-  md += `\n## ${NAMES[group] ?? group}\n\n| # | English | Taglish | Bisaya | Approved |\n|---|---|---|---|---|\n`
-  for (const key of keys) md += `| ${++n} | ${cell(en[key])} | ${cell(taglish[key])} | ${cell(bisaya[key].text)} | ${bisaya[key].reviewed ? 'yes' : ''} |\n`
+  md += `\n## ${NAMES[group] ?? group}\n\n| # | English | Taglish | Bisaya |\n|---|---|---|---|\n`
+  for (const key of keys) md += `| ${++n} | ${cell(en[key])} | ${cell(taglish[key])} | ${cell(bisaya[key])} |\n`
 }
 writeFileSync('docs/bisaya-review.md', md)
-console.log(`${total} lines, ${waiting} waiting for review`)
+console.log(`${total} lines`)

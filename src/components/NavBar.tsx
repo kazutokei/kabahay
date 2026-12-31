@@ -17,14 +17,15 @@ const TABS = [
  */
 const EDGE = 'M-800 .5H-40A12 12 0 0 1 -28.2 10.7A28.5 28.5 0 0 0 28.2 10.7A12 12 0 0 1 40 .5H800'
 
-/** During the guide, `only` is the one tab that can be used. */
-export function NavBar({ only }: { only?: string }) {
+export function NavBar({ inert }: { inert: boolean }) {
   const { t } = useSettings()
   const path = usePathname().replace(/\/?$/, '/')
   const open = TABS.findIndex((tab) => tab.href === path)
   return (
     <nav
       aria-label={t('nav.label')}
+      data-tour="tabs"
+      inert={inert}
       style={{ '--open': open } as CSSProperties}
       className="fixed inset-x-0 bottom-0 z-10 pb-[env(safe-area-inset-bottom)] md:static md:border-b md:border-line md:bg-card"
     >
@@ -54,8 +55,6 @@ export function NavBar({ only }: { only?: string }) {
             <Link
               key={href}
               href={href}
-              data-tour={href}
-              inert={only !== undefined && only !== href}
               aria-current={active ? 'page' : undefined}
               className={`group relative flex min-h-16 flex-col items-center gap-0.5 pt-[10px] text-center text-sm leading-tight transition-colors duration-150 md:min-h-13 md:flex-row md:gap-2 md:px-4 md:pt-0 ${
                 active

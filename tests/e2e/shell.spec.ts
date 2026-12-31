@@ -201,3 +201,13 @@ test('only the open tab has a solid icon', async ({ page }) => {
   await page.getByRole('link', { name: 'Reports', exact: true }).click()
   await expect.poll(solid).toEqual(['Reports'])
 })
+
+test('choosing Bisaya changes the whole app', async ({ page }) => {
+  await withSettings(page, { mode: 'demo' })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('radio', { name: 'Bisaya' }).check()
+  await expect(page.getByRole('heading', { name: 'Pabilin sa sulod.' })).toBeVisible()
+  await expect(page.getByText('Ulan sa sunod nga 12 ka oras')).toBeVisible()
+  await expect(page.getByText('Stay inside.')).toHaveCount(0)
+})

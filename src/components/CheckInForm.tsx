@@ -1,5 +1,5 @@
 'use client'
-import { Check, ChevronDown, Copy, ExternalLink, LocateFixed, Pencil, Phone, Share2, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Copy, ExternalLink, LocateFixed, Pencil, Phone, Share2, Users, X } from 'lucide-react'
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import {
   CHECKIN_LIMITS,
@@ -11,6 +11,7 @@ import {
   type CheckInErrors,
   type SafetyStatus,
 } from '@/lib/checkin'
+import { useCircle } from '@/lib/circle'
 import type { T } from '@/lib/i18n'
 import type { CardKey } from '@/lib/i18n/card'
 import { focusOnShow } from '@/lib/on-show'
@@ -54,7 +55,10 @@ function saveName(name: string) {
 
 const noopSubscribe = () => () => {}
 
-export function CheckInForm() {
+export function CheckInForm({ onCircle }: { onCircle(): void }) {
+  // The finished page cannot know about a circle, so the line waits until the phone's own data is read.
+  const read = useSyncExternalStore(noopSubscribe, () => true, () => false)
+  const circle = useCircle()
   const { settings, t, barangay } = useSettings()
   const defaultPlace = placeName(barangay)
   const savedName = useSyncExternalStore(noopSubscribe, readSavedName, () => '')
@@ -276,6 +280,13 @@ export function CheckInForm() {
   const askName = changing || away || !savedName
   return (
     <form aria-label={t('safe.title')} noValidate onSubmit={submit} className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+      {read && !circle && !help && (
+        <button type="button" className="link -my-1 gap-2 self-start text-left" onClick={onCircle}>
+          <Users size={18} className="flex-none" aria-hidden="true" />
+          {t('safe.circleHint')}
+          <ChevronRight size={18} className="flex-none" aria-hidden="true" />
+        </button>
+      )}
       <fieldset aria-describedby="safe-status-error">
         <legend>
           <h2 className="title text-[1.875rem]">{t('safe.status')}</h2>

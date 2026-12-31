@@ -4,9 +4,15 @@ const FILES = __FILES__
 const CACHE = `silong-${VERSION}`
 
 // Download everything the app needs. If one file fails, the install fails and is retried later.
-// There is no skipWaiting(): a new version takes over on the next launch, never mid-form.
+// It then waits: a new version takes over when a page says it is safe, or once every page is closed. Never mid-form.
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((url) => new Request(url, { cache: 'no-cache' })))))
+})
+
+// Another open page could be in the middle of a form, so this only happens when one page is open.
+self.addEventListener('message', (event) => {
+  if (event.data !== 'take-over') return
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((pages) => (pages.length <= 1 ? self.skipWaiting() : undefined)))
 })
 
 self.addEventListener('activate', (event) => {

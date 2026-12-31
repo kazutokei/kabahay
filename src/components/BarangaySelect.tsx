@@ -9,6 +9,6 @@ const GROUPS = CITIES.map((city) => ({
   })),
 }))
 
-export function BarangaySelect(props: { id: string; value: string; onChange(id: string): void; allLabel?: string }) {
-  return <SelectMenu id={props.id} value={props.value} onChange={props.onChange} groups={GROUPS} allLabel={props.allLabel} />
+export function BarangaySelect(props: { id: string; value: string; onChange(id: string): void; allLabel?: string; placement?: 'up' | 'down' }) {
+  return <SelectMenu id={props.id} value={props.value} onChange={props.onChange} groups={GROUPS} allLabel={props.allLabel} placement={props.placement} />
 }

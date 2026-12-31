@@ -23,7 +23,7 @@ export async function pickOption(trigger: Locator, value: string) {
 /** Home is where the app says it can open offline. */
 export async function savedForOffline(page: Page) {
   await page.goto('/')
-  await expect(page.getByText('Ready to use offline')).toBeVisible()
+  await expect(page.getByText(/^(Ready to use offline|Magamit na bisan offline)$/)).toBeVisible()
 }
 
 /** The line under the header, shown on any tab when something is wrong with the signal. */

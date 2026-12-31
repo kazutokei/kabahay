@@ -2,23 +2,28 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import type { Key } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
+import { Lights } from './Lights'
+import { NavIcon } from './NavIcon'
 
 interface Step {
-  /** Matches a data-tour attribute. Tab steps use the tab's address and can be tapped. */
+  /** Matches a data-tour attribute. */
   target: string
   title: Key
-  text: Key
+  text?: Key
 }
-export const TOUR: Step[] = [
+/** The tabs besides Home, each with what it is for. */
+const ROOMS = [
+  { icon: 'center', name: 'nav.shelters', text: 'tour.tabsShelters' },
+  { icon: 'post', name: 'nav.reports', text: 'tour.tabsReports' },
+  { icon: 'person', name: 'nav.safe', text: 'tour.tabsSafe' },
+] as const
+const TOUR: Step[] = [
   { target: 'now', title: 'tour.now', text: 'tour.nowText' },
   { target: 'conn', title: 'tour.conn', text: 'tour.connText' },
   { target: 'call', title: 'tour.call', text: 'tour.callText' },
-  { target: '/shelters/', title: 'tour.shelters', text: 'tour.sheltersText' },
-  { target: '/reports/', title: 'tour.reports', text: 'tour.reportsText' },
-  { target: '/safe/', title: 'tour.safe', text: 'tour.safeText' },
+  { target: 'tabs', title: 'tour.tabs' },
   { target: 'settings', title: 'tour.settings', text: 'tour.settingsText' },
 ]
-export const isTab = (step: Step) => step.target.startsWith('/')
 
 const GAP = 12
 const PAD = 6
@@ -39,7 +44,7 @@ export function Tour({ step, onStep, onClose }: { step: number; onStep(step: num
   const last = step === TOUR.length - 1
 
   // The first steps point at Home.
-  const needsHome = !isTab(current) && !last && path !== '/'
+  const needsHome = !last && path !== '/'
   useEffect(() => {
     if (needsHome) router.push('/')
   }, [needsHome, router])
@@ -58,7 +63,10 @@ export function Tour({ step, onStep, onClose }: { step: number; onStep(step: num
         target.scrollIntoView({ block: 'start' })
         box = target.getBoundingClientRect()
       }
-      const hole = { top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2 }
+      // The lamp stands above the tabs.
+      const lamp = current.target === 'tabs' ? target.querySelector('[data-lamp]')?.getBoundingClientRect() : undefined
+      const top = lamp?.height ? Math.min(lamp.top, box.top) : box.top
+      const hole = { top: top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.bottom - top + PAD * 2 }
       const below = window.innerHeight - box.bottom >= box.top
       const cardTop = Math.max(GAP, below ? Math.min(hole.top + hole.height + GAP, lowest) : hole.top - GAP - height)
       setPlace((old) => (JSON.stringify(old) === JSON.stringify({ hole, cardTop }) ? old : { hole, cardTop }))
@@ -79,17 +87,11 @@ export function Tour({ step, onStep, onClose }: { step: number; onStep(step: num
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    // Tapping the highlighted tab opens it and moves on.
-    const onClick = (e: MouseEvent) => {
-      if (isTab(current) && (e.target as Element).closest?.(`[data-tour="${current.target}"]`)) onStep(step + 1)
-    }
     window.addEventListener('keydown', onKey)
-    document.addEventListener('click', onClick)
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.removeEventListener('click', onClick)
     }
-  }, [current, step, onStep, onClose])
+  }, [onClose])
 
   const finish = () => {
     onClose()
@@ -107,7 +109,7 @@ export function Tour({ step, onStep, onClose }: { step: number; onStep(step: num
           <div className={dim} style={{ top: hole.top, left: hole.left + hole.width, right: 0, height: hole.height }} />
           <div
             data-tour-ring
-            className={`fixed z-40 rounded-md outline-3 outline-white ${isTab(current) ? 'pointer-events-none' : ''}`}
+            className="fixed z-40 rounded-md shadow-[0_0_28px_6px_rgba(255,194,74,0.55)] outline-3 outline-[#ffc24a]"
             style={hole}
           />
         </>
@@ -124,19 +126,35 @@ export function Tour({ step, onStep, onClose }: { step: number; onStep(step: num
         style={{ top: cardTop }}
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted tabular-nums">{t('tour.step', { n: step + 1, total: TOUR.length })}</p>
+          <Lights n={step + 1} total={TOUR.length} t={t} />
           {!last && (
             <button type="button" className="link -my-2 text-sm" onClick={onClose}>
               {t('tour.skip')}
             </button>
           )}
         </div>
-        <h2 id="tour-title" ref={heading} tabIndex={-1} className="h2 mt-1 outline-none">
+        <h2 id="tour-title" ref={heading} tabIndex={-1} className="title mt-1.5 text-2xl outline-none">
           {t(current.title)}
         </h2>
-        <p id="tour-text" className="mt-1">
-          {t(current.text)}
-        </p>
+        <div id="tour-text" className="mt-1">
+          {current.text ? (
+            <p>{t(current.text)}</p>
+          ) : (
+            <ul className="mt-2 grid gap-3 leading-snug">
+              {ROOMS.map((room) => (
+                <li key={room.name} className="flex items-center gap-3">
+                  <span className="grid size-11 flex-none place-items-center rounded-full bg-[#ffc24a] text-navy">
+                    <NavIcon name={room.icon} open />
+                  </span>
+                  <span>
+                    <strong className="block">{t(room.name)}</strong>
+                    {t(room.text)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <div className="mt-4 flex justify-end gap-2">
           {step > 0 && (
             <button type="button" className="btn btn-outline" onClick={() => onStep(step - 1)}>

@@ -42,9 +42,11 @@ const STARS = [[24, 236], [96, 222], [118, 252], [186, 230], [204, 258], [262, 2
  * The house under the weather. The sky behind it is painted by the page, so this holds only what stands in it.
  * It may spill above its box: that is where the rain comes from.
  */
-export const Scene = memo(function Scene({ look }: { look: SceneLook }) {
+export const Scene = memo(function Scene({ look, lights = 'all' }: { look: SceneLook; lights?: 'none' | 'home' | 'all' }) {
   const id = useId()
-  const { hills, house, leaf, trunk, cloud } = LANDS[skyName(look)]
+  const { hills, house: usual, leaf, trunk, cloud } = LANDS[skyName(look)]
+  // On first launch the lights come on one by one. Everywhere else they follow the time of day.
+  const house = { ...usual, lit: usual.lit && lights !== 'none' }
   const wet = look.sky === 'rain' || look.sky === 'storm'
   const clearDay = look.sky === 'clear' && !look.night
   const clouds = clearDay
@@ -87,7 +89,7 @@ export const Scene = memo(function Scene({ look }: { look: SceneLook }) {
       {NEIGHBORS.map(([x, y, scale]) => (
         <At key={x} x={x} y={y} scale={scale}>
           <path d="M0 12L9 0L30 12V26H0Z" fill={hills[2]} />
-          <path d="M6 15h6v5h-6ZM18 15h6v5h-6Z" fill={house.lit ? LIGHT : hills[0]} />
+          <path d="M6 15h6v5h-6ZM18 15h6v5h-6Z" fill={house.lit && lights === 'all' ? LIGHT : hills[0]} />
         </At>
       ))}
       <path d="M0 386Q90 340 190 368T360 356V486H0Z" fill={hills[2]} />
@@ -95,7 +97,7 @@ export const Scene = memo(function Scene({ look }: { look: SceneLook }) {
       <At x={look.windy ? 34 : 60} y={440} scale={look.windy ? 0.94 : 0.98}>
         <Palm windy={look.windy} leaf={leaf} trunk={trunk} />
       </At>
-      {house.lit && <ellipse cx="208" cy="368" rx="110" ry="70" fill={`url(#${id}g)`} />}
+      {house.lit && <ellipse className="glow" cx="208" cy="368" rx="110" ry="70" fill={`url(#${id}g)`} />}
       <At x={150} y={298} scale={0.96}>
         <House colors={house} />
       </At>

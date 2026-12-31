@@ -75,13 +75,15 @@ for (const theme of ['light', 'dark']) {
 
 // axe cannot judge words over a drawing, so this looks at the real pixels behind them.
 async function worstContrast(page: Page, words: Locator) {
-  const color = await words.evaluate((el) => {
-    const { color } = getComputedStyle(el)
-    el.style.color = 'transparent'
-    return color
+  // Every color used in the words is checked, then all of them are hidden so only the background is left.
+  const colors = await words.evaluate((el) => {
+    const all = [el, ...el.querySelectorAll<HTMLElement>('*')] as HTMLElement[]
+    const used = new Set(all.map((e) => getComputedStyle(e).color))
+    for (const e of all) e.style.color = 'transparent'
+    return [...used]
   })
   const picture = (await words.screenshot()).toString('base64')
-  return page.evaluate(async ({ picture, color }) => {
+  return page.evaluate(async ({ picture, colors }) => {
     const image = new Image()
     image.src = `data:image/png;base64,${picture}`
     await image.decode()
@@ -93,14 +95,14 @@ async function worstContrast(page: Page, words: Locator) {
       const c = rgb[at + i] / 255
       return sum + w * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
     }, 0)
-    const text = light(color.match(/[\d.]+/g)!.map(Number))
+    const texts = colors.map((color) => light(color.match(/[\d.]+/g)!.map(Number)))
     let lowest = 21
     for (let i = 0; i < data.length; i += 4) {
       const behind = light(data, i)
-      lowest = Math.min(lowest, (Math.max(text, behind) + 0.05) / (Math.min(text, behind) + 0.05))
+      for (const text of texts) lowest = Math.min(lowest, (Math.max(text, behind) + 0.05) / (Math.min(text, behind) + 0.05))
     }
     return lowest
-  }, { picture, color })
+  }, { picture, colors })
 }
 
 const SKIES: [name: string, hour: number, rain: number][] = [
@@ -125,6 +127,13 @@ for (const [lang, width] of [['taglish', 360], ['en', 700], ['en', 1280]] as con
     await withSettings(page, { lang, agreed: '' })
     await page.goto('/')
     await expect(page.locator('.silong-art')).toHaveCount(1)
+    await expect(page.locator('.opening')).toHaveCount(0)
+    expect(await worstContrast(page, page.locator('[data-welcome]'))).toBeGreaterThanOrEqual(4.5)
+    await page.locator('.door').nth(lang === 'en' ? 0 : 1).click()
+    await page.waitForTimeout(700)
+    expect(await worstContrast(page, page.locator('[data-welcome]'))).toBeGreaterThanOrEqual(4.5)
+    await page.locator('main form [type="submit"]').click()
+    await page.waitForTimeout(700)
     expect(await worstContrast(page, page.locator('[data-welcome]'))).toBeGreaterThanOrEqual(4.5)
   })
 }

@@ -64,7 +64,17 @@ export function SafeView() {
         </div>
       </div>
       <div id="safe-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'send' ? <CheckInForm /> : <FamilyCircle otherInvite={otherInvite} onInviteDone={() => setOtherInvite(null)} />}
+        {tab === 'send' ? (
+          <CheckInForm
+            onCircle={() => {
+              setTab('circle')
+              // The line that was tapped is gone, so focus goes to where the person now is.
+              tabs.current?.querySelector<HTMLElement>('#tab-circle')?.focus()
+            }}
+          />
+        ) : (
+          <FamilyCircle otherInvite={otherInvite} onInviteDone={() => setOtherInvite(null)} />
+        )}
       </div>
     </>
   )
