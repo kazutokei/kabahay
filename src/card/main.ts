@@ -1,7 +1,7 @@
 import { decodeCheckIn, type CheckIn, type SafetyStatus } from '../lib/checkin-codec'
 import { tc, type CardKey } from '../lib/i18n/card'
 import type { Lang } from '../lib/i18n/core'
-import { ageText, manilaDateTime } from '../lib/time'
+import { ageParts, ageText, manilaDateTime } from '../lib/time'
 
 const HTML_LANG: Record<Lang, string> = { en: 'en', taglish: 'fil', bisaya: 'ceb' }
 const HEADLINE: Record<SafetyStatus, CardKey> = {
@@ -40,11 +40,8 @@ function renderCard(c: CheckIn) {
   head.textContent = t(HEADLINE[c.status], { name: c.name })
 
   const content = el('div', 'body')
-  const now = Date.now()
-
-  if (now - c.at >= DAY) {
-    content.append(el('p', 'warn', t('card.old')))
-  }
+  const warn = el('p', 'warn')
+  content.append(warn)
 
   if (help) {
     const box = el('div', 'rescue')
@@ -64,12 +61,17 @@ function renderCard(c: CheckIn) {
   content.append(dl)
 
   root.replaceChildren(content)
+  const update = () => {
+    const now = Date.now()
+    const ahead = ageParts(c.at, now).unit === 'ahead'
+    warn.hidden = !ahead && now - c.at < DAY
+    warn.textContent = warn.hidden ? '' : t(ahead ? 'card.clock' : 'card.old')
+    document.getElementById('sent-value')!.textContent = sentValue()
+  }
+  update()
 
   if (timer) clearInterval(timer)
-  timer = window.setInterval(() => {
-    const sent = document.getElementById('sent-value')
-    if (sent) sent.textContent = sentValue()
-  }, 60_000)
+  timer = window.setInterval(update, 60_000)
 }
 
 function renderBroken() {

@@ -10,7 +10,7 @@ export async function mockWeather(page: Page, now: number, rain: number[] | 'fai
     const start = Math.floor(now / HOUR) * HOUR + HOUR
     return route.fulfill({
       json: {
-        current: { wind_speed_10m: 18.4 },
+        current: { wind_speed_10m: 18.4, time: Math.floor(now / 900_000) * 900 },
         hourly: {
           time: rain.map((_, i) => (start + i * HOUR) / 1000),
           precipitation: rain,

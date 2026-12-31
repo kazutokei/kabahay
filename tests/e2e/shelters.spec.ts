@@ -112,3 +112,19 @@ test('offline, the list works and the map explains itself', async ({ page, conte
   await expect(cards(page)).toHaveCount(14)
   await expect(page.getByText('The map needs a connection. The list works offline.')).toBeVisible()
 })
+
+test.describe('when the map cannot be downloaded', () => {
+  test.use({ serviceWorkers: 'block' })
+  test('the list stays, the map explains itself, and trying again works', async ({ page }) => {
+    await watchMap(page)
+    await withSettings(page)
+    await page.goto('/shelters/', { waitUntil: 'networkidle' })
+    await page.route('**/_next/static/**', (route) => route.abort())
+    await page.getByRole('button', { name: 'Show map' }).click()
+    await expect(page.getByText('The map needs a connection. The list works offline.')).toBeVisible()
+    await expect(cards(page)).toHaveCount(14)
+    await page.unroute('**/_next/static/**')
+    await page.getByRole('button', { name: 'Show map' }).click()
+    await expect(page.locator('.leaflet-container')).toBeVisible()
+  })
+})

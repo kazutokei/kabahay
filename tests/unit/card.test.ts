@@ -42,9 +42,34 @@ describe('standalone status card', () => {
       at: Date.now() - 26 * 3_600_000,
     })
     const oldDom = new JSDOM(html, { url: `https://silong.example/card.html${oldHash}`, runScripts: 'dangerously' })
-    expect(oldDom.window.document.body.textContent).toContain('Check the date: this is over 24 hours old.')
-    expect(oldDom.window.document.body.textContent).toContain('Silong does not alert rescuers.')
+    expect(oldDom.window.document.getElementById('app')?.textContent).toContain('Check the date: this is over 24 hours old.')
+    expect(oldDom.window.document.getElementById('app')?.textContent).toContain('Silong does not alert rescuers.')
     expect(oldDom.window.document.querySelector('a[href="tel:911"]')).not.toBeNull()
     oldDom.window.close()
+  })
+
+  const open = (at: number, note = '') => {
+    const hash = '#' + encodeCheckIn({ name: 'Ana', place: 'Brgy. Lahug, Cebu City', status: 'safe_home', lang: 'en', at, note })
+    return new JSDOM(html, { url: `https://silong.example/card.html${hash}`, runScripts: 'dangerously' })
+  }
+
+  it('warns when the sender\'s time is in the future, instead of saying "just now"', () => {
+    const dom = open(Date.now() + 8 * 3_600_000)
+    expect(dom.window.document.getElementById('app')?.textContent).toContain('Check the date: a phone clock may be wrong.')
+    expect(dom.window.document.getElementById('app')?.textContent).not.toContain('just now')
+    dom.window.close()
+  })
+
+  it('calls an impossible date a broken link', () => {
+    const dom = open(1e300)
+    expect(dom.window.document.getElementById('headline')?.textContent).toBe('This link is broken')
+    dom.window.close()
+  })
+
+  it('keeps line breaks in the note', () => {
+    const dom = open(Date.now(), 'Line 1\nLine 2')
+    const note = [...dom.window.document.querySelectorAll('dd')].at(-1)!
+    expect(dom.window.getComputedStyle(note).whiteSpace).toBe('pre-wrap')
+    dom.window.close()
   })
 })

@@ -45,6 +45,7 @@ test('says plainly that reports stay here, and where to send a real one', async 
   await page.goto('/reports/')
   await expect(page.getByText('Demo sync. Reports stay on this device.')).toBeVisible()
   await expect(page.getByRole('link', { name: /MapaKalamidad/ })).toHaveAttribute('href', 'https://mapakalamidad.ph/')
+  await expect(cards(page).first()).toBeVisible()
   for (const card of await cards(page).all()) await expect(card).toContainText('Sample')
 })
 
@@ -113,4 +114,33 @@ test('chest-deep floods show 911', async ({ page }) => {
   await page.goto('/reports/')
   const card = cards(page).filter({ hasText: 'Chest-deep or more' })
   await expect(card.getByRole('link', { name: 'Call 911' })).toHaveAttribute('href', 'tel:911')
+})
+
+test('a saved report is confirmed and shown, even if a filter would hide it', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await page.getByRole('radio', { name: 'Power' }).check()
+  await writeReport(page)
+  await expect(page.getByText('Report saved.')).toBeFocused()
+  await expect(mine(page)).toHaveCount(1)
+})
+
+test('two open tabs deliver one report once', async ({ page, context }) => {
+  await withSettings(page)
+  await page.goto('/reports/')
+  await expect(page.getByText('Ready to use offline')).toBeVisible()
+  const other = await context.newPage()
+  await other.goto('/reports/')
+  await context.setOffline(true)
+  await expect(page.getByRole('status', { name: 'Offline' })).toBeVisible()
+  await writeReport(page)
+  await expect(mine(page)).toContainText('Queued: will send when online')
+  await other.reload()
+  await expect(mine(other)).toContainText('Queued: will send when online')
+  await context.setOffline(false)
+  for (const tab of [page, other]) {
+    await tab.reload()
+    await expect(mine(tab)).toContainText('Synced (demo)')
+    await expect(mine(tab)).toHaveCount(1)
+  }
 })

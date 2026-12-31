@@ -82,3 +82,35 @@ test('emergency numbers dial, and Ultra-Lite lists the rain as text', async ({ p
   await expect(page.getByRole('link', { name: /143/ })).toHaveAttribute('href', 'tel:143')
   await expect(page.getByText('3:00 PM: 32 mm')).toBeVisible()
 })
+
+test('a wrong phone clock is pointed out, and the hours stay right', async ({ page }) => {
+  await withSettings(page)
+  await page.clock.install({ time: NOW + 8 * 3_600_000 })
+  await mockWeather(page, NOW, RAIN)
+  await page.goto('/')
+  await expect(page.getByText("This phone's clock looks wrong.")).toBeVisible()
+  await expect(page.getByText('Heaviest: 18 mm in the hour to 3:00 PM')).toBeVisible()
+})
+
+test('coming back to the app gets new weather, and a short forecast says where it ends', async ({ page }) => {
+  await withSettings(page)
+  await page.clock.install({ time: NOW })
+  await mockWeather(page, NOW, RAIN)
+  await page.goto('/')
+  await expect(page.getByText('Orange', { exact: true })).toBeVisible()
+  await page.clock.setSystemTime(NOW + 5 * 3_600_000)
+  await mockWeather(page, NOW + 5 * 3_600_000, [0, 0, 0, 0])
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByText('Below warning level')).toBeVisible()
+  await expect(page.getByText('This forecast ends at 11:00 PM.')).toBeVisible()
+})
+
+test('when storage is full, a go-bag tick says it will not be saved', async ({ page }) => {
+  await withSettings(page)
+  await page.goto('/')
+  await page.getByText('Go-bag').click()
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError') } })
+  await page.getByLabel('Whistle').check()
+  await expect(page.getByText('Your changes will be lost when you close Silong.')).toBeVisible()
+  await expect(page.getByText('1 of 12')).toBeVisible()
+})

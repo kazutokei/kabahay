@@ -4,7 +4,7 @@ import { demoForecast } from '@/lib/demo'
 import { refreshForecast, useForecast } from '@/lib/forecast-store'
 import { useSettings } from '@/lib/settings'
 import { ageText } from '@/lib/time'
-import { isStale, nextHours } from '@/lib/weather'
+import { clockLooksWrong, isStale, nextHours } from '@/lib/weather'
 import { DemoCards, LiveCards } from './AdvisoryCards'
 import { Checklist } from './Checklist'
 import { Hotlines } from './Hotlines'
@@ -20,11 +20,17 @@ export function AlertsView() {
   const hours = forecast ? nextHours(forecast, now) : []
   const waiting = !now || (!demo && !forecast && live.loading)
   const stale = !demo && !!forecast && isStale(forecast, now)
+  const wrongClock = !demo && !!forecast && !waiting && clockLooksWrong(forecast, now)
   const refresh = () => void refreshForecast(barangay, true)
 
   return (
     <div className="grid items-start gap-3 md:grid-cols-[3fr_2fr] md:gap-4">
       <div className="grid min-w-0 gap-3 md:gap-4">
+        {wrongClock && (
+          <Notice>
+            <p className="font-semibold">{t('wx.clock')}</p>
+          </Notice>
+        )}
         {stale && (
           <Notice>
             <p className="font-semibold">{t('wx.stale')}</p>

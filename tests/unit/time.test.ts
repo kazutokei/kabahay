@@ -12,8 +12,9 @@ test('ages', () => {
   expect(ageParts(now - 25 * 60 * MIN, now)).toEqual({ unit: 'day', n: 1 })
 })
 
-test('a phone clock that is ahead or behind never gives a negative age', () => {
-  expect(ageParts(now + 5 * 60 * MIN, now)).toEqual({ unit: 'now', n: 0 })
+test('a time in the future is never called recent, apart from small clock differences', () => {
+  expect(ageParts(now + 4 * MIN, now)).toEqual({ unit: 'now', n: 0 })
+  expect(ageParts(now + 5 * 60 * MIN, now)).toEqual({ unit: 'ahead', n: 0 })
 })
 
 test('times are Philippine time on any phone', () => {

@@ -16,6 +16,7 @@ export function RainChart({ hours, lite, t }: { hours: Hour[]; lite: boolean; t:
         {t('rain.next12')}
       </h2>
       <p className="mt-0.5 text-sm text-muted tabular-nums">{dry ? t('rain.dry') : t('rain.summary', { n: mm(peak), time: manilaTime(peak.endsAt) })}</p>
+      {hours.length < 12 && <p className="text-sm font-semibold">{t('rain.ends', { time: manilaTime(hours[hours.length - 1].endsAt) })}</p>}
       {dry ? null : lite ? (
         <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm tabular-nums">
           {hours.map((h) => (

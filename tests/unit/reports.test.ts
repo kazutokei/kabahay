@@ -96,12 +96,22 @@ describe('sending', () => {
     expect(await records()).toHaveLength(1)
     expect(await mine()).toHaveLength(1)
   })
-  test('two tabs sending at once make no duplicates', async () => {
+  test('two tabs in a browser without locks still make no duplicates', async () => {
     await addReport(flood, now)
     await addReport(flood, now)
     await Promise.all([syncQueue(simulatedServer), syncQueue(simulatedServer)])
     expect(await records()).toHaveLength(2)
     expect(await countQueued()).toBe(0)
+  })
+  test('with locks, a second tab waits and sends nothing twice', async () => {
+    let last: Promise<unknown> = Promise.resolve()
+    const locks = { request: (_name: string, work: () => Promise<unknown>) => (last = last.then(work)) }
+    vi.stubGlobal('navigator', { locks })
+    await addReport(flood, now)
+    await addReport(flood, now)
+    const results = await Promise.all([syncQueue(simulatedServer), syncQueue(simulatedServer)])
+    vi.unstubAllGlobals()
+    expect(results.map((r) => r.sent)).toEqual([2, 0])
   })
   test('a vote made while sending is not lost', async () => {
     const r = await addReport(flood, now)

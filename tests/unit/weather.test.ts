@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, test, vi } from 'vitest'
 import { demoForecast } from '@/lib/demo'
 import { getBarangay } from '@/lib/places'
-import { estimateLevel, isStale, loadForecast, nextHours, parseForecast, rainLevel } from '@/lib/weather'
+import { clockLooksWrong, estimateLevel, isStale, loadForecast, nextHours, parseForecast, rainLevel } from '@/lib/weather'
 
 const HOUR = 3_600_000
 const now = Date.UTC(2026, 11, 31, 6, 15)
@@ -44,6 +44,29 @@ describe('forecast', () => {
     expect(estimateLevel(f, now + 48 * HOUR)).toBeNull()
   })
 
+  test('is unknown when fewer than 3 full hours are left', () => {
+    const last = parseForecast(reply([0, 0, 0, 0, 0, 0]), 'lahug', now)
+    expect(nextHours(last, now)).toHaveLength(3)
+    expect(estimateLevel(last, now)).toBe('none')
+    expect(estimateLevel(last, now + HOUR)).toBeNull()
+  })
+
+  test('a phone clock 8 hours off still shows the right hours, and is reported', () => {
+    const body = { ...reply(rain24), current: { wind_speed_10m: 20, time: now / 1000 } }
+    for (const wrong of [now + 8 * HOUR, now - 8 * HOUR]) {
+      const f = parseForecast(body, 'lahug', wrong)
+      expect(nextHours(f, wrong)[0].endsAt).toBe(topOfHour + HOUR)
+      expect(clockLooksWrong(f, wrong)).toBe(true)
+    }
+    // Open-Meteo rounds its own time down to 15 minutes, so small gaps are normal.
+    expect(clockLooksWrong(parseForecast(body, 'lahug', now + 14 * 60_000), now + 14 * 60_000)).toBe(false)
+  })
+
+  test('a forecast saved in the future means a clock was wrong', () => {
+    expect(clockLooksWrong(f, now)).toBe(false)
+    expect(clockLooksWrong(f, now - HOUR)).toBe(true)
+  })
+
   test('rejects incomplete replies instead of guessing zero', () => {
     for (const bad of [null, {}, { hourly: {} }, reply([1, null, 3]), { ...reply(rain24), current: {} }, { ...reply(rain24), hourly: { ...reply(rain24).hourly, precipitation: [1] } }]) {
       expect(() => parseForecast(bad, 'lahug', now)).toThrow()
@@ -65,6 +88,7 @@ describe('loading', () => {
     const url = new URL(fetchFn.mock.calls[0][0])
     expect(url.origin).toBe('https://api.open-meteo.com')
     expect(url.searchParams.get('latitude')).toBe('10.3309')
+    expect(url.searchParams.get('forecast_days')).toBe('3')
     const saved = await loadForecast(lahug, now + HOUR, vi.fn().mockRejectedValue(new TypeError('offline')))
     expect(saved.source).toBe('saved')
     expect(saved.forecast?.fetchedAt).toBe(now)

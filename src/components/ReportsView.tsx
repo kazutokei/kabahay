@@ -17,6 +17,7 @@ export function ReportsView() {
   const { reports, votes, status } = useReports()
   const now = useNow()
   const [writing, setWriting] = useState(false)
+  const [saved, setSaved] = useState(false)
   const [barangayId, setBarangayId] = useState('')
   const [category, setCategory] = useState<Category | ''>('')
 
@@ -25,7 +26,18 @@ export function ReportsView() {
   const older = shown.filter((r) => freshness(r, now) === 'older')
   const card = (r: Report) => <ReportCard key={r.id} r={r} mine={votes.get(r.id)} now={now} t={t} />
 
-  if (writing) return <ReportForm onDone={() => setWriting(false)} />
+  const clearFilters = () => {
+    setBarangayId('')
+    setCategory('')
+  }
+  const done = (wasSaved: boolean) => {
+    // A filter must not hide the report the person just wrote.
+    if (wasSaved) clearFilters()
+    setSaved(wasSaved)
+    setWriting(false)
+  }
+
+  if (writing) return <ReportForm onDone={done} />
   return (
     <>
       <Notice>
@@ -46,6 +58,12 @@ export function ReportsView() {
       {status === 'blocked' && (
         <p role="alert" className="card error">
           {t('report.loadFailed')}
+        </p>
+      )}
+
+      {saved && (
+        <p ref={(el) => el?.focus()} tabIndex={-1} role="status" className="card font-semibold">
+          {t('report.saved')}
         </p>
       )}
 
@@ -84,10 +102,7 @@ export function ReportsView() {
           <button
             type="button"
             className="btn btn-outline"
-            onClick={() => {
-              setBarangayId('')
-              setCategory('')
-            }}
+            onClick={clearFilters}
           >
             {t('filter.clear')}
           </button>

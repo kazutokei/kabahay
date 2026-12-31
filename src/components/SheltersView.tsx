@@ -1,6 +1,5 @@
 'use client'
 import { LocateFixed, Map, SlidersHorizontal } from 'lucide-react'
-import dynamic from 'next/dynamic'
 import { useCallback, useMemo, useState } from 'react'
 import { useConnection } from '@/lib/connection'
 import { CITIES, placeName, type LatLng } from '@/lib/places'
@@ -10,7 +9,7 @@ import { Chips } from './Chips'
 import { Notice } from './Notice'
 import { ShelterCard } from './ShelterCard'
 
-const ShelterMap = dynamic(() => import('./ShelterMap'), { ssr: false })
+type MapComponent = typeof import('./ShelterMap').default
 const NEARBY_KM = 30
 
 export function SheltersView() {
@@ -19,6 +18,8 @@ export function SheltersView() {
   const [filters, setFilters] = useState<ShelterFilters>({})
   const [gps, setGps] = useState<LatLng | null>(null)
   const [gpsState, setGpsState] = useState<'idle' | 'asking' | 'failed'>('idle')
+  const [ShelterMap, setShelterMap] = useState<MapComponent | null>(null)
+  const [mapFailed, setMapFailed] = useState(false)
   const [showMap, setShowMap] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
 
@@ -43,6 +44,19 @@ export function SheltersView() {
       failed,
       { timeout: 15_000, maximumAge: 300_000 },
     )
+  }
+  const toggleMap = async () => {
+    setMapFailed(false)
+    if (showMap) return setShowMap(false)
+    try {
+      if (!ShelterMap) {
+        const loaded = await import('./ShelterMap')
+        setShelterMap(() => loaded.default)
+      }
+      setShowMap(true)
+    } catch {
+      setMapFailed(true)
+    }
   }
   const toggleAmenity = (a: (typeof AMENITIES)[number], on: boolean) =>
     setFilters((f) => ({ ...f, amenities: [...(f.amenities ?? []).filter((x) => x !== a), ...(on ? [a] : [])] }))
@@ -95,14 +109,14 @@ export function SheltersView() {
             )}
           </button>
           {!settings.lite && !offline && (
-            <button type="button" className="btn btn-outline" aria-expanded={showMap} onClick={() => setShowMap(!showMap)}>
+            <button type="button" className="btn btn-outline" aria-expanded={showMap} onClick={() => void toggleMap()}>
               <Map size={18} aria-hidden="true" />
               {t(showMap ? 'shelter.mapHide' : 'shelter.mapShow')}
             </button>
           )}
         </div>
       </div>
-      {!settings.lite && offline && <p className="px-1 text-sm text-muted">{t('shelter.mapOffline')}</p>}
+      {!settings.lite && (offline || mapFailed) && <p className="px-1 text-sm text-muted">{t('shelter.mapOffline')}</p>}
 
       <section id="filters" aria-label={t('filter.title')} hidden={!showFilters} className="card">
         <div className="grid gap-4">
@@ -141,7 +155,7 @@ export function SheltersView() {
         </div>
       </section>
 
-      {showMap && !settings.lite && !offline && (
+      {showMap && ShelterMap && !settings.lite && !offline && (
         <ShelterMap shelters={found} from={barangay} label={t('shelter.mapLabel')} describe={describe} />
       )}
 

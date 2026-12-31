@@ -2,12 +2,16 @@ import type { CardKey } from './i18n/card'
 import type { Params } from './i18n/core'
 
 export interface Age {
-  unit: 'now' | 'min' | 'hour' | 'day'
+  unit: 'ahead' | 'now' | 'min' | 'hour' | 'day'
   n: number
 }
 
+/** Phone clocks rarely agree exactly. Further ahead than this, one of them is wrong. */
+export const CLOCK_SLACK = 5 * 60_000
+
 export function ageParts(then: number, now: number): Age {
   const minutes = Math.floor((now - then) / 60_000)
+  if (then - now > CLOCK_SLACK) return { unit: 'ahead', n: 0 }
   if (minutes < 1) return { unit: 'now', n: 0 }
   if (minutes < 60) return { unit: 'min', n: minutes }
   const hours = Math.floor(minutes / 60)

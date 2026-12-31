@@ -11,7 +11,7 @@ import { Notice } from './Notice'
 
 const ACCESS = { all: 'bg-panel text-fg', no_light: 'bg-alert-orange text-[#0b0b0c]', none: 'bg-alert-red text-white' }
 
-export function ReportForm({ onDone }: { onDone(): void }) {
+export function ReportForm({ onDone }: { onDone(saved: boolean): void }) {
   const { settings, t } = useSettings()
   const [report, setReport] = useState<NewReport>({ barangayId: settings.barangayId, category: 'flood', location: '', summary: '' })
   const [errors, setErrors] = useState<ReportErrors>({})
@@ -37,7 +37,7 @@ export function ReportForm({ onDone }: { onDone(): void }) {
     setSaving(true)
     try {
       await saveReport(report)
-      onDone()
+      onDone(true)
     } catch {
       setFailed(true)
       setSaving(false)
@@ -148,7 +148,7 @@ export function ReportForm({ onDone }: { onDone(): void }) {
         {failed && t('report.saveFailed')}
       </p>
       <div className="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" className="btn btn-outline" onClick={onDone}>
+        <button type="button" className="btn btn-outline" onClick={() => onDone(false)}>
           {t('report.cancel')}
         </button>
         <button type="submit" className="btn btn-main" disabled={saving}>

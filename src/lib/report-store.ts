@@ -3,6 +3,7 @@ import { recheck } from './connection'
 import { simulatedServer } from './report-server'
 import { addReport, countQueued, listReports, myVotes, vote, type NewReport, type Report, type Vote } from './reports'
 import { retryDelayMs, syncQueue } from './sync'
+import { markSaveFailed } from './storage-health'
 
 interface State {
   reports: Report[]
@@ -54,7 +55,7 @@ export async function saveReport(r: NewReport) {
 }
 
 export async function castVote(id: string, v: Vote) {
-  await vote(id, v, Date.now()).catch(() => {})
+  await vote(id, v, Date.now()).catch(markSaveFailed)
   await refresh()
 }
 

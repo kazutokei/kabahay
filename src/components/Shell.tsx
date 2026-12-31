@@ -6,12 +6,14 @@ import { useKeepForecast } from '@/lib/forecast-store'
 import { htmlLang } from '@/lib/i18n'
 import { useKeepReports } from '@/lib/report-store'
 import { shouldOfferBisaya, useSettings } from '@/lib/settings'
+import { useSaveFailed } from '@/lib/storage-health'
 import { Header } from './Header'
 import { NavBar } from './NavBar'
 import { SettingsPanel } from './SettingsPanel'
 
 export function Shell({ children }: { children: ReactNode }) {
   const { settings, canSave, update, t, barangay } = useSettings()
+  const saveFailed = useSaveFailed()
   const path = usePathname()
   const [openPath, setOpenPath] = useState<string | null>(null)
   const open = openPath === path
@@ -47,7 +49,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {open && <SettingsPanel onClose={() => setOpenPath(null)} />}
       <NavBar />
       <main className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-4 pb-28 md:gap-4 md:pt-6 md:pb-12">
-        {!canSave && <p className="card error">{t('settings.cannotSave')}</p>}
+        {(!canSave || saveFailed) && <p role="alert" className="card error">{t('settings.cannotSave')}</p>}
         {shouldOfferBisaya(settings) && (
           <section className="card">
             <h2 className="h2">{t('offer.title')}</h2>

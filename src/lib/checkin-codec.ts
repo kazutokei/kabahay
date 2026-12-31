@@ -61,7 +61,7 @@ export function decodeCheckIn(hash: string): CheckIn | null {
   if (typeof name !== 'string' || !name.trim() || name.length > CHECKIN_LIMITS.name) return null
   if (typeof place !== 'string' || !place.trim() || place.length > CHECKIN_LIMITS.place) return null
   if (typeof status !== 'string' || !(SAFETY_STATUSES as readonly string[]).includes(status)) return null
-  if (typeof at !== 'number' || !Number.isFinite(at) || at <= 0) return null
+  if (typeof at !== 'number' || at <= 0 || !(at <= 8.64e15)) return null
   if (typeof lang !== 'string' || !(LANGS as readonly string[]).includes(lang)) return null
   if (battery !== null && (typeof battery !== 'number' || !Number.isInteger(battery) || battery < 0 || battery > 100)) return null
   if (typeof note !== 'string' || note.length > CHECKIN_LIMITS.note) return null

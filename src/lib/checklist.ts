@@ -1,10 +1,12 @@
 import { useMemo, useSyncExternalStore } from 'react'
+import { markSaveFailed } from './storage-health'
 
 export const BAG = ['water', 'food', 'light', 'firstaid', 'power', 'ids', 'cash', 'whistle', 'clothes', 'hygiene', 'family', 'contacts'] as const
 export type BagItem = (typeof BAG)[number]
 
 const KEY = 'silong.checklist.v1'
 let raw: string | undefined
+let saved = true
 const listeners = new Set<() => void>()
 
 const read = () => {
@@ -25,15 +27,28 @@ export function parseChecklist(text: string): BagItem[] {
   }
 }
 
-function toggle(item: BagItem, on: boolean) {
-  const rest = parseChecklist(get()).filter((i) => i !== item)
+export const getDone = () => parseChecklist(get())
+
+export function toggle(item: BagItem, on: boolean) {
+  // Another tab may have changed the list since it was last read here.
+  const rest = parseChecklist(saved ? read() : get()).filter((i) => i !== item)
   raw = JSON.stringify(on ? [...rest, item] : rest)
   try {
     localStorage.setItem(KEY, raw)
+    saved = true
   } catch {
-    // Shell already warns that changes will not be saved.
+    saved = false
+    markSaveFailed()
   }
   listeners.forEach((fn) => fn())
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY) return
+    raw = undefined
+    listeners.forEach((fn) => fn())
+  })
 }
 
 const subscribe = (fn: () => void) => {
