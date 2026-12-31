@@ -39,7 +39,7 @@ async function startCircle(page: Page) {
 }
 const share = (page: Page) => page.getByRole('button', { name: 'Share my location' })
 const stop = (page: Page) => page.getByRole('button', { name: 'Stop sharing' })
-const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('silong.circle.v1') ?? 'null'))
+const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('kabahay.circle.v1') ?? 'null'))
 
 test('nothing is sent until the person says how they are and taps Share', async ({ page }) => {
   const relay = await fakeRelay(page)

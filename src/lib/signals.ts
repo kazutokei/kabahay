@@ -2,8 +2,8 @@ import { useEffect, useSyncExternalStore } from 'react'
 import type { Barangay } from './places'
 
 export const PAGASA_URL = 'https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin'
-export const SIGNALS_URL = process.env.NEXT_PUBLIC_SIGNALS_URL || 'https://kazutokei.github.io/silong/signals.json'
-const STORAGE_KEY = 'silong.signals.v1'
+export const SIGNALS_URL = process.env.NEXT_PUBLIC_SIGNALS_URL || 'https://kazutokei.github.io/kabahay/signals.json'
+const STORAGE_KEY = 'kabahay.signals.v1'
 const MAX_AGE_MS = 6 * 3_600_000 // 6 hours: PAGASA updates roughly every 3 hours during a storm.
 
 export interface SignalAreaGroup {

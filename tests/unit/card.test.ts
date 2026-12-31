@@ -23,14 +23,14 @@ describe('standalone status card', () => {
       lang: 'en',
       at: Date.now() - 60_000,
     })
-    const dom = new JSDOM(html, { url: `https://silong.example/card.html${hash}`, runScripts: 'dangerously' })
+    const dom = new JSDOM(html, { url: `https://kabahay.example/card.html${hash}`, runScripts: 'dangerously' })
     expect(dom.window.document.querySelector('img')).toBeNull()
     expect(dom.window.document.getElementById('headline')?.textContent).toContain('<img src=x onerror=alert(1)>')
     dom.window.close()
   })
 
   it('shows a clear message for broken links and flags cards over 24 hours old', () => {
-    const broken = new JSDOM(html, { url: 'https://silong.example/card.html#1.cut', runScripts: 'dangerously' })
+    const broken = new JSDOM(html, { url: 'https://kabahay.example/card.html#1.cut', runScripts: 'dangerously' })
     expect(broken.window.document.getElementById('headline')?.textContent).toBe('This link is broken')
     broken.window.close()
 
@@ -41,7 +41,7 @@ describe('standalone status card', () => {
       lang: 'en',
       at: Date.now() - 26 * 3_600_000,
     })
-    const oldDom = new JSDOM(html, { url: `https://silong.example/card.html${oldHash}`, runScripts: 'dangerously' })
+    const oldDom = new JSDOM(html, { url: `https://kabahay.example/card.html${oldHash}`, runScripts: 'dangerously' })
     expect(oldDom.window.document.getElementById('app')?.textContent).toContain('Check the date: this is over 24 hours old.')
     expect(oldDom.window.document.getElementById('app')?.textContent).toContain('KaBahay does not alert rescuers.')
     expect(oldDom.window.document.querySelector('a[href="tel:911"]')).not.toBeNull()
@@ -50,7 +50,7 @@ describe('standalone status card', () => {
 
   const open = (at: number, note = '') => {
     const hash = '#' + encodeCheckIn({ name: 'Ana', place: 'Brgy. Lahug, Cebu City', status: 'safe_home', lang: 'en', at, note })
-    return new JSDOM(html, { url: `https://silong.example/card.html${hash}`, runScripts: 'dangerously' })
+    return new JSDOM(html, { url: `https://kabahay.example/card.html${hash}`, runScripts: 'dangerously' })
   }
 
   it('warns when the sender\'s time is in the future, instead of saying "just now"', () => {

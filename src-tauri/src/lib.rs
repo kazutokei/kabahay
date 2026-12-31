@@ -4,8 +4,8 @@ use tauri::{
 };
 use tauri_plugin_opener::OpenerExt;
 
-/// Links that leave Silong: phone calls, texts, and other websites.
-/// Silong's own pages use `tauri.localhost`, or `localhost` during development.
+/// Links that leave KaBahay: phone calls, texts, and other websites.
+/// KaBahay's own pages use `tauri.localhost`, or `localhost` during development.
 fn leaves_app(url: &Url) -> bool {
   match url.scheme() {
     "tel" | "sms" | "mailto" => true,
@@ -39,7 +39,7 @@ pub fn run() {
     .plugin(tauri_plugin_opener::init())
     .plugin(outside_links())
     .run(tauri::generate_context!())
-    .expect("error while running Silong");
+    .expect("error while running KaBahay");
 }
 
 #[cfg(test)]

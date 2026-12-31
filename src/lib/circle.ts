@@ -3,8 +3,8 @@ import type { SafetyStatus } from './checkin'
 import { decryptCirclePayload, encryptCirclePayload, generateCircleKey, randomToken } from './circle-crypto'
 
 export const CIRCLE_API = (process.env.NEXT_PUBLIC_CIRCLE_API ?? 'https://kabahay-circle-relay.chavo-kentjohn.workers.dev').replace(/\/+$/, '')
-const STATE_KEY = 'silong.circle.v1'
-const LOCAL_RELAY_KEY = 'silong.circle.relay.v1'
+const STATE_KEY = 'kabahay.circle.v1'
+const LOCAL_RELAY_KEY = 'kabahay.circle.relay.v1'
 const HOUR = 3_600_000
 /** The relay forgets every update after this long. */
 export const MAX_HOURS = 72

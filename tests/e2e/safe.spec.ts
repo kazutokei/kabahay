@@ -117,7 +117,7 @@ test('nothing is chosen at first, so nobody sends the wrong thing by accident', 
 
 test('two taps are enough once the name is known, and it can be changed', async ({ page }) => {
   await withSettings(page)
-  await page.addInitScript(() => localStorage.setItem('silong.name.v1', 'Kent'))
+  await page.addInitScript(() => localStorage.setItem('kabahay.name.v1', 'Kent'))
   await page.goto('/safe/')
   await expect(page.getByLabel('Your name')).toHaveCount(0)
   await page.getByRole('radio', { name: 'Safe at home' }).check()

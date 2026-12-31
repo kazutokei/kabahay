@@ -19,7 +19,7 @@ describe('My Circle E2E crypto', () => {
   test('parses invite URLs and direct codes, and rejects malformed invites', () => {
     const circleId = randomToken(18)
     const key = generateCircleKey()
-    const url = formatInviteLink('https://silong.app', circleId, key)
+    const url = formatInviteLink('https://your-site.example', circleId, key)
     const code = formatInviteCode(circleId, key)
 
     expect(parseCircleInvite(url)).toEqual({ circleId, secretKey: key })

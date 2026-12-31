@@ -38,7 +38,7 @@ async function refresh() {
 let attempt = 0
 let timer: ReturnType<typeof setTimeout> | undefined
 
-/** Sends waiting reports. Retries later only while something is waiting and Silong is on screen. */
+/** Sends waiting reports. Retries later only while something is waiting and KaBahay is on screen. */
 export async function sendQueued(): Promise<void> {
   clearTimeout(timer)
   if (state.queued === 0) return

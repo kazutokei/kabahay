@@ -48,7 +48,7 @@ export default function Page() {
       <Part title="Changes and governing law" short="Philippine law applies.">
         <p>
           If these terms change in a way that matters, KaBahay will ask you to agree again. Philippine law applies. Ask questions on the{' '}
-          <a href="https://github.com/kazutokei/silong/issues" target="_blank" rel="noreferrer">
+          <a href="https://github.com/kazutokei/kabahay/issues" target="_blank" rel="noreferrer">
             project page
           </a>
           .

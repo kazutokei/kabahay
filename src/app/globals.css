@@ -253,9 +253,9 @@
     transition: fill 500ms ease-out;
   }
   .welcome .glow {
-    animation: silong-glow 900ms ease-out both;
+    animation: kabahay-glow 900ms ease-out both;
   }
-  @keyframes silong-glow {
+  @keyframes kabahay-glow {
     from {
       opacity: 0;
     }
@@ -801,7 +801,7 @@
   }
 
   /* Smooth Apple-like reveal for disclosures, drawers, and panels (GPU-only: no layout/height clipping). */
-  @keyframes silong-reveal {
+  @keyframes kabahay-reveal {
     from {
       opacity: 0.85;
       transform: translateY(-6px);
@@ -812,7 +812,7 @@
     }
   }
   .reveal {
-    animation: silong-reveal var(--t-mid) var(--ease) both;
+    animation: kabahay-reveal var(--t-mid) var(--ease) both;
   }
 
   /* Floating menu popover (dropdowns). */
@@ -876,7 +876,7 @@
   }
 
   /* Calm entrance for dialogs/steps (Tour, ReportForm steps). */
-  @keyframes silong-rise {
+  @keyframes kabahay-rise {
     from {
       opacity: 0;
       transform: translateY(6px);
@@ -887,7 +887,7 @@
     }
   }
   .enter {
-    animation: silong-rise var(--t-mid) var(--ease) both;
+    animation: kabahay-rise var(--t-mid) var(--ease) both;
   }
 
   /* Smooth water level rise/fall on the flood gauge. */

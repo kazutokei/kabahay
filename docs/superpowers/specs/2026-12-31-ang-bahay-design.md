@@ -1,6 +1,6 @@
-# Silong redesign: Ang Bahay
+# KaBahay redesign: Ang Bahay
 
-Status: approved 2026-12-31. Changes how Silong looks and how its screens are arranged. It replaces the **Brand** and layout parts of [the first design](2026-12-31-silong-design.md). Every safety, honesty, offline and data rule there still applies.
+Status: approved 2026-12-31. Changes how KaBahay looks and how its screens are arranged. It replaces the **Brand** and layout parts of [the first design](2026-12-31-kabahay-design.md). Every safety, honesty, offline and data rule there still applies.
 
 Mockups: [open the page](../../design/ang-bahay.html), or see the pictures below. Where the mockups and this document differ, this document wins.
 
@@ -14,7 +14,7 @@ The user found the current app generic and too full of text. They want it simple
 ## Goals
 
 - **Understood at a glance.** Each tab opens with one short message and one picture.
-- **Recognizably Silong.** The house under the logo's roof is the thing people remember.
+- **Recognizably KaBahay.** The house under the logo's roof is the thing people remember.
 - **Calm and credible.** It should look like a tool people trust in an emergency.
 - **Fewer words up front.** Details are one tap or a short scroll away, never deleted.
 
@@ -147,7 +147,7 @@ The mockup shows four depths. **The app keeps all seven official MMDA depths.** 
 - The first time, it asks for a name in place, then remembers it.
 - Place is filled in from the chosen barangay and shown as one line that can be changed.
 - Battery and note sit under "Add more".
-- For "I need help", **Call 911** becomes the main button. "Make a message for family" sits below it, with the line that Silong does not alert rescuers.
+- For "I need help", **Call 911** becomes the main button. "Make a message for family" sits below it, with the line that KaBahay does not alert rescuers.
 - The separate status card page takes the new colors and stays under 20 KB.
 
 ## First launch and guide

@@ -27,4 +27,4 @@ npx wrangler d1 execute silong-circle --remote --file=./schema.sql
 npx wrangler deploy
 ```
 
-3. Set `NEXT_PUBLIC_CIRCLE_API=https://silong-circle-relay.<your-subdomain>.workers.dev` when building Silong (and tighten `ALLOWED_ORIGINS` in `wrangler.toml` to your production domain + `tauri://localhost`).
+3. Set `NEXT_PUBLIC_CIRCLE_API=https://kabahay-circle-relay.<your-subdomain>.workers.dev` when building KaBahay (and tighten `ALLOWED_ORIGINS` in `wrangler.toml` to your production domain + `tauri://localhost`).

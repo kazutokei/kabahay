@@ -1,17 +1,17 @@
 /**
  * Fetches PAGASA's public CAP XML alert feed and Severe Weather Bulletin page,
  * extracts active Tropical Cyclone Wind Signals (TCWS 1-5), and writes a small
- * static JSON file for Silong.
+ * static JSON file for KaBahay.
  *
  * Safety rule: if PAGASA cannot be reached or parsed cleanly, `ok` is false so
- * Silong never falsely displays "No signal".
+ * KaBahay never falsely displays "No signal".
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const CAP_FEED_URL = 'https://publicalert.pagasa.dost.gov.ph/feeds/'
 const BULLETIN_PAGE_URL = 'https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin'
-const USER_AGENT = 'Silong-PAGASA-Signals/1.0 (+https://github.com/kazutokei/silong)'
+const USER_AGENT = 'KaBahay-PAGASA-Signals/1.0 (+https://github.com/kazutokei/kabahay)'
 
 async function fetchText(url, timeoutMs = 15_000) {
   const res = await fetch(url, {

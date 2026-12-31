@@ -5,7 +5,7 @@ export const LIGHT = '#ffcf70'
 /** Every drawing is decoration: whatever it shows is also written in words beside it. */
 export function Drawing({ children, className = '', ...props }: SVGProps<SVGSVGElement>) {
   return (
-    <svg {...props} className={`silong-art ${className}`} aria-hidden="true" focusable="false">
+    <svg {...props} className={`kabahay-art ${className}`} aria-hidden="true" focusable="false">
       {children}
     </svg>
   )

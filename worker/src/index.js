@@ -1,5 +1,5 @@
 /**
- * Silong Family Circle — Hardened E2E-Encrypted Relay (Cloudflare Worker + D1)
+ * KaBahay Family Circle — Hardened E2E-Encrypted Relay (Cloudflare Worker + D1)
  *
  * Security & abuse controls:
  * - Zero-knowledge storage: only stores opaque AES-GCM ciphertext (iv.ciphertext).

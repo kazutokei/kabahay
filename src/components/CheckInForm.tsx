@@ -24,7 +24,7 @@ import { Disclosure } from './Disclosure'
 import { Field } from './Field'
 import { Notice } from './Notice'
 
-const NAME_KEY = 'silong.name.v1'
+const NAME_KEY = 'kabahay.name.v1'
 const HEADLINE: Record<SafetyStatus, CardKey> = {
   safe_home: 'card.safeHome',
   safe_elsewhere: 'card.safeAway',

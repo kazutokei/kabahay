@@ -30,7 +30,7 @@ async function sendAll(server: ReportServer): Promise<SyncResult> {
 /** Sends everything waiting. Only one tab sends at a time where the browser supports locks. */
 export async function syncQueue(server: ReportServer): Promise<SyncResult> {
   const locks = typeof navigator === 'undefined' ? undefined : navigator.locks
-  return locks ? locks.request('silong-sync', () => sendAll(server)) : sendAll(server)
+  return locks ? locks.request('kabahay-sync', () => sendAll(server)) : sendAll(server)
 }
 
 const DELAYS = [5_000, 15_000, 60_000, 300_000]

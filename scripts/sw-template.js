@@ -1,7 +1,7 @@
-/* Silong service worker. scripts/build-sw.mjs fills in VERSION and FILES. */
+/* KaBahay service worker. scripts/build-sw.mjs fills in VERSION and FILES. */
 const VERSION = '__VERSION__'
 const FILES = __FILES__
-const CACHE = `silong-${VERSION}`
+const CACHE = `kabahay-${VERSION}`
 
 // Download everything the app needs. If one file fails, the install fails and is retried later.
 // It then waits: a new version takes over when a page says it is safe, or once every page is closed. Never mid-form.
@@ -19,7 +19,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('silong-') && key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('kabahay-') && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   )
 })

@@ -16,8 +16,8 @@ export function Checklist({ t }: { t: T }) {
 
   useEffect(() => {
     const onOpen = () => setOpen(true)
-    window.addEventListener('silong:open-bag', onOpen)
-    return () => window.removeEventListener('silong:open-bag', onOpen)
+    window.addEventListener('kabahay:open-bag', onOpen)
+    return () => window.removeEventListener('kabahay:open-bag', onOpen)
   }, [])
 
   return (

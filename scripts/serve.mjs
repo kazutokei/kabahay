@@ -33,4 +33,4 @@ createServer((req, res) => {
   const body = createReadStream(file).on('error', () => res.destroy())
   if (zip) body.pipe(createGzip()).pipe(res)
   else body.pipe(res)
-}).listen(PORT, () => console.log(`Silong is at http://localhost:${PORT}`))
+}).listen(PORT, () => console.log(`KaBahay is at http://localhost:${PORT}`))

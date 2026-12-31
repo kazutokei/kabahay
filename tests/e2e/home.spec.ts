@@ -101,10 +101,10 @@ test('the first screen fits a short phone', async ({ page }) => {
     await page.clock.install({ time: NOW })
     await mockWeather(page, NOW, rain)
     await page.goto('/privacy/')
-    await page.evaluate((s) => localStorage.setItem('silong.settings.v1', JSON.stringify(s)), { ...DEFAULTS, lang, mode })
+    await page.evaluate((s) => localStorage.setItem('kabahay.settings.v1', JSON.stringify(s)), { ...DEFAULTS, lang, mode })
     await page.goto('/')
     await expect(page.locator('[data-tour="conn"]')).toBeVisible()
-    await expect(page.locator('.silong-art')).toHaveCount(1)
+    await expect(page.locator('.kabahay-art')).toHaveCount(1)
     const tabs = (await page.getByRole('navigation').boundingBox())!.y
     for (const el of [headline(page), page.locator('dl')]) {
       const box = (await el.boundingBox())!

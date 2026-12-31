@@ -1,10 +1,10 @@
-# Silong: Design
+# KaBahay: Design
 
 Status: approved 2026-12-31. Source: `SILONG_HANDOFF.md`, amended by the conversation of 2026-12-31. Where the two differ, this document wins.
 
 ## Intent
 
-Silong ("shelter / take cover") is an offline-first web app for typhoon readiness in Philippine barangays: alerts, evacuation centers, flood and outage reports, and "I'm Safe" check-ins. It must stay useful on a congested 2G/3G connection and a dying battery.
+KaBahay (first called Silong) is an offline-first web app for typhoon readiness in Philippine barangays: alerts, evacuation centers, flood and outage reports, and "I'm Safe" check-ins. It must stay useful on a congested 2G/3G connection and a dying battery.
 
 It is a portfolio piece (stated in the handoff), built carefully enough that nobody would be harmed by mistaking it for a live service.
 
@@ -59,7 +59,7 @@ These are builder calls, not user decisions.
 
 The user asked for branding that feels modern, local, simple and effective. Direction: Bubong (roof), with a black dark mode. Mockups: https://claude.ai/artifact/KYC4UNVReokcXrvXADKDWP ("Bubong, refined").
 
-- **Name:** Silong, kept by the user knowing that an unrelated school project for Batangas City (`Ronjae-Calvin1/SILONG`) shares it. Pair it with the tagline "Typhoon help that works offline" in the page title, README and link previews. The README says the two are unrelated. Suggested host name: `silong-offline`.
+- **Name:** KaBahay. It was first called Silong, which an unrelated school project for Batangas City (`Ronjae-Calvin1/SILONG`) also uses. Pair it with the tagline "Typhoon help that works offline" in the page title, README and link previews. The README says the two are unrelated.
 - **Logo:** an uneven roof line over one dot, a person under shelter. It must work in one color and at small icon sizes.
 - **Local detail:** the wavy edge of a corrugated *yero* roof, used only under the header and the I'm Safe panel. No other decoration. Drawn in SVG or CSS, never an image download, and dropped in Ultra-Lite.
 - **Colors:** Signal blue `#0B47C2`, Yero blue `#093A9F`, Night blue `#8DB4FF` (dark-mode actions), Night `#09090B`, Ink `#0B1220`, white.
@@ -152,12 +152,12 @@ In version 1, delivery goes to a simulated server on the same device. The page s
 - Name, barangay, status (Safe at Home, At Evacuation Center, Need Assistance), optional battery and optional note of up to 120 characters. Battery fills automatically where supported and can be typed everywhere.
 - Copies a message in the selected language. The note stays exactly as typed. If copying fails, the text is shown selected.
 
-> [SILONG] Si Kent LUWAS, naa sa balay sa Brgy. Lahug, Cebu City (Batt: 42%, 2:15 PM). Walay kuryente, naay tubig.
+> [KABAHAY] Si Kent LUWAS, naa sa balay sa Brgy. Lahug, Cebu City (Batt: 42%, 2:15 PM). Walay kuryente, naay tubig.
 
 - The share link opens a standalone page (`/card.html#...`) with no framework, under 20 KB in total. Data after `#` is not sent to the server. Tell users that anyone with the link can read it.
 - The link includes a format version, language and creation time. The card shows the date and age prominently, treats all content as plain text, and gives a clear message for broken links.
 - Creating the message and link works offline. Opening a link for the first time needs a connection.
-- "Need Assistance" states that Silong does not alert rescuers and shows a 911 call button.
+- "Need Assistance" states that KaBahay does not alert rescuers and shows a 911 call button.
 
 ## Sample places
 
@@ -177,7 +177,7 @@ Tumana and Malanday (Marikina), Santolan (Pasig), Bagong Silangan (Quezon City),
 
 ## Android app
 
-Tauri 2 wraps the same `out/` files. App ID `io.github.kazutokei.silong`, which cannot change once published.
+Tauri 2 wraps the same `out/` files. App ID `io.github.kazutokei.kabahay`, which cannot change once published.
 
 - Phone calls and outside links are handed to Android in Rust, because plain `tel:` links do nothing in a web view.
 - The connection check asks Open-Meteo for Manila weather. The app's own files always answer, so they prove nothing.

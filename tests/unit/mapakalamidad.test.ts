@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { cmToFloodDepth, parseMapaKalamidad } from '@/lib/mapakalamidad'
 
 describe('MapaKalamidad parser', () => {
-  test('maps centimeter flood depths to Silong MMDA levels', () => {
+  test('maps centimeter flood depths to KaBahay MMDA levels', () => {
     expect(cmToFloodDepth(15)).toBe('gutter')
     expect(cmToFloodDepth(25)).toBe('half_knee')
     expect(cmToFloodDepth(35)).toBe('half_tire')
@@ -31,7 +31,7 @@ describe('MapaKalamidad parser', () => {
             },
           },
           {
-            // Far outside any Silong barangay (> 2 km away)
+            // Far outside any KaBahay barangay (> 2 km away)
             type: 'Feature',
             geometry: { type: 'Point', coordinates: [125.6, 7.1] },
             properties: {

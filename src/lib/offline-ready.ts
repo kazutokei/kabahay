@@ -23,7 +23,7 @@ function switchVersion(registration: ServiceWorkerRegistration) {
   registration.addEventListener('updatefound', () => registration.installing?.addEventListener('statechange', offer))
 }
 
-/** Registers the service worker and reports when Silong can open offline. The app already holds every file. */
+/** Registers the service worker and reports when KaBahay can open offline. The app already holds every file. */
 function subscribe(fn: () => void) {
   if (isApp()) return () => {}
   if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return () => {}

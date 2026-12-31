@@ -11,11 +11,11 @@ const server = spawn(process.execPath, ['scripts/serve.mjs'], { env: { ...proces
 await new Promise((ready) => server.stdout.once('data', ready))
 const browser = await chromium.launch()
 
-/** Bytes sent by Silong's own server on a first visit, gzip applied, before the offline download. */
+/** Bytes sent by KaBahay's own server on a first visit, gzip applied, before the offline download. */
 async function firstLoad(path, lite) {
   const context = await browser.newContext({ serviceWorkers: 'block' })
   await context.route((url) => url.port !== PORT, (route) => route.abort())
-  await context.addInitScript((s) => localStorage.setItem('silong.settings.v1', JSON.stringify(s)), {
+  await context.addInitScript((s) => localStorage.setItem('kabahay.settings.v1', JSON.stringify(s)), {
     barangayId: 'tumana', barangayChosen: true, lang: 'en', lite, theme: 'light', mode: 'live', bisayaOffered: true, agreed: '2026-12-31', tourDone: true,
   })
   const page = await context.newPage()

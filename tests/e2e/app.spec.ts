@@ -19,7 +19,7 @@ test('shows offline when the internet does not answer, even though the app files
   await expect(page.locator('[data-tour="conn"]')).toContainText('Offline')
 })
 
-test('offers no card link while Silong has no public address', async ({ page }) => {
+test('offers no card link while KaBahay has no public address', async ({ page }) => {
   await page.goto('/safe/')
   await page.getByRole('radio', { name: 'Safe at home' }).check()
   await page.getByLabel('Your name').fill('Ana')

@@ -6,7 +6,7 @@ import { formatInviteCode, formatInviteLink, generateCircleKey, parseCircleInvit
 import { savedForOffline, withSettings } from './helpers'
 
 const picture = (text: string) => `data:image/svg+xml,${encodeURIComponent(encodeQR(text, 'svg', { ecc: 'medium' }).replace('<svg', '<svg width="400" height="400"'))}`
-const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('silong.circle.v1') ?? 'null'))
+const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('kabahay.circle.v1') ?? 'null'))
 type Fake = { camera?: MediaStream; show(src: string): Promise<void> }
 
 /** A camera that sees whatever QR code the test holds up, or one that will not open. */

@@ -236,11 +236,11 @@ test('deleting my data clears everything and starts over', async ({ page }) => {
   await page.getByRole('button', { name: 'Yes, delete everything' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'KaBahay' })).toBeVisible()
   const left = await page.evaluate(() => new Promise<number>((resolve) => {
-    const open = indexedDB.open('silong')
+    const open = indexedDB.open('kabahay')
     open.onsuccess = () => {
       const names = [...open.result.objectStoreNames]
       const tx = open.result.transaction(names)
-      let n = Object.keys(localStorage).filter((k) => k.startsWith('silong.')).length
+      let n = Object.keys(localStorage).filter((k) => k.startsWith('kabahay.')).length
       for (const name of names) tx.objectStore(name).count().onsuccess = (e) => { n += (e.target as IDBRequest<number>).result }
       tx.oncomplete = () => resolve(n)
     }

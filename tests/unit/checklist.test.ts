@@ -8,7 +8,7 @@ test('twelve items; damaged or unknown saved ticks are ignored', () => {
   expect(parseChecklist('null')).toEqual([])
 })
 
-const KEY = 'silong.checklist.v1'
+const KEY = 'kabahay.checklist.v1'
 const load = async (storage: object) => {
   vi.resetModules()
   vi.stubGlobal('localStorage', storage)

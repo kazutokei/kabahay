@@ -7,7 +7,7 @@ export interface Barangay extends LatLng {
   name: string
   city: string
   region: string
-  /** Cebuano-speaking area: Silong offers Bisaya once. */
+  /** Cebuano-speaking area: KaBahay offers Bisaya once. */
   cebuano: boolean
 }
 

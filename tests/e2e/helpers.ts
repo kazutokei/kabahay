@@ -7,7 +7,7 @@ export const DEFAULTS = {
 /** Start with saved settings. Later changes made in the app are kept across reloads. */
 export async function withSettings(page: Page, patch: Partial<typeof DEFAULTS> = {}) {
   await page.addInitScript((s) => {
-    if (!localStorage.getItem('silong.settings.v1')) localStorage.setItem('silong.settings.v1', JSON.stringify(s))
+    if (!localStorage.getItem('kabahay.settings.v1')) localStorage.setItem('kabahay.settings.v1', JSON.stringify(s))
   }, { ...DEFAULTS, ...patch })
   await mockLiveReports(page, [])
 }

@@ -2,19 +2,19 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { Report, Vote } from './reports'
 import type { Forecast } from './weather'
 
-export interface SilongSchema extends DBSchema {
+export interface KaBahaySchema extends DBSchema {
   forecasts: { key: string; value: Forecast }
   reports: { key: string; value: Report }
   votes: { key: string; value: { id: string; vote: Vote } }
   /** The simulated server's own records. */
   server: { key: string; value: Report }
 }
-export type SilongDb = IDBPDatabase<SilongSchema>
+export type KaBahayDb = IDBPDatabase<KaBahaySchema>
 
-let opening: Promise<SilongDb> | undefined
+let opening: Promise<KaBahayDb> | undefined
 
-export function openDb(): Promise<SilongDb> {
-  opening ??= openDB<SilongSchema>('silong', 1, {
+export function openDb(): Promise<KaBahayDb> {
+  opening ??= openDB<KaBahaySchema>('kabahay', 1, {
     upgrade(db) {
       db.createObjectStore('forecasts', { keyPath: 'barangayId' })
       db.createObjectStore('reports', { keyPath: 'id' })

@@ -6,7 +6,7 @@ export class StillShared extends Error {}
 /** Removes everything KaBahay saved about this person, including what My Circle shared, unless `phoneOnly`. The app's own files stay, so it still opens offline. */
 export async function eraseMyData(phoneOnly = false) {
   // Loaded only for people who have a circle.
-  if (!phoneOnly && localStorage.getItem('silong.circle.v1')) {
+  if (!phoneOnly && localStorage.getItem('kabahay.circle.v1')) {
     const { deleteMemberPing, getCircle, patchCircle } = await import('./circle')
     const circle = getCircle()
     if (circle?.visibleUntil && circle.visibleUntil > Date.now()) {
@@ -18,5 +18,5 @@ export async function eraseMyData(phoneOnly = false) {
   const tx = db.transaction(['forecasts', 'reports', 'votes', 'server'], 'readwrite')
   await Promise.all([...tx.objectStoreNames].map((name) => tx.objectStore(name).clear()))
   await tx.done
-  for (const key of Object.keys(localStorage)) if (key.startsWith('silong.')) localStorage.removeItem(key)
+  for (const key of Object.keys(localStorage)) if (key.startsWith('kabahay.')) localStorage.removeItem(key)
 }

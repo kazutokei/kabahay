@@ -2,7 +2,7 @@ name: Update PAGASA Storm Signals
 
 on:
   schedule:
-    # PAGASA updates tropical cyclone bulletins roughly every 3 hours; polling every 15 min keeps Silong fresh.
+    # PAGASA updates tropical cyclone bulletins roughly every 3 hours; polling every 15 min keeps KaBahay fresh.
     - cron: '*/15 * * * *'
   workflow_dispatch:
 

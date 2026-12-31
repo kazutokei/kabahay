@@ -1,4 +1,4 @@
--- Silong Family Circle D1 schema (zero plaintext PII: only opaque AES-GCM ciphertext).
+-- KaBahay Family Circle D1 schema (zero plaintext PII: only opaque AES-GCM ciphertext).
 
 CREATE TABLE IF NOT EXISTS circle_members (
   circle_id TEXT NOT NULL,

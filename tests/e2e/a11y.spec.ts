@@ -116,7 +116,7 @@ for (const [name, hour, rain] of SKIES) {
     await page.clock.install({ time: now })
     await mockWeather(page, now, [rain, ...Array(20).fill(rain > 0 ? 1 : 0)])
     await page.goto('/')
-    await expect(page.locator('.silong-art')).toHaveCount(1)
+    await expect(page.locator('.kabahay-art')).toHaveCount(1)
     expect(await worstContrast(page, page.locator('[data-tour="now"]'))).toBeGreaterThanOrEqual(4.5)
   })
 }
@@ -126,7 +126,7 @@ for (const [lang, width] of [['taglish', 360], ['en', 700], ['en', 1280]] as con
     await page.setViewportSize({ width, height: 740 })
     await withSettings(page, { lang, agreed: '' })
     await page.goto('/')
-    await expect(page.locator('.silong-art')).toHaveCount(1)
+    await expect(page.locator('.kabahay-art')).toHaveCount(1)
     await expect(page.locator('.opening')).toHaveCount(0)
     expect(await worstContrast(page, page.locator('[data-welcome]'))).toBeGreaterThanOrEqual(4.5)
     await page.locator('.door').nth(lang === 'en' ? 0 : 1).click()

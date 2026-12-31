@@ -150,12 +150,12 @@ test.describe('when the map cannot be downloaded', () => {
   test('the page still works when the drawings cannot be downloaded', async ({ page }) => {
     await page.route('**/_next/static/**', async (route) => {
       const reply = await route.fetch()
-      return (await reply.text()).includes('silong-art') ? route.abort() : route.fulfill({ response: reply })
+      return (await reply.text()).includes('kabahay-art') ? route.abort() : route.fulfill({ response: reply })
     })
     await withSettings(page, { mode: 'demo' })
     for (const path of ['/', '/shelters/']) {
       await page.goto(path, { waitUntil: 'networkidle' })
-      await expect(page.locator('.silong-art')).toHaveCount(0)
+      await expect(page.locator('.kabahay-art')).toHaveCount(0)
       await expect(page.getByText(path === '/' ? 'Stay inside.' : 'Nearest evacuation center')).toBeVisible()
     }
     await expect(cards(page).first()).toContainText('Hermogenes Bautista')
@@ -165,7 +165,7 @@ test.describe('when the map cannot be downloaded', () => {
 test('Ultra-Lite never loads drawings', async ({ page }) => {
   let drawings = 0
   page.on('response', async (r) => {
-    if (/\.js/.test(r.url()) && (await r.text().catch(() => '')).includes('silong-art')) drawings++
+    if (/\.js/.test(r.url()) && (await r.text().catch(() => '')).includes('kabahay-art')) drawings++
   })
   await withSettings(page, { lite: true })
   for (const path of ['/', '/shelters/', '/reports/', '/safe/']) await page.goto(path, { waitUntil: 'networkidle' })
@@ -173,7 +173,7 @@ test('Ultra-Lite never loads drawings', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByLabel('Ultra-Lite').uncheck()
   await page.goto('/shelters/')
-  await expect(page.locator('.silong-art').first()).toBeVisible()
+  await expect(page.locator('.kabahay-art').first()).toBeVisible()
   expect(drawings).toBeGreaterThan(0)
 })
 

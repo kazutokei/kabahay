@@ -102,7 +102,7 @@ export default function Page() {
       <Part title="Changes and questions" short="You will be asked again if something important changes.">
         <p>
           If this policy changes in a way that matters, KaBahay will ask you to agree again. Ask questions on the{' '}
-          <a href="https://github.com/kazutokei/silong/issues" target="_blank" rel="noreferrer">
+          <a href="https://github.com/kazutokei/kabahay/issues" target="_blank" rel="noreferrer">
             project page
           </a>
           . It is public, so do not post personal details there.

@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "Silong pages may only open web pages and phone calls",
+  "description": "KaBahay pages may only open web pages and phone calls",
   "windows": [
     "main"
   ],

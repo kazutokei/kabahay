@@ -3,7 +3,7 @@ import { BARANGAYS } from './places'
 import { LIMITS, type Category, type FloodDepth, type Report } from './reports'
 
 export const MAPAKALAMIDAD_API = 'https://data.mapakalamidad.ph/reports?geoformat=geojson&timeperiod=604800'
-const STORAGE_KEY = 'silong.mk.v1'
+const STORAGE_KEY = 'kabahay.mk.v1'
 /** About one barangay across. Farther than this, the flood is somewhere else. */
 const MAX_MATCH_KM = 2
 
@@ -36,7 +36,7 @@ interface MkResponse {
   }
 }
 
-/** Maps MapaKalamidad flood depth (in centimeters) to Silong's 7-level MMDA flood scale. */
+/** Maps MapaKalamidad flood depth (in centimeters) to KaBahay's 7-level MMDA flood scale. */
 export function cmToFloodDepth(cm: number): FloodDepth {
   if (cm <= 20) return 'gutter'
   if (cm <= 30) return 'half_knee'
@@ -66,7 +66,7 @@ function nearestBarangayId(lng: number, lat: number): string | null {
   return bestKm <= MAX_MATCH_KM ? bestId : null
 }
 
-/** Converts a MapaKalamidad GeoJSON response into Silong Report items. */
+/** Converts a MapaKalamidad GeoJSON response into KaBahay Report items. */
 export function parseMapaKalamidad(payload: MkResponse): Report[] {
   const features = payload?.result?.features
   if (!Array.isArray(features)) return []

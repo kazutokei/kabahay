@@ -32,7 +32,7 @@ test('a report written offline waits, survives a reload, and is delivered exactl
   await expect(mine(page)).toHaveCount(1)
   await expect(page.getByText(/\d queued/)).toHaveCount(0)
   const delivered = await page.evaluate(() => new Promise<number>((resolve) => {
-    const open = indexedDB.open('silong')
+    const open = indexedDB.open('kabahay')
     open.onsuccess = () => {
       const count = open.result.transaction('server').objectStore('server').count()
       count.onsuccess = () => resolve(count.result)
@@ -65,7 +65,7 @@ test('reports from MapaKalamidad show, and a flood without a depth is never give
   await expect(page.getByRole('heading', { name: 'Flood in Tumana.' })).toBeVisible()
   const hero = page.locator('main > section').first()
   await expect(hero).toContainText('Depth not given')
-  await expect(hero.locator('.silong-art')).toHaveCount(0)
+  await expect(hero.locator('.kabahay-art')).toHaveCount(0)
   await expect(cards(page)).toHaveCount(1)
   await expect(cards(page)).toContainText('MapaKalamidad')
   await expect(page.locator('main')).not.toContainText('-deep')

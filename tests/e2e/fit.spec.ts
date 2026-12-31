@@ -57,7 +57,7 @@ for (const lang of ['en', 'taglish', 'bisaya'] as const) {
       await fits(page, 'before you start')
       for (const button of await page.locator('main .btn').all()) expect((await button.boundingBox())!.height, 'one line').toBeLessThan(60)
       await page.evaluate(() => {
-        const key = 'silong.settings.v1'
+        const key = 'kabahay.settings.v1'
         localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), agreed: '2026-12-31' }))
       })
       for (const path of ['/', '/shelters/', '/reports/', '/safe/', '/privacy/', '/terms/']) {

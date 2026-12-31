@@ -59,7 +59,7 @@ test('the whole journey: load, lose signal, use every tab, report, reconnect, de
   await page.reload()
   await expect(mine).toHaveCount(1)
   const delivered = await page.evaluate(() => new Promise<number>((resolve) => {
-    const open = indexedDB.open('silong')
+    const open = indexedDB.open('kabahay')
     open.onsuccess = () => {
       const count = open.result.transaction('server').objectStore('server').count()
       count.onsuccess = () => resolve(count.result)

@@ -1,4 +1,4 @@
-package io.github.kazutokei.silong
+package io.github.kazutokei.kabahay
 
 import android.graphics.Color
 import android.os.Bundle
@@ -10,7 +10,7 @@ import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-    // White clock and battery icons on Silong's navy, in light and dark mode.
+    // White clock and battery icons on KaBahay's navy, in light and dark mode.
     enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
     super.onCreate(savedInstanceState)
 

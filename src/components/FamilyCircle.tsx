@@ -38,7 +38,7 @@ import { Field } from './Field'
 import { InviteQr } from './InviteQr'
 import { ScanInvite, type ScanProblem } from './ScanInvite'
 
-const NAME_KEY = 'silong.name.v1'
+const NAME_KEY = 'kabahay.name.v1'
 const HOUR = 3_600_000
 const STALE_MS = 2 * HOUR
 /** After this long, a status is shown as old, and the person is asked if it is still right. */

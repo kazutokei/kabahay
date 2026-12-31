@@ -4,7 +4,7 @@ import { markSaveFailed } from './storage-health'
 export const BAG = ['water', 'food', 'light', 'firstaid', 'power', 'ids', 'cash', 'whistle', 'clothes', 'hygiene', 'family', 'contacts'] as const
 export type BagItem = (typeof BAG)[number]
 
-const KEY = 'silong.checklist.v1'
+const KEY = 'kabahay.checklist.v1'
 let raw: string | undefined
 let saved = true
 const listeners = new Set<() => void>()

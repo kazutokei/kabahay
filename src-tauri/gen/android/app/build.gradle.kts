@@ -17,10 +17,10 @@ val tauriProperties = Properties().apply {
 android {
     compileSdk = 36
     buildToolsVersion = "36.0.0"
-    namespace = "io.github.kazutokei.silong"
+    namespace = "io.github.kazutokei.kabahay"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "io.github.kazutokei.silong"
+        applicationId = "io.github.kazutokei.kabahay"
         minSdk = 24
         targetSdk = 36
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

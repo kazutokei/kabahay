@@ -2747,7 +2747,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "silong"
+name = "kabahay"
 version = "1.0.0"
 dependencies = [
  "tauri",
