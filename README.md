@@ -8,17 +8,18 @@
 
 When a typhoon arrives, signal and power usually go first. Silong saves itself to the phone on the first visit, so every tab still opens with no connection.
 
-| Alerts (demo storm) | Reports | I'm Safe | Shelters, dark | Ultra-Lite |
-|---|---|---|---|---|
-| ![Alerts](docs/screenshots/alerts.png) | ![Reports](docs/screenshots/reports.png) | ![I'm Safe](docs/screenshots/safe.png) | ![Shelters](docs/screenshots/shelters-dark.png) | ![Ultra-Lite](docs/screenshots/ultra-lite.png) |
+| Home (demo storm) | Shelters | Reports | Flood depth, dark | I'm Safe | Ultra-Lite |
+|---|---|---|---|---|---|
+| ![Home](docs/screenshots/home.png) | ![Shelters](docs/screenshots/shelters.png) | ![Reports](docs/screenshots/reports.png) | ![Choosing a flood depth](docs/screenshots/report-flood.png) | ![I'm Safe](docs/screenshots/safe.png) | ![Ultra-Lite](docs/screenshots/ultra-lite.png) |
 
 ## What it does
 
-- **Alerts:** rain and wind for the next 12 hours, a go-bag checklist, and one-tap 911 and Red Cross 143.
-- **Shelters:** sample evacuation centers sorted by distance, with filters and an optional map.
-- **Reports:** flood, power, water and road reports, with flood depth drawn to scale against a person.
-- **I'm Safe:** a ready-to-send message, plus a link to an 11 KB status card that needs no app.
-- **Ultra-Lite:** no map, brand font or decoration, for weak signal and low battery.
+- **Home:** one short message about what to do, over a house whose sky follows the forecast. Below it: rain, wind, a go-bag checklist and emergency numbers.
+- **911:** the same red button in the same corner of every screen.
+- **Shelters:** the nearest sample evacuation center with space first, then the rest by distance, with filters and an optional map.
+- **Reports:** flood, power, water and road problems, reported in short steps. Pick a flood depth on a person drawn to scale.
+- **I'm Safe:** tap a picture, then "Tell my family". You get a ready-to-send message, plus a link to a 10 KB status card that needs no app.
+- **Ultra-Lite:** no map, brand fonts or drawings, for weak signal and low battery.
 - **First launch:** one short setup screen with 911 always in reach, then a 7-step guide that can be replayed from Settings.
 - **Your data:** a [Privacy Policy](src/app/privacy/page.tsx), [Terms](src/app/terms/page.tsx) and a "Delete my data" button.
 - **Storm Simulator:** a made-up Signal #3 typhoon, always marked as a demo.
@@ -45,12 +46,12 @@ Compressed transfer from Silong's own server, measured with `npm run sizes` on 2
 
 | Page | First visit | Ultra-Lite |
 |---|---|---|
-| Alerts | 216.4 KB | 207.0 KB |
-| Shelters | 218.0 KB | 208.6 KB |
-| Reports | 216.3 KB | 206.9 KB |
-| I'm Safe | 215.9 KB | 206.4 KB |
+| Home | 235.3 KB | 210.7 KB |
+| Shelters | 235.6 KB | 211.0 KB |
+| Reports | 234.4 KB | 209.8 KB |
+| I'm Safe | 234.4 KB | 209.8 KB |
 
-Saving the whole app for offline use is 310.2 KB. The status card is 10.5 KB (4.0 KB compressed).
+Saving the whole app for offline use is 357.3 KB. The status card is 9.7 KB (3.7 KB compressed).
 
 ## Run it
 
@@ -87,6 +88,10 @@ Set `NEXT_PUBLIC_SITE_URL` to the public website before building to turn on stat
 
 **Hosting:** upload `out/` to any static host, at the root of an HTTPS address. HTTPS is required for offline use and location. Serve `sw.js` without long caching so updates arrive.
 
+## Design
+
+The look is called *Ang Bahay*, the house: a home on stilts with its light left on. Its sky changes with the forecast, and its blue roof matches the logo. Drawings load separately and never carry information that is not also in words. See the [design notes](docs/superpowers/specs/2026-12-31-ang-bahay-design.md).
+
 ## Built with
 
 Next.js (static export), React, TypeScript, Tailwind CSS, IndexedDB, a hand-written service worker, and Leaflet only when the map is opened. Tauri 2 and Rust for Android. The status card uses no framework. Tested with Vitest, Playwright and axe.
@@ -109,7 +114,8 @@ Automated WCAG 2.2 AA checks pass on every tab in light, dark and Ultra-Lite. Au
 - Wind signals: [PAGASA](https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal)
 - Flood depths: the MMDA flood gauge, as reported by [Rappler](https://www.rappler.com/nation/weather/36829-mmda-releases-standard-flood-measurements/) and [Philkotse](https://philkotse.com/market-news/mmda-flood-guide-11003). Not checked against an MMDA page.
 - Weather: [Open-Meteo](https://open-meteo.com/). Maps: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
-- Font: Archivo, under the [SIL Open Font License](public/fonts/OFL.txt).
+- Fonts: [Archivo](public/fonts/OFL.txt) and [Atkinson Hyperlegible Next](public/fonts/OFL-atkinson.txt), made for low-vision readers, both under the SIL Open Font License.
+- Drawings: made for Silong in code.
 
 Coast Guard and NDRRMC hotlines are left out because their numbers could not be confirmed on an official page.
 

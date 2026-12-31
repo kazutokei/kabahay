@@ -1,6 +1,6 @@
 # Bisaya review
 
-33 of 236 lines approved, 203 waiting. Lines that are waiting show in English in the app.
+28 of 251 lines approved, 223 waiting. Lines that are waiting show in English in the app.
 
 Reply with the number of any line to change and the better wording. Words in {braces} are filled in by the app and must stay.
 
@@ -49,7 +49,7 @@ Reply with the number of any line to change and the better wording. Words in {br
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
 | 21 | Main | Main | Main |  |
-| 22 | Alerts | Alerts | Alerto | yes |
+| 22 | Home | Home | Home |  |
 | 23 | Shelters | Shelters | Silonganan | yes |
 | 24 | Reports | Reports | Report | yes |
 | 25 | I'm Safe | Safe Ako | Luwas ko | yes |
@@ -98,279 +98,299 @@ Reply with the number of any line to change and the better wording. Words in {br
 |---|---|---|---|---|
 | 49 | Change | Palitan | Ilisan | yes |
 | 50 | Choose your barangay | Piliin ang barangay mo | Pilia ang imong barangay |  |
-| 51 | Showing {place} for now. | {place} muna ang ipinapakita. | {place} una ang gipakita. |  |
 
 ## Bisaya offer
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 52 | Use Silong in Bisaya? | Gamitin ang Silong sa Bisaya? | Gamiton ang Silong sa Bisaya? |  |
-| 53 | Yes, use Bisaya | Oo, Bisaya | Oo, Bisaya |  |
-| 54 | No thanks | Huwag na lang | Ayaw na lang |  |
+| 51 | Use Silong in Bisaya? | Gamitin ang Silong sa Bisaya? | Gamiton ang Silong sa Bisaya? |  |
+| 52 | Yes, use Bisaya | Oo, Bisaya | Oo, Bisaya |  |
+| 53 | No thanks | Huwag na lang | Ayaw na lang |  |
+
+## home
+
+| # | English | Taglish | Bisaya | Approved |
+|---|---|---|---|---|
+| 54 | Checking the weather… | Tinitingnan ang weather… | Gisusi ang panahon… |  |
+| 55 | No forecast yet. | Wala pang forecast. | Wala pay forecast. |  |
+| 56 | Stay inside. | Manatili sa loob. | Pabilin sa sulod. |  |
+| 57 | Keep away from windows. | Lumayo sa mga bintana. | Palayo sa mga bintana. |  |
+| 58 | Get ready to leave. | Maghandang lumikas. | Pangandam sa pagbakwit. |  |
+| 59 | Heavy rain. | Malakas na ulan. | Kusog nga ulan. |  |
+| 60 | Rain is building. | Lumalakas ang ulan. | Nagkakusog ang ulan. |  |
+| 61 | Strong wind. | Malakas na hangin. | Kusog nga hangin. |  |
+| 62 | Bring loose things inside. | Ipasok ang mga gamit na puwedeng liparin. | Isulod ang mga butang nga mapalid. |  |
+| 63 | Rough weather later. | Sasama ang panahon mamaya. | Mograbe ang panahon unya. |  |
+| 64 | Pack your go-bag now. | Ihanda na ang go-bag mo. | Andama na ang imong go-bag. |  |
+| 65 | Forecast may be wrong. | Baka mali ang forecast. | Basin sayop ang forecast. |  |
+| 66 | Check PAGASA or ask your barangay. | I-check ang PAGASA o magtanong sa barangay. | Susiha ang PAGASA o pangutana sa barangay. |  |
+| 67 | Good time to pack. | Magandang oras mag-empake. | Maayong oras sa pag-empake. |  |
+| 68 | Only part of today's forecast is here. | Bahagi lang ng forecast ngayon ang nandito. | Bahin ra sa forecast karon ang naa dinhi. |  |
+| 69 | Good day to pack. | Magandang araw mag-empake. | Maayong adlaw sa pag-empake. |  |
+| 70 | No heavy rain or strong wind expected. | Walang inaasahang malakas na ulan o hangin. | Walay gidahom nga kusog nga ulan o hangin. |  |
 
 ## Wind
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 55 | Wind | Hangin | Hangin | yes |
-| 56 | Wind Signal | Wind Signal | Wind Signal | yes |
-| 57 | Wind: {n} km/h | Hangin: {n} km/h | Hangin: {n} km/h | yes |
-| 58 | Stay indoors and away from windows. This wind can break trees and roofs. | Manatili sa loob at lumayo sa bintana. Kayang bumali ng puno at sumira ng bubong ang hanging ito. | Pabilin sa sulod ug palayo sa bintana. Makaputol og kahoy ug makaguba og atop kining hangina. |  |
-| 59 | Official storm signals | Opisyal na storm signals | Opisyal nga storm signal |  |
-| 60 | Silong cannot show live storm signals. Check PAGASA for the signal in your area. | Hindi maipapakita ng Silong ang live na storm signals. Tingnan sa PAGASA ang signal sa lugar mo. | Dili makapakita ang Silong og live nga storm signal. Tan-awa sa PAGASA ang signal sa inyong lugar. |  |
-| 61 | Open PAGASA | Buksan ang PAGASA | Ablihi ang PAGASA |  |
+| 71 | Wind | Hangin | Hangin | yes |
+| 72 | Wind Signal | Wind Signal | Wind Signal | yes |
+| 73 | Official storm signals | Opisyal na storm signals | Opisyal nga storm signal |  |
+| 74 | Silong cannot show live storm signals. Check PAGASA for the signal in your area. | Hindi maipapakita ng Silong ang live na storm signals. Tingnan sa PAGASA ang signal sa lugar mo. | Dili makapakita ang Silong og live nga storm signal. Tan-awa sa PAGASA ang signal sa inyong lugar. |  |
+| 75 | Open PAGASA | Buksan ang PAGASA | Ablihi ang PAGASA |  |
 
 ## Rain
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 62 | Rainfall Warning | Rainfall Warning | Rainfall Warning | yes |
-| 63 | Rainfall estimate | Tantiyang ulan | Banabana sa ulan |  |
-| 64 | Red | Red | Red | yes |
-| 65 | Orange | Orange | Orange |  |
-| 66 | Yellow | Yellow | Yellow |  |
-| 67 | Below warning level | Wala sa warning level | Ubos sa warning level |  |
-| 68 | {n} mm an hour | {n} mm kada oras | {n} mm kada oras | yes |
-| 69 | Rain, next 12 hours | Ulan sa susunod na 12 oras | Ulan sa sunod nga 12 ka oras | yes |
-| 70 | Now | Ngayon | Karon | yes |
-| 71 | Estimate, not a PAGASA warning | Tantiya lang, hindi PAGASA warning | Banabana lang, dili PAGASA warning |  |
-| 72 | Serious flooding is likely in low areas. Be ready to leave early. | Malamang ang matinding baha sa mabababang lugar. Maghandang lumikas nang maaga. | Posible kaayo ang grabeng baha sa ubos nga mga lugar. Pangandam sa pagbakwit og sayo. |  |
-| 73 | Flooding is a threat. Watch the water level near you. | May banta ng baha. Bantayan ang tubig malapit sa inyo. | Naay hulga sa baha. Bantayi ang tubig duol ninyo. |  |
-| 74 | Low areas may flood. Stay updated. | Posibleng bumaha sa mabababang lugar. Manatiling updated. | Posibleng mobaha sa ubos nga mga lugar. Pagpabilin nga updated. |  |
-| 75 | Keep checking. Rain can change quickly. | Patuloy na mag-check. Mabilis magbago ang ulan. | Padayon og tan-aw. Dali ra mausab ang ulan. |  |
-| 76 | No rain forecast available | Walang rain forecast ngayon | Walay rain forecast karon |  |
-| 77 | This does not mean it is safe. Check PAGASA or ask your barangay. | Hindi ibig sabihin nito na ligtas. Tingnan ang PAGASA o magtanong sa barangay. | Wala kini magpasabot nga luwas. Tan-awa ang PAGASA o pangutana sa barangay. |  |
-| 78 | Heaviest: {n} mm in the hour to {time} | Pinakamalakas: {n} mm sa oras hanggang {time} | Pinakakusog: {n} mm sa oras hangtod {time} |  |
-| 79 | No rain in this forecast. | Walang ulan sa forecast na ito. | Walay ulan niining forecast. |  |
-| 80 | This forecast ends at {time}. | Hanggang {time} lang ang forecast na ito. | Hangtod {time} ra kining forecast. |  |
-| 81 | {time}: {n} mm | {time}: {n} mm | {time}: {n} mm |  |
+| 76 | Rain | Ulan | Ulan |  |
+| 77 | Rain, next 12 hours | Ulan sa susunod na 12 oras | Ulan sa sunod nga 12 ka oras | yes |
+| 78 | Now | Ngayon | Karon | yes |
+| 79 | Estimate, not a PAGASA warning | Tantiya lang, hindi PAGASA warning | Banabana lang, dili PAGASA warning |  |
+| 80 | Serious flooding is likely in low areas. Be ready to leave early. | Malamang ang matinding baha sa mabababang lugar. Maghandang lumikas nang maaga. | Posible kaayo ang grabeng baha sa ubos nga mga lugar. Pangandam sa pagbakwit og sayo. |  |
+| 81 | Flooding is a threat. Watch the water level near you. | May banta ng baha. Bantayan ang tubig malapit sa inyo. | Naay hulga sa baha. Bantayi ang tubig duol ninyo. |  |
+| 82 | Low areas may flood. Stay updated. | Posibleng bumaha sa mabababang lugar. Manatiling updated. | Posibleng mobaha sa ubos nga mga lugar. Pagpabilin nga updated. |  |
+| 83 | Keep checking. Rain can change quickly. | Patuloy na mag-check. Mabilis magbago ang ulan. | Padayon og tan-aw. Dali ra mausab ang ulan. |  |
+| 84 | No rain forecast available | Walang rain forecast ngayon | Walay rain forecast karon |  |
+| 85 | This does not mean it is safe. Check PAGASA or ask your barangay. | Hindi ibig sabihin nito na ligtas. Tingnan ang PAGASA o magtanong sa barangay. | Wala kini magpasabot nga luwas. Tan-awa ang PAGASA o pangutana sa barangay. |  |
+| 86 | Heaviest: {n} mm in the hour to {time} | Pinakamalakas: {n} mm sa oras hanggang {time} | Pinakakusog: {n} mm sa oras hangtod {time} |  |
+| 87 | No rain in this forecast. | Walang ulan sa forecast na ito. | Walay ulan niining forecast. |  |
+| 88 | This forecast ends at {time}. | Hanggang {time} lang ang forecast na ito. | Hangtod {time} ra kining forecast. |  |
+| 89 | {time}: {n} mm | {time}: {n} mm | {time}: {n} mm |  |
 
 ## Forecast
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 82 | Forecast: {age} | Forecast: {age} | Forecast: {age} |  |
-| 83 | This phone's clock looks wrong. Check the date and time in your phone settings. | Mukhang mali ang orasan ng phone na ito. I-check ang petsa at oras sa phone settings. | Murag sayop ang orasan niining phone. Tan-awa ang petsa ug oras sa phone settings. |  |
-| 84 | This forecast is over 6 hours old and may be wrong. | Lampas 6 oras na ang forecast na ito at baka mali na. | Kapin na sa 6 ka oras kining forecast ug basin sayop na. |  |
-| 85 | Refresh | I-refresh | I-refresh |  |
-| 86 | Weather data by Open-Meteo | Weather data mula sa Open-Meteo | Weather data gikan sa Open-Meteo |  |
+| 90 | Forecast: {age} | Forecast: {age} | Forecast: {age} |  |
+| 91 | This phone's clock looks wrong. Check the date and time in your phone settings. | Mukhang mali ang orasan ng phone na ito. I-check ang petsa at oras sa phone settings. | Murag sayop ang orasan niining phone. Tan-awa ang petsa ug oras sa phone settings. |  |
+| 92 | This forecast is over 6 hours old and may be wrong. | Lampas 6 oras na ang forecast na ito at baka mali na. | Kapin na sa 6 ka oras kining forecast ug basin sayop na. |  |
+| 93 | Refresh | I-refresh | I-refresh |  |
+| 94 | Weather data by Open-Meteo | Weather data mula sa Open-Meteo | Weather data gikan sa Open-Meteo |  |
 
 ## Go-bag
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 87 | Go-bag | Go-bag | Go-bag | yes |
-| 88 | {n} of {total} | {n} sa {total} | {n} sa {total} | yes |
-| 89 | Drinking water, 3 days | Inuming tubig, 3 araw | Tubig nga mainom, 3 ka adlaw | yes |
-| 90 | Ready-to-eat food, 3 days | Pagkaing handa na, 3 araw | Pagkaon nga andam na, 3 ka adlaw |  |
-| 91 | Flashlight and batteries | Flashlight at baterya | Flashlight ug baterya | yes |
-| 92 | First aid kit and medicines | First aid kit at mga gamot | First aid kit ug mga tambal |  |
-| 93 | Charged power bank | Power bank na naka-charge | Power bank nga na-charge |  |
-| 94 | IDs in a sealed bag | Mga ID sa selyadong bag | Mga ID sulod sa sirado nga bag | yes |
-| 95 | Cash in small bills | Perang barya at maliliit na papel | Sinsilyo ug gagmay nga kwarta |  |
-| 96 | Whistle | Pito | Pito |  |
-| 97 | Clothes, raincoat and blanket | Damit, kapote at kumot | Sinina, kapote ug habol |  |
-| 98 | Soap, sanitizer and hygiene items | Sabon, sanitizer at gamit pangkalinisan | Sabon, sanitizer ug gamit panglimpyo |  |
-| 99 | Needs of babies, elders and pets | Gamit ng baby, matatanda at alagang hayop | Gamit sa bata, tigulang ug binuhi |  |
-| 100 | Emergency contacts on paper | Emergency contacts na nakasulat sa papel | Emergency contacts nga gisulat sa papel |  |
+| 95 | Go-bag | Go-bag | Go-bag | yes |
+| 96 | {n} of {total} | {n} sa {total} | {n} sa {total} | yes |
+| 97 | Drinking water, 3 days | Inuming tubig, 3 araw | Tubig nga mainom, 3 ka adlaw | yes |
+| 98 | Ready-to-eat food, 3 days | Pagkaing handa na, 3 araw | Pagkaon nga andam na, 3 ka adlaw |  |
+| 99 | Flashlight and batteries | Flashlight at baterya | Flashlight ug baterya | yes |
+| 100 | First aid kit and medicines | First aid kit at mga gamot | First aid kit ug mga tambal |  |
+| 101 | Charged power bank | Power bank na naka-charge | Power bank nga na-charge |  |
+| 102 | IDs in a sealed bag | Mga ID sa selyadong bag | Mga ID sulod sa sirado nga bag | yes |
+| 103 | Cash in small bills | Perang barya at maliliit na papel | Sinsilyo ug gagmay nga kwarta |  |
+| 104 | Whistle | Pito | Pito |  |
+| 105 | Clothes, raincoat and blanket | Damit, kapote at kumot | Sinina, kapote ug habol |  |
+| 106 | Soap, sanitizer and hygiene items | Sabon, sanitizer at gamit pangkalinisan | Sabon, sanitizer ug gamit panglimpyo |  |
+| 107 | Needs of babies, elders and pets | Gamit ng baby, matatanda at alagang hayop | Gamit sa bata, tigulang ug binuhi |  |
+| 108 | Emergency contacts on paper | Emergency contacts na nakasulat sa papel | Emergency contacts nga gisulat sa papel |  |
 
 ## Emergency numbers
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 101 | Emergency numbers | Emergency numbers | Mga numero sa emerhensiya |  |
-| 102 | National emergency | National emergency | National emergency |  |
-| 103 | Philippine Red Cross | Philippine Red Cross | Philippine Red Cross |  |
-| 104 | Save your barangay and city rescue numbers too. | I-save din ang numero ng barangay at city rescue ninyo. | I-save pud ang numero sa inyong barangay ug city rescue. |  |
+| 109 | Emergency numbers | Emergency numbers | Mga numero sa emerhensiya |  |
+| 110 | National emergency | National emergency | National emergency |  |
+| 111 | Philippine Red Cross | Philippine Red Cross | Philippine Red Cross |  |
+| 112 | Save your barangay and city rescue numbers too. | I-save din ang numero ng barangay at city rescue ninyo. | I-save pud ang numero sa inyong barangay ug city rescue. |  |
 
 ## Shelters
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 105 | Evacuation centers | Mga evacuation center | Mga evacuation center |  |
-| 106 | Sample data. Confirm with your barangay. | Sample data lang. Kumpirmahin sa barangay. | Sample data lang. Kumpirmaha sa barangay. |  |
-| 107 | Distances from {place} | Layo mula sa {place} | Gilay-on gikan sa {place} |  |
-| 108 | Distances from your location | Layo mula sa kinaroroonan mo | Gilay-on gikan sa imong nahimutangan |  |
-| 109 | Use my location | Gamitin ang location ko | Gamita ang akong location |  |
-| 110 | Use my barangay | Gamitin ang barangay ko | Gamita ang akong barangay |  |
-| 111 | Your location stays on this phone. | Hindi lalabas sa phone na ito ang location mo. | Dili mogawas niining phone ang imong location. |  |
-| 112 | Could not get your location. Distances still use your barangay. | Hindi makuha ang location mo. Barangay mo pa rin ang basehan ng layo. | Dili makuha ang imong location. Ang imong barangay gihapon ang basehan. |  |
-| 113 | Open | Bukas | Abli |  |
-| 114 | Nearly full | Malapit nang mapuno | Hapit na mapuno |  |
-| 115 | Full | Puno na | Puno na |  |
-| 116 | {n} of {total} families | {n} sa {total} pamilya | {n} sa {total} ka pamilya |  |
-| 117 | {n} km | {n} km | {n} km |  |
-| 118 | No centers match these filters. | Walang center na tugma sa filters. | Walay center nga mohaom sa mga filter. |  |
-| 119 | Show map | Ipakita ang mapa | Ipakita ang mapa |  |
-| 120 | Hide map | Itago ang mapa | Itago ang mapa |  |
-| 121 | The map needs a connection. The list works offline. | Kailangan ng connection ng mapa. Gumagana offline ang listahan. | Kinahanglan og koneksyon ang mapa. Mogana offline ang listahan. |  |
-| 122 | Map of sample evacuation centers | Mapa ng mga sample na evacuation center | Mapa sa mga sample nga evacuation center |  |
-| 123 | Nearby sample centers | Malapit na sample centers | Duol nga mga sample center |  |
-| 124 | Other sample areas (over 30 km away) | Ibang sample areas (mahigit 30 km ang layo) | Ubang sample areas (kapin sa 30 km ang gilay-on) |  |
+| 113 | Sample data. Confirm with your barangay. | Sample data lang. Kumpirmahin sa barangay. | Sample data lang. Kumpirmaha sa barangay. |  |
+| 114 | Distances from {place} | Layo mula sa {place} | Gilay-on gikan sa {place} |  |
+| 115 | Distances from your location | Layo mula sa kinaroroonan mo | Gilay-on gikan sa imong nahimutangan |  |
+| 116 | Use my location | Gamitin ang location ko | Gamita ang akong location |  |
+| 117 | Use my barangay | Gamitin ang barangay ko | Gamita ang akong barangay |  |
+| 118 | Your location stays on this phone. | Hindi lalabas sa phone na ito ang location mo. | Dili mogawas niining phone ang imong location. |  |
+| 119 | Could not get your location. Distances still use your barangay. | Hindi makuha ang location mo. Barangay mo pa rin ang basehan ng layo. | Dili makuha ang imong location. Ang imong barangay gihapon ang basehan. |  |
+| 120 | Nearest with space | Pinakamalapit na may space | Pinakaduol nga naay luna |  |
+| 121 | See details | Tingnan ang detalye | Tan-awa ang detalye |  |
+| 122 | All of these centers are full. Ask your barangay where to go. | Puno na ang lahat ng center na ito. Magtanong sa barangay kung saan pupunta. | Puno na kining tanan nga center. Pangutana sa barangay asa moadto. |  |
+| 123 | {n} km away | {n} km ang layo | {n} km ang gilay-on |  |
+| 124 | Open | Bukas | Abli |  |
+| 125 | Nearly full | Malapit nang mapuno | Hapit na mapuno |  |
+| 126 | Full | Puno na | Puno na |  |
+| 127 | {n} of {total} families | {n} sa {total} pamilya | {n} sa {total} ka pamilya |  |
+| 128 | No centers match these filters. | Walang center na tugma sa filters. | Walay center nga mohaom sa mga filter. |  |
+| 129 | Show map | Ipakita ang mapa | Ipakita ang mapa |  |
+| 130 | Hide map | Itago ang mapa | Itago ang mapa |  |
+| 131 | The map needs a connection. The list works offline. | Kailangan ng connection ng mapa. Gumagana offline ang listahan. | Kinahanglan og koneksyon ang mapa. Mogana offline ang listahan. |  |
+| 132 | Map of sample evacuation centers | Mapa ng mga sample na evacuation center | Mapa sa mga sample nga evacuation center |  |
+| 133 | Nearby sample centers | Malapit na sample centers | Duol nga mga sample center |  |
+| 134 | Other sample areas (over 30 km away) | Ibang sample areas (mahigit 30 km ang layo) | Ubang sample areas (kapin sa 30 km ang gilay-on) |  |
 
 ## Shelter features
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 125 | Generator | Generator | Generator |  |
-| 126 | Medical desk | Medical desk | Medical desk |  |
-| 127 | Drinking water | Inuming tubig | Tubig nga mainom |  |
-| 128 | Pets allowed | Puwede ang alagang hayop | Pwede ang binuhi |  |
-| 129 | Wheelchair access | May daan para sa wheelchair | Naay agianan sa wheelchair |  |
+| 135 | Generator | Generator | Generator |  |
+| 136 | Medical desk | Medical desk | Medical desk |  |
+| 137 | Drinking water | Inuming tubig | Tubig nga mainom |  |
+| 138 | Pets allowed | Puwede ang alagang hayop | Pwede ang binuhi |  |
+| 139 | Wheelchair access | May daan para sa wheelchair | Naay agianan sa wheelchair |  |
 
 ## Filters
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 130 | Filters | Filters | Mga filter |  |
-| 131 | All | Lahat | Tanan |  |
-| 132 | City | Lungsod | Siyudad |  |
-| 133 | Status | Status | Kahimtang |  |
-| 134 | Must have | Dapat mayroon | Kinahanglan naay |  |
-| 135 | Barangay | Barangay | Barangay |  |
-| 136 | Problem | Problema | Problema |  |
-| 137 | Clear filters | Alisin ang filters | Tangtanga ang mga filter |  |
+| 140 | Filters | Filters | Mga filter |  |
+| 141 | All | Lahat | Tanan |  |
+| 142 | City | Lungsod | Siyudad |  |
+| 143 | Status | Status | Kahimtang |  |
+| 144 | Must have | Dapat mayroon | Kinahanglan naay |  |
+| 145 | Barangay | Barangay | Barangay |  |
+| 146 | Problem | Problema | Problema |  |
+| 147 | Clear filters | Alisin ang filters | Tangtanga ang mga filter |  |
 
 ## Reports
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 138 | Barangay reports | Mga report sa barangay | Mga report sa barangay |  |
-| 139 | Report a problem | Mag-report ng problema | Mag-report og problema |  |
-| 140 | Cancel | Kanselahin | Kanselahon |  |
-| 141 | Demo sync. Reports stay on this device. | Demo sync. Sa device na ito lang ang mga report. | Demo sync. Pabilin ra niining device ang mga report. |  |
-| 142 | Send a real flood report on MapaKalamidad | Magpadala ng totoong flood report sa MapaKalamidad | Magpadala og tinuod nga flood report sa MapaKalamidad |  |
-| 143 | Do not include names, phone numbers or other personal details. | Huwag maglagay ng pangalan, numero o ibang personal na detalye. | Ayaw pagbutang og ngalan, numero o ubang personal nga detalye. |  |
-| 144 | Flood | Baha | Baha |  |
-| 145 | Power | Kuryente | Kuryente |  |
-| 146 | Water supply | Tubig | Suplay sa tubig |  |
-| 147 | Road | Daan | Dalan |  |
-| 148 | How deep is the flood? | Gaano kalalim ang baha? | Unsa ka lawom ang baha? |  |
-| 149 | Street or landmark | Kalye o landmark | Dalan o landmark |  |
-| 150 | What is happening? | Ano ang nangyayari? | Unsay nahitabo? |  |
-| 151 | Save report | I-save ang report | I-save ang report |  |
-| 152 | Report saved. | Na-save ang report. | Na-save na ang report. |  |
-| 153 | Your report was not saved. This browser may be blocking storage or be full. Your text is still here. | Hindi na-save ang report. Baka naka-block o puno na ang storage ng browser. Narito pa rin ang isinulat mo. | Wala na-save ang report. Basin gibabagan o puno na ang storage sa browser. Naa pa diri ang imong gisulat. |  |
-| 154 | Reports cannot be opened because this browser is blocking storage. | Hindi mabuksan ang mga report dahil naka-block ang storage ng browser. | Dili maablihan ang mga report kay gibabagan sa browser ang storage. |  |
-| 155 | Queued: will send when online | Naka-queue: ipapadala kapag online | Naghulat: ipadala kung online na |  |
-| 156 | Synced (demo) | Synced (demo) | Synced (demo) |  |
-| 157 | Try again | Subukan ulit | Sulayi pag-usab |  |
-| 158 | Sample | Sample | Sample |  |
-| 159 | Yours | Sa iyo | Imoha |  |
-| 160 | Still happening | Nangyayari pa | Nahitabo pa |  |
-| 161 | Subsided | Humupa na | Mihupa na |  |
-| 162 | Likely subsided | Malamang humupa na | Lagmit mihupa na |  |
-| 163 | Older reports ({n}) | Mas lumang report ({n}) | Mas karaan nga report ({n}) |  |
-| 164 | No reports match these filters. | Walang report na tugma sa filters. | Walay report nga mohaom sa mga filter. |  |
-| 165 | If you are in danger, call 911 now. | Kung nasa panganib ka, tumawag na sa 911. | Kung naa ka sa kakuyaw, tawag dayon sa 911. |  |
+| 148 | Report a problem | Mag-report ng problema | Mag-report og problema |  |
+| 149 | Cancel | Kanselahin | Kanselahon |  |
+| 150 | Demo sync. Reports stay on this device. | Demo sync. Sa device na ito lang ang mga report. | Demo sync. Pabilin ra niining device ang mga report. |  |
+| 151 | Send a real flood report on MapaKalamidad | Magpadala ng totoong flood report sa MapaKalamidad | Magpadala og tinuod nga flood report sa MapaKalamidad |  |
+| 152 | Do not include names, phone numbers or other personal details. | Huwag maglagay ng pangalan, numero o ibang personal na detalye. | Ayaw pagbutang og ngalan, numero o ubang personal nga detalye. |  |
+| 153 | Flood | Baha | Baha |  |
+| 154 | Power | Kuryente | Kuryente |  |
+| 155 | Water supply | Tubig | Suplay sa tubig |  |
+| 156 | Water | Tubig | Tubig |  |
+| 157 | Road | Daan | Dalan |  |
+| 158 | What is the problem? | Ano ang problema? | Unsa ang problema? |  |
+| 159 | Where is it? | Saan ito? | Asa ni? |  |
+| 160 | How deep is the flood? | Gaano kalalim ang baha? | Unsa ka lawom ang baha? |  |
+| 161 | Street or landmark | Kalye o landmark | Dalan o landmark |  |
+| 162 | What is happening? | Ano ang nangyayari? | Unsay nahitabo? |  |
+| 163 | Save report | I-save ang report | I-save ang report |  |
+| 164 | Report saved. | Na-save ang report. | Na-save na ang report. |  |
+| 165 | Your report was not saved. This browser may be blocking storage or be full. Your text is still here. | Hindi na-save ang report. Baka naka-block o puno na ang storage ng browser. Narito pa rin ang isinulat mo. | Wala na-save ang report. Basin gibabagan o puno na ang storage sa browser. Naa pa diri ang imong gisulat. |  |
+| 166 | Reports cannot be opened because this browser is blocking storage. | Hindi mabuksan ang mga report dahil naka-block ang storage ng browser. | Dili maablihan ang mga report kay gibabagan sa browser ang storage. |  |
+| 167 | Queued: will send when online | Naka-queue: ipapadala kapag online | Naghulat: ipadala kung online na |  |
+| 168 | Synced (demo) | Synced (demo) | Synced (demo) |  |
+| 169 | Try again | Subukan ulit | Sulayi pag-usab |  |
+| 170 | Sample | Sample | Sample |  |
+| 171 | Yours | Sa iyo | Imoha |  |
+| 172 | Still happening | Nangyayari pa | Nahitabo pa |  |
+| 173 | Subsided | Humupa na | Mihupa na |  |
+| 174 | Likely subsided | Malamang humupa na | Lagmit mihupa na |  |
+| 175 | Older reports ({n}) | Mas lumang report ({n}) | Mas karaan nga report ({n}) |  |
+| 176 | No reports match these filters. | Walang report na tugma sa filters. | Walay report nga mohaom sa mga filter. |  |
+| 177 | If you are in danger, call 911 now. | Kung nasa panganib ka, tumawag na sa 911. | Kung naa ka sa kakuyaw, tawag dayon sa 911. |  |
 
 ## Flood depth
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 166 | Gutter-deep | Hanggang gutter | Hangtod sa gutter |  |
-| 167 | Half-knee deep | Kalahating tuhod | Katunga sa tuhod |  |
-| 168 | Half-tire deep | Kalahating gulong | Katunga sa ligid |  |
-| 169 | Knee-deep | Hanggang tuhod | Hangtod sa tuhod |  |
-| 170 | Tire-deep | Hanggang gulong | Hangtod sa ligid |  |
-| 171 | Waist-deep | Hanggang baywang | Hangtod sa hawak |  |
-| 172 | Chest-deep or more | Hanggang dibdib o higit pa | Hangtod sa dughan o labaw pa |  |
-| 173 | about {n} in | mga {n} in | mga {n} in |  |
+| 178 | Gutter-deep | Hanggang gutter | Hangtod sa gutter |  |
+| 179 | Half-knee deep | Kalahating tuhod | Katunga sa tuhod |  |
+| 180 | Half-tire deep | Kalahating gulong | Katunga sa ligid |  |
+| 181 | Knee-deep | Hanggang tuhod | Hangtod sa tuhod |  |
+| 182 | Tire-deep | Hanggang gulong | Hangtod sa ligid |  |
+| 183 | Waist-deep | Hanggang baywang | Hangtod sa hawak |  |
+| 184 | Chest-deep or more | Hanggang dibdib o higit pa | Hangtod sa dughan o labaw pa |  |
+| 185 | about {n} in | mga {n} in | mga {n} in |  |
 
 ## Can vehicles pass?
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 174 | Passable to all vehicles | Madadaanan ng lahat ng sasakyan | Maagian sa tanang sakyanan |  |
-| 175 | Not passable to light vehicles | Hindi madadaanan ng maliliit na sasakyan | Dili maagian sa gagmay nga sakyanan |  |
-| 176 | No vehicles can pass | Hindi madadaanan ng kahit anong sasakyan | Dili maagian sa bisan unsang sakyanan |  |
+| 186 | Passable to all vehicles | Madadaanan ng lahat ng sasakyan | Maagian sa tanang sakyanan |  |
+| 187 | Not passable to light vehicles | Hindi madadaanan ng maliliit na sasakyan | Dili maagian sa gagmay nga sakyanan |  |
+| 188 | No vehicles can pass | Hindi madadaanan ng kahit anong sasakyan | Dili maagian sa bisan unsang sakyanan |  |
 
 ## Mistakes in forms
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 177 | Fill this in. | Punan ito. | Suwati kini. |  |
-| 178 | Too long. Shorten it. | Masyadong mahaba. Paikliin. | Taas ra kaayo. Pamub-a. |  |
-| 179 | Choose a flood depth. | Pumili ng lalim ng baha. | Pilia ang giladmon sa baha. |  |
-| 180 | Enter a number from 0 to 100. | Maglagay ng numero mula 0 hanggang 100. | Pagbutang og numero gikan sa 0 hangtod 100. |  |
+| 189 | Fill this in. | Punan ito. | Suwati kini. |  |
+| 190 | Too long. Shorten it. | Masyadong mahaba. Paikliin. | Taas ra kaayo. Pamub-a. |  |
+| 191 | Choose a flood depth. | Pumili ng lalim ng baha. | Pilia ang giladmon sa baha. |  |
+| 192 | Enter a number from 0 to 100. | Maglagay ng numero mula 0 hanggang 100. | Pagbutang og numero gikan sa 0 hangtod 100. |  |
 
 ## I'm Safe
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 181 | Tell your family | Balitaan ang pamilya | Pahibaloa ang pamilya |  |
-| 182 | Your name | Pangalan mo | Imong ngalan |  |
-| 183 | Where you are | Nasaan ka | Asa ka karon |  |
-| 184 | How are you? | Kumusta ka? | Kumusta ka? |  |
-| 185 | Safe at home | Safe sa bahay | Luwas sa balay |  |
-| 186 | At an evacuation center | Nasa evacuation center | Naa sa evacuation center |  |
-| 187 | I need help | Kailangan ko ng tulong | Nagkinahanglan ko og tabang |  |
-| 188 | Phone battery % (optional) | Battery % ng phone (optional) | Baterya % sa phone (optional) |  |
-| 189 | Note (optional) | Note (optional) | Note (optional) |  |
-| 190 | Create message | Gumawa ng mensahe | Himoa ang mensahe |  |
-| 191 | Edit | I-edit | Usba |  |
-| 192 | Message to send | Mensaheng ipapadala | Mensahe nga ipadala |  |
-| 193 | Copy message | Kopyahin ang mensahe | Kopyaha ang mensahe | yes |
-| 194 | Copied. Paste it in SMS or Messenger. | Nakopya na. I-paste sa SMS o Messenger. | Nakopya na. I-paste sa SMS o Messenger. |  |
-| 195 | Share link | I-share ang link | I-share ang link | yes |
-| 196 | Open status card | Buksan ang status card | Ablihi ang status card |  |
-| 197 | Link copied. | Nakopya ang link. | Nakopya ang link. |  |
-| 198 | Anyone with the link can read this. | Mababasa ito ng lahat ng may link. | Mabasa kini sa tanan nga naay link. | yes |
-| 199 | Copying is blocked. The text is selected so you can copy it yourself. | Naka-block ang pagkopya. Naka-select na ang text para makopya mo. | Gibabagan ang pagkopya. Gi-select na ang teksto aron makopya nimo. |  |
+| 193 | Tell your family | Balitaan ang pamilya | Pahibaloa ang pamilya |  |
+| 194 | Your name | Pangalan mo | Imong ngalan |  |
+| 195 | Where you are | Nasaan ka | Asa ka karon |  |
+| 196 | How are you? | Kumusta ka? | Kumusta ka? |  |
+| 197 | Safe at home | Safe sa bahay | Luwas sa balay |  |
+| 198 | At an evacuation center | Nasa evacuation center | Naa sa evacuation center |  |
+| 199 | I need help | Kailangan ko ng tulong | Nagkinahanglan ko og tabang |  |
+| 200 | Phone battery % (optional) | Battery % ng phone (optional) | Baterya % sa phone (optional) |  |
+| 201 | Note (optional) | Note (optional) | Note (optional) |  |
+| 202 | Tell my family | Balitaan ang pamilya ko | Pahibaloa akong pamilya |  |
+| 203 | Make a message for family | Gumawa ng mensahe para sa pamilya | Paghimo og mensahe para sa pamilya |  |
+| 204 | Choose how you are first. | Piliin muna kung kumusta ka. | Pilia una kung kumusta ka. |  |
+| 205 | Add more | Magdagdag pa | Dugangi pa |  |
+| 206 | Edit | I-edit | Usba |  |
+| 207 | Message to send | Mensaheng ipapadala | Mensahe nga ipadala |  |
+| 208 | Copy message | Kopyahin ang mensahe | Kopyaha ang mensahe | yes |
+| 209 | Copied. Paste it in SMS or Messenger. | Nakopya na. I-paste sa SMS o Messenger. | Nakopya na. I-paste sa SMS o Messenger. |  |
+| 210 | Share link | I-share ang link | I-share ang link | yes |
+| 211 | Open status card | Buksan ang status card | Ablihi ang status card |  |
+| 212 | Link copied. | Nakopya ang link. | Nakopya ang link. |  |
+| 213 | Anyone with the link can read this. | Mababasa ito ng lahat ng may link. | Mabasa kini sa tanan nga naay link. | yes |
+| 214 | Copying is blocked. The text is selected so you can copy it yourself. | Naka-block ang pagkopya. Naka-select na ang text para makopya mo. | Gibabagan ang pagkopya. Gi-select na ang teksto aron makopya nimo. |  |
 
 ## Text messages
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 200 | [SILONG] {name} is SAFE AT HOME in {place} ({details}). | [SILONG] SAFE si {name} sa bahay sa {place} ({details}). | [SILONG] Si {name} LUWAS, naa sa balay sa {place} ({details}). | yes |
-| 201 | [SILONG] {name} is AT AN EVACUATION CENTER in {place} ({details}). | [SILONG] Nasa EVACUATION CENTER si {name} sa {place} ({details}). | [SILONG] Si {name} naa sa EVACUATION CENTER sa {place} ({details}). |  |
-| 202 | [SILONG] {name} NEEDS HELP in {place} ({details}). | [SILONG] KAILANGAN NG TULONG ni {name} sa {place} ({details}). | [SILONG] Si {name} NAGKINAHANGLAN OG TABANG sa {place} ({details}). |  |
-| 203 | Batt: {n}% | Batt: {n}% | Batt: {n}% | yes |
+| 215 | [SILONG] {name} is SAFE AT HOME in {place} ({details}). | [SILONG] SAFE si {name} sa bahay sa {place} ({details}). | [SILONG] Si {name} LUWAS, naa sa balay sa {place} ({details}). | yes |
+| 216 | [SILONG] {name} is AT AN EVACUATION CENTER in {place} ({details}). | [SILONG] Nasa EVACUATION CENTER si {name} sa {place} ({details}). | [SILONG] Si {name} naa sa EVACUATION CENTER sa {place} ({details}). |  |
+| 217 | [SILONG] {name} NEEDS HELP in {place} ({details}). | [SILONG] KAILANGAN NG TULONG ni {name} sa {place} ({details}). | [SILONG] Si {name} NAGKINAHANGLAN OG TABANG sa {place} ({details}). |  |
+| 218 | Batt: {n}% | Batt: {n}% | Batt: {n}% | yes |
 
 ## First launch
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 204 | Welcome to Silong | Welcome sa Silong | Maayong pag-abot sa Silong |  |
-| 205 | In danger now? | Nasa panganib ngayon? | Naa ka ba sa kakuyaw karon? |  |
-| 206 | Your barangay | Barangay mo | Imong barangay |  |
-| 207 | Not listed? Choose the nearest one. | Wala sa listahan? Piliin ang pinakamalapit. | Wala sa listahan? Pilia ang pinakaduol. |  |
-| 208 | Choose your barangay first. | Piliin muna ang barangay mo. | Pilia una ang imong barangay. |  |
-| 209 | Before you start | Bago ka magsimula | Sa dili pa magsugod |  |
-| 210 | Silong is not an emergency service. It cannot alert rescuers. | Hindi emergency service ang Silong. Hindi ito makakatawag ng rescuers. | Dili emergency service ang Silong. Dili kini makatawag og rescuer. |  |
-| 211 | Rain levels are estimates, and evacuation centers are samples. | Tantiya lang ang ulan, at sample lang ang evacuation centers. | Banabana lang ang ulan, ug sample lang ang mga evacuation center. |  |
-| 212 | Your reports, name and location stay on this phone unless you share them. | Nasa phone mo lang ang reports, pangalan at location mo, maliban kung i-share mo. | Naa ra niining phone ang imong mga report, ngalan ug location, gawas kung imong i-share. |  |
-| 213 | By starting, you agree to these: | Sa pagsisimula, sumasang-ayon ka sa mga ito: | Sa pagsugod, mouyon ka niini: |  |
-| 214 | Agree and start | Sumang-ayon at magsimula | Mouyon ug magsugod |  |
+| 219 | Welcome to Silong | Welcome sa Silong | Maayong pag-abot sa Silong |  |
+| 220 | You can change this later in Settings. | Puwede mo itong palitan sa Settings. | Mailisan kini nimo unya sa Settings. |  |
+| 221 | Your barangay | Barangay mo | Imong barangay |  |
+| 222 | Not listed? Choose the nearest one. | Wala sa listahan? Piliin ang pinakamalapit. | Wala sa listahan? Pilia ang pinakaduol. |  |
+| 223 | Choose your barangay first. | Piliin muna ang barangay mo. | Pilia una ang imong barangay. |  |
+| 224 | Before you start | Bago ka magsimula | Sa dili pa magsugod |  |
+| 225 | Silong is not an emergency service. It cannot alert rescuers. | Hindi emergency service ang Silong. Hindi ito makakatawag ng rescuers. | Dili emergency service ang Silong. Dili kini makatawag og rescuer. |  |
+| 226 | Rain levels are estimates, and evacuation centers are samples. | Tantiya lang ang ulan, at sample lang ang evacuation centers. | Banabana lang ang ulan, ug sample lang ang mga evacuation center. |  |
+| 227 | Your reports, name and location stay on this phone unless you share them. | Nasa phone mo lang ang reports, pangalan at location mo, maliban kung i-share mo. | Naa ra niining phone ang imong mga report, ngalan ug location, gawas kung imong i-share. |  |
+| 228 | By starting, you agree to these: | Sa pagsisimula, sumasang-ayon ka sa mga ito: | Sa pagsugod, mouyon ka niini: |  |
+| 229 | Agree and start | Sumang-ayon at magsimula | Mouyon ug magsugod |  |
 
 ## Policies
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 215 | Privacy Policy | Privacy Policy | Privacy Policy |  |
-| 216 | Terms of Service | Terms of Service | Terms of Service |  |
-| 217 | Back | Bumalik | Balik |  |
+| 230 | Privacy Policy | Privacy Policy | Privacy Policy |  |
+| 231 | Terms of Service | Terms of Service | Terms of Service |  |
+| 232 | Back | Bumalik | Balik |  |
 
 ## Guide
 
 | # | English | Taglish | Bisaya | Approved |
 |---|---|---|---|---|
-| 218 | {n} of {total} | {n} sa {total} | {n} sa {total} |  |
-| 219 | Next | Susunod | Sunod |  |
-| 220 | Back | Bumalik | Balik |  |
-| 221 | Skip | Laktawan | Laktawi |  |
-| 222 | Done | Tapos na | Human na |  |
-| 223 | Rain and wind near you | Ulan at hangin sa inyo | Ulan ug hangin duol nimo |  |
-| 224 | Check here first. The color shows how heavy the rain may get in the next 3 hours. | Dito muna tumingin. Ipinapakita ng kulay kung gaano kalakas ang ulan sa susunod na 3 oras. | Dinhi una tan-aw. Ang kolor mopakita kung unsa kakusog ang ulan sa sunod nga 3 ka oras. |  |
-| 225 | Works without signal | Gumagana kahit walang signal | Mogana bisan walay signal |  |
-| 226 | When you see "Ready to use offline", every tab opens without internet. | Kapag nakita mo ang "Puwede nang gamitin offline", bubukas ang lahat ng tab kahit walang internet. | Kung makita nimo ang "Magamit na bisan offline", moabli ang tanang tab bisan walay internet. |  |
-| 227 | Emergency numbers | Emergency numbers | Mga numero sa emerhensiya |  |
-| 228 | Tap to call 911 or the Red Cross. Calls need signal, but not internet. | Pindutin para tumawag sa 911 o Red Cross. Kailangan ng signal, pero hindi ng internet. | Pislita aron motawag sa 911 o Red Cross. Kinahanglan og signal, pero dili internet. |  |
-| 229 | Find an evacuation center | Maghanap ng evacuation center | Pangita og evacuation center |  |
-| 230 | Tap Shelters to see centers near you. These are samples, so confirm with your barangay. | Pindutin ang Shelters para makita ang malalapit. Sample lang ito, kaya kumpirmahin sa barangay. | Pislita ang Silonganan aron makita ang duol nimo. Sample lang kini, busa kumpirmaha sa barangay. |  |
-| 231 | Note floods and brownouts | Itala ang baha at brownout | Isulat ang baha ug brownout |  |
-| 232 | Tap Reports to save what you see. Reports stay on this phone for now. | Pindutin ang Reports para i-save ang nakikita mo. Sa phone na ito lang muna ang reports. | Pislita ang Report aron i-save ang imong nakita. Naa ra una niining phone ang mga report. |  |
-| 233 | Tell your family you are safe | Sabihin sa pamilya na ligtas ka | Pahibaloa ang pamilya nga luwas ka |  |
-| 234 | Tap I'm Safe to make a message you can send by text or chat. | Pindutin ang Safe Ako para gumawa ng mensaheng maipapadala sa text o chat. | Pislita ang Luwas ko aron mohimo og mensahe nga mapadala sa text o chat. |  |
-| 235 | Make Silong yours | Iayos ayon sa gusto mo | Ipahiangay kanimo |  |
-| 236 | Turn on Ultra-Lite for weak signal, or dark mode at night. You can replay this guide here too. | I-on ang Ultra-Lite kapag mahina ang signal, o dark mode sa gabi. Dito rin uulitin ang guide. | I-on ang Ultra-Lite kung hinay ang signal, o dark mode sa gabii. Dinhi pud masubli ang guide. |  |
+| 233 | {n} of {total} | {n} sa {total} | {n} sa {total} |  |
+| 234 | Next | Susunod | Sunod |  |
+| 235 | Back | Bumalik | Balik |  |
+| 236 | Skip | Laktawan | Laktawi |  |
+| 237 | Done | Tapos na | Human na |  |
+| 238 | Rain and wind near you | Ulan at hangin sa inyo | Ulan ug hangin duol nimo |  |
+| 239 | Check here first. It tells you what to do, based on the rain and wind near you. | Dito muna tumingin. Sinasabi nito ang dapat gawin, ayon sa ulan at hangin sa inyo. | Dinhi una tan-aw. Mosulti kini kung unsay buhaton, base sa ulan ug hangin duol nimo. |  |
+| 240 | Works without signal | Gumagana kahit walang signal | Mogana bisan walay signal |  |
+| 241 | When you see "Ready to use offline", every tab opens without internet. | Kapag nakita mo ang "Puwede nang gamitin offline", bubukas ang lahat ng tab kahit walang internet. | Kung makita nimo ang "Magamit na bisan offline", moabli ang tanang tab bisan walay internet. |  |
+| 242 | 911 on every screen | 911 sa bawat screen | 911 sa matag screen |  |
+| 243 | Tap to call 911. Calls need signal, but not internet. Other numbers are on Home. | Pindutin para tumawag sa 911. Kailangan ng signal, pero hindi ng internet. Nasa Home ang ibang numero. | Pislita aron motawag sa 911. Kinahanglan og signal, pero dili internet. Naa sa Home ang ubang numero. |  |
+| 244 | Find an evacuation center | Maghanap ng evacuation center | Pangita og evacuation center |  |
+| 245 | Tap Shelters to see centers near you. These are samples, so confirm with your barangay. | Pindutin ang Shelters para makita ang malalapit. Sample lang ito, kaya kumpirmahin sa barangay. | Pislita ang Silonganan aron makita ang duol nimo. Sample lang kini, busa kumpirmaha sa barangay. |  |
+| 246 | Note floods and brownouts | Itala ang baha at brownout | Isulat ang baha ug brownout |  |
+| 247 | Tap Reports to save what you see. Reports stay on this phone for now. | Pindutin ang Reports para i-save ang nakikita mo. Sa phone na ito lang muna ang reports. | Pislita ang Report aron i-save ang imong nakita. Naa ra una niining phone ang mga report. |  |
+| 248 | Tell your family you are safe | Sabihin sa pamilya na ligtas ka | Pahibaloa ang pamilya nga luwas ka |  |
+| 249 | Tap I'm Safe to make a message you can send by text or chat. | Pindutin ang Safe Ako para gumawa ng mensaheng maipapadala sa text o chat. | Pislita ang Luwas ko aron mohimo og mensahe nga mapadala sa text o chat. |  |
+| 250 | Make Silong yours | Iayos ayon sa gusto mo | Ipahiangay kanimo |  |
+| 251 | Change your language here. Turn on Ultra-Lite for weak signal, or dark mode at night. You can replay this guide here too. | Dito papalitan ang wika. I-on ang Ultra-Lite kapag mahina ang signal, o dark mode sa gabi. Dito rin uulitin ang guide. | Dinhi ilisan ang pinulongan. I-on ang Ultra-Lite kung hinay ang signal, o dark mode sa gabii. Dinhi pud masubli ang guide. |  |

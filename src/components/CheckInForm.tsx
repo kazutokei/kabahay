@@ -277,7 +277,7 @@ export function CheckInForm() {
                   setChooseError(false)
                 }}
               />
-              <span className="title relative max-w-[55%] text-[1.375rem] lite:max-w-none">{t(`safe.${s}`)}</span>
+              <span className="title relative max-w-[55%] min-w-min text-[1.375rem] lite:max-w-none">{t(`safe.${s}`)}</span>
               <span className="mark" aria-hidden="true" />
             </label>
           ))}
@@ -371,7 +371,7 @@ export function CheckInForm() {
         </div>
       </details>
 
-      <button type="submit" className={`btn title text-lg ${help ? 'btn-line min-h-14' : 'btn-main in-reach'}`}>
+      <button type="submit" className={`btn title text-lg ${help ? 'btn-line min-h-14' : 'btn-main in-reach md:static'}`}>
         {t(help ? 'safe.tellHelp' : 'safe.tell')}
       </button>
     </form>

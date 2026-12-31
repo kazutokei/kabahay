@@ -161,3 +161,24 @@ test('Add more keeps what was typed, and opens by itself for a mistake inside', 
   await expect(page.getByText('Enter a number from 0 to 100.')).toBeVisible()
   await expect(page.getByLabel('Note (optional)')).toHaveValue('Upstairs')
 })
+
+for (const width of [360, 412, 1280]) {
+  test(`each picture is whole and clear of the words: ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await withSettings(page)
+    await page.goto('/safe/')
+    await expect(page.locator('.choice [data-part="figure"]')).toHaveCount(3)
+    for (const choice of await page.locator('.choice').all()) {
+      const card = (await choice.boundingBox())!
+      const figure = (await choice.locator('[data-part="figure"]').boundingBox())!
+      const words = await choice.locator('.title').evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        return range.getBoundingClientRect().right
+      })
+      expect(figure.y).toBeGreaterThanOrEqual(card.y - 1)
+      expect(figure.x + figure.width).toBeLessThanOrEqual(card.x + card.width + 1)
+      expect(words).toBeLessThanOrEqual(figure.x + 1)
+    }
+  })
+}
