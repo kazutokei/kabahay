@@ -69,7 +69,7 @@ export function Shell({ children }: { children: ReactNode }) {
   if (!agreed) {
     return (
       <>
-        <TopBar name={<h1 className={BAR_NAME}>{t(path.startsWith('/privacy') ? 'legal.privacy' : 'legal.terms')}</h1>} />
+        <TopBar logo={false} name={<h1 className={BAR_NAME}>{t(path.startsWith('/privacy') ? 'legal.privacy' : 'legal.terms')}</h1>} />
         <main className="px-4 pt-4 pb-10">{children}</main>
       </>
     )

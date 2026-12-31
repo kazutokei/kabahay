@@ -124,13 +124,15 @@ test('large text at 360px does not hide 911', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360)
     const items = await page.locator('header :is(a, button, h1)').evaluateAll((all) => all.map((el) => {
       const r = el.getBoundingClientRect()
-      return { call: el.matches('a[href="tel:911"]'), left: r.left, right: r.right, cut: el.scrollWidth > el.clientWidth + 1 }
+      return { call: el.matches('a[href="tel:911"]'), left: r.left, top: r.top, right: r.right, bottom: r.bottom, cut: el.scrollWidth > el.clientWidth + 1 }
     }))
     const call = items.find((i) => i.call)!
     expect(call.right).toBeLessThanOrEqual(360)
     for (const item of items) {
       expect(item.cut, path).toBe(false)
-      if (!item.call) expect(item.right, path).toBeLessThanOrEqual(call.left)
+      expect(item.right, path).toBeLessThanOrEqual(360)
+      // The barangay sits on its own line, under 911. Everything else sits beside it.
+      if (!item.call && item.top < call.bottom) expect(item.right, path).toBeLessThanOrEqual(call.left)
     }
   }
 })

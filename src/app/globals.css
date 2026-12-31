@@ -3,6 +3,8 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 @custom-variant short (@media (max-height: 740px));
 @custom-variant lite (&:where([data-lite], [data-lite] *));
+/* Short phones give up spacing, so Home's facts still show above the tabs. */
+@custom-variant short (@media (max-height: 680px) and (max-width: 767px));
 
 @font-face {
   font-family: 'Archivo';
@@ -158,7 +160,7 @@
     }
   }
   [data-tour] {
-    scroll-margin-top: 80px;
+    scroll-margin-top: 112px;
   }
   /* The night the opening starts in, so nothing white flashes before it. */
   [data-new] body,
@@ -214,7 +216,7 @@
   }
   /* The sky stays plain behind the words, so rain and hills never cross them. */
   .hero-words {
-    background: linear-gradient(var(--sky) calc(100% - 24px), transparent);
+    background: linear-gradient(var(--sky) calc(100% - var(--fade, 24px)), transparent);
   }
   [data-lite] .hero-words {
     background: none;

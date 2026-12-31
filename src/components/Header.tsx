@@ -1,4 +1,4 @@
-import { Settings as Gear } from 'lucide-react'
+import { ChevronDown, MapPin, Settings as Gear } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import type { Key } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
@@ -21,21 +21,26 @@ export function Header({ open, onSettings, onPlace }: { open: boolean; onSetting
   const home = useHome()
   const name = TITLES[path] ? (
     <h1 className={BAR_NAME}>{t(TITLES[path])}</h1>
-  ) : path === '/' ? (
+  ) : (
+    <span className={`head-name ${BAR_NAME}`}>KaBahay</span>
+  )
+  const place = path === '/' && (
     <button
       type="button"
       aria-label={`${barangay.name}, ${barangay.city}. ${t('place.change')}`}
       onClick={onPlace}
-      className={`head-name min-h-[44px] rounded-md ${BAR_NAME}`}
+      className="head-name flex short:-my-2 min-h-11 max-w-full items-center gap-1.5 rounded-md text-left leading-tight font-medium"
     >
-      {barangay.name}
+      <MapPin size={18} className="flex-none" aria-hidden="true" />
+      <span className="min-w-0">
+        {barangay.name}, {barangay.city}
+      </span>
+      <ChevronDown size={18} className="flex-none" aria-hidden="true" />
     </button>
-  ) : (
-    <span className={BAR_NAME}>KaBahay</span>
   )
   return (
     // On Home the bar is the top of the sky.
-    <TopBar name={name} sky={path === '/' && !settings.lite ? skyColors(home.scene) : null}>
+    <TopBar name={name} logo={!TITLES[path]} below={place} sky={path === '/' && !settings.lite ? skyColors(home.scene) : null}>
       <button
         type="button"
         data-tour="settings"

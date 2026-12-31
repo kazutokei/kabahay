@@ -31,8 +31,8 @@ export function HomeHero({ headline, notices, scene, t }: Pick<HomeState, 'headl
       <div className={`hero-art absolute inset-x-0 bottom-0 -z-10 ${notices.length ? 'opacity-45' : ''}`}>
         <Scene look={scene} />
       </div>
-      <div className="hero-words px-4 pb-6 md:px-6 md:pt-6">
-        <div data-tour="now" aria-live="polite" className="pt-2">
+      <div className="hero-words px-4 pb-6 md:px-6 md:pt-6 short:pb-2 short:[--fade:8px]">
+        <div data-tour="now" aria-live="polite" className="pt-2 short:pt-0">
           <h1 className="title text-[2.375rem] leading-[1.05] text-balance md:text-5xl">{t(`home.${headline}`)}</h1>
           {help && <p className="mt-2 max-w-[34ch] text-lg leading-snug font-medium">{t(help)}</p>}
         </div>

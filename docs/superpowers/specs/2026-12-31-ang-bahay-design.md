@@ -63,7 +63,7 @@ Everything below is a builder's call that follows from the mockups, unless it sa
 
 ## Every screen
 
-- **Header:** logo, the barangay on Home or the page name elsewhere, a settings button, and a red **911** button. The 911 button is in the same corner on every tab, on first launch and on the policy pages. It opens the phone's dialer.
+- **Header:** the logo and "KaBahay" on Home, with the barangay on its own line below; only the page name elsewhere, because a logo beside it reads as that page's icon. Then a settings button, and a red **911** button. The 911 button is in the same corner on every tab, on first launch and on the policy pages. It opens the phone's dialer.
 - **Tabs:** Home, Shelters, Reports, I'm Safe. "Alerts" is renamed "Home". Web addresses stay the same.
 - **Connection:** Home always shows the connection and the forecast's age in the panel. On any tab, one line appears under the header only when the signal is weak or gone, or reports are waiting to send.
 - **Language** moves from the header into Settings and stays on the first-launch screen. Tapping the barangay name on Home opens Settings, where it can be changed.
