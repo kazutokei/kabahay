@@ -1,12 +1,17 @@
 import { Signal, SignalLow, WifiOff } from 'lucide-react'
 import { useConnection } from '@/lib/connection'
+import { useNow } from '@/lib/clock'
+import { useForecast } from '@/lib/forecast-store'
 import { useOfflineReady } from '@/lib/offline-ready'
 import { useSettings } from '@/lib/settings'
+import { ageText } from '@/lib/time'
 
 const ICONS = { online: Signal, weak: SignalLow, offline: WifiOff }
 
 export function ConnectionBar() {
-  const { t } = useSettings()
+  const { settings, t } = useSettings()
+  const { forecast } = useForecast()
+  const now = useNow()
   const { status } = useConnection()
   const offlineReady = useOfflineReady()
   const Icon = ICONS[status]
@@ -17,6 +22,9 @@ export function ConnectionBar() {
         <Icon size={16} aria-hidden="true" />
         {label}
       </span>
+      {settings.mode === 'live' && forecast && now > 0 && (
+        <span>{t('wx.updated', { age: ageText(t, forecast.fetchedAt, now) })}</span>
+      )}
       {offlineReady && <span className="ml-auto">{t('conn.ready')}</span>}
     </div>
   )

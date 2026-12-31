@@ -1,0 +1,30 @@
+import type { CardKey } from './i18n/card'
+import type { Params } from './i18n/core'
+
+export interface Age {
+  unit: 'now' | 'min' | 'hour' | 'day'
+  n: number
+}
+
+export function ageParts(then: number, now: number): Age {
+  const minutes = Math.floor((now - then) / 60_000)
+  if (minutes < 1) return { unit: 'now', n: 0 }
+  if (minutes < 60) return { unit: 'min', n: minutes }
+  const hours = Math.floor(minutes / 60)
+  return hours < 24 ? { unit: 'hour', n: hours } : { unit: 'day', n: Math.floor(hours / 24) }
+}
+
+/** "8 min ago", using whichever translate function the caller has. */
+export function ageText(t: (key: CardKey, params?: Params) => string, then: number, now: number): string {
+  const { unit, n } = ageParts(then, now)
+  return t(`age.${unit}`, { n })
+}
+
+const format = (options: Intl.DateTimeFormatOptions) => {
+  const formatter = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', ...options })
+  // Newer browsers put a narrow no-break space before PM, which some SMS apps garble.
+  return (ms: number) => formatter.format(ms).replace(/\u202f/g, ' ')
+}
+
+export const manilaTime = format({ hour: 'numeric', minute: '2-digit' })
+export const manilaDateTime = format({ dateStyle: 'medium', timeStyle: 'short' })

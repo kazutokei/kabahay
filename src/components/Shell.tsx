@@ -1,5 +1,7 @@
 'use client'
 import { useEffect, useState, type ReactNode } from 'react'
+import { useConnection } from '@/lib/connection'
+import { useKeepForecast } from '@/lib/forecast-store'
 import { htmlLang } from '@/lib/i18n'
 import { shouldOfferBisaya, useSettings } from '@/lib/settings'
 import { Header } from './Header'
@@ -7,9 +9,11 @@ import { NavBar } from './NavBar'
 import { SettingsPanel } from './SettingsPanel'
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { settings, canSave, update, t } = useSettings()
+  const { settings, canSave, update, t, barangay } = useSettings()
   const [open, setOpen] = useState(false)
   const { lang, theme, lite, mode } = settings
+  const { reachable } = useConnection()
+  useKeepForecast(barangay, mode === 'live', reachable)
 
   useEffect(() => {
     const root = document.documentElement

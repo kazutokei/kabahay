@@ -1,5 +1,5 @@
-import { PlaceBar } from '@/components/PlaceBar'
+import { AlertsView } from '@/components/AlertsView'
 
-export default function AlertsPage() {
-  return <PlaceBar />
+export default function Page() {
+  return <AlertsView />
 }
