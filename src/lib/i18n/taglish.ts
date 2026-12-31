@@ -56,6 +56,7 @@ export const taglish: Record<Key, string> = {
   'rain.unknown': 'Walang rain forecast ngayon',
   'rain.unknownHelp': 'Hindi ibig sabihin nito na ligtas. Tingnan ang PAGASA o magtanong sa barangay.',
   'rain.summary': 'Pinakamalakas: {n} mm sa oras hanggang {time}',
+  'rain.dry': 'Walang ulan sa forecast na ito.',
   'rain.hour': '{time}: {n} mm',
   'wx.updated': 'Forecast: {age}',
   'wx.stale': 'Lampas 6 oras na ang forecast na ito at baka mali na.',

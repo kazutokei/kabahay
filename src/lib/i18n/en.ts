@@ -55,6 +55,7 @@ export const en = {
   'rain.unknown': 'No rain forecast available',
   'rain.unknownHelp': 'This does not mean it is safe. Check PAGASA or ask your barangay.',
   'rain.summary': 'Heaviest: {n} mm in the hour to {time}',
+  'rain.dry': 'No rain in this forecast.',
   'rain.hour': '{time}: {n} mm',
   'wx.updated': 'Forecast: {age}',
   'wx.stale': 'This forecast is over 6 hours old and may be wrong.',

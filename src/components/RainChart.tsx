@@ -7,14 +7,17 @@ const BAR = { none: 'bg-field', yellow: 'bg-[#eab308]', orange: 'bg-alert-orange
 export function RainChart({ hours, lite, t }: { hours: Hour[]; lite: boolean; t: T }) {
   const peak = hours.reduce((a, b) => (b.rainMm > a.rainMm ? b : a))
   const top = Math.max(10, peak.rainMm)
+  const dry = peak.rainMm < 0.1
   const line = (h: Hour) => t('rain.hour', { time: manilaTime(h.endsAt), n: Math.round(h.rainMm * 10) / 10 })
   return (
     <section aria-labelledby="rain-next">
       <h2 id="rain-next" className="font-bold">
         {t('rain.next12')}
       </h2>
-      <p className="mb-2 text-muted">{t('rain.summary', { n: Math.round(peak.rainMm * 10) / 10, time: manilaTime(peak.endsAt) })}</p>
-      {lite ? (
+      <p className="mb-2 text-muted">
+        {dry ? t('rain.dry') : t('rain.summary', { n: Math.round(peak.rainMm * 10) / 10, time: manilaTime(peak.endsAt) })}
+      </p>
+      {dry ? null : lite ? (
         <ul className="grid grid-cols-2 gap-x-4">
           {hours.map((h) => (
             <li key={h.endsAt}>{line(h)}</li>

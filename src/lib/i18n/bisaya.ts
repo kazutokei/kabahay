@@ -59,6 +59,7 @@ export const bisaya: Record<Key, Reviewed> = {
   'rain.unknown': draft('Walay rain forecast karon'),
   'rain.unknownHelp': draft('Wala kini magpasabot nga luwas. Tan-awa ang PAGASA o pangutana sa barangay.'),
   'rain.summary': draft('Pinakakusog: {n} mm sa oras hangtod {time}'),
+  'rain.dry': draft('Walay ulan niining forecast.'),
   'rain.hour': draft('{time}: {n} mm'),
   'wx.updated': draft('Forecast: {age}'),
   'wx.stale': draft('Kapin na sa 6 ka oras kining forecast ug basin sayop na.'),
