@@ -25,6 +25,7 @@ export function HomeHero({ headline, notices, scene, t }: Pick<HomeState, 'headl
   const help = HELP[headline]
   return (
     <section
+      data-demo={headline === 'demo' || undefined}
       className={`bleed hero relative isolate flex flex-col overflow-hidden md:rounded-lg lite:bg-none! lite:bg-head lite:text-white ${sky.dark ? 'text-white' : 'text-navy'}`}
       style={{ backgroundImage: skyGradient(sky), '--sky': sky.stops[0] } as CSSProperties}
     >

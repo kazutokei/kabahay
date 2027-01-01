@@ -31,6 +31,8 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 }
 
 export const manilaTime = format({ hour: 'numeric', minute: '2-digit' })
+/** "4 PM", for forecasts that only change on the hour. */
+export const manilaHourName = format({ hour: 'numeric' })
 export const manilaDate = format({ dateStyle: 'medium' })
 export const manilaDateTime = format({ dateStyle: 'medium', timeStyle: 'short' })
 

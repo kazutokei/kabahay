@@ -13,12 +13,21 @@ test('each of the 83 provinces matches its own towns and no others', () => {
 }, 20_000)
 
 test('every town is found inside a list for its province, and only there', () => {
-  for (const t of TOWNS.filter((_, i) => i % 7 === 0)) {
+  // Cotabato's 2024 towns also answer to the towns they came from, tested below.
+  for (const t of TOWNS.filter((t, i) => i % 7 === 0 && t.province !== 'Cotabato')) {
     const area = `the northern portion of ${t.province} (${t.name})`
     expect(all(area, 'yes'), area).toEqual([t.id])
     expect(all(area, 'unclear'), area).toEqual([])
   }
 }, 30_000)
+
+test("towns made in 2024 follow the towns they came from, because PAGASA's lists may not name them", () => {
+  const list = 'the western portion of Cotabato (Pikit, Midsayap)'
+  for (const name of ['Pikit', 'Tugunan', 'Malidegao', 'Ligawasan', 'Midsayap', 'Kadayangan', 'Nabalawag']) expect(fit(list, `${name}, Cotabato`), name).toBe('yes')
+  for (const name of ['Kapalawan', 'Old Kaabakan', 'Pahamuddin', 'Arakan']) expect(fit(list, `${name}, Cotabato`), name).toBe('elsewhere')
+  expect(fit('Cotabato', 'Tugunan, Cotabato')).toBe('yes')
+  expect(fit('the northern portion of Cebu (Carmen)', 'Kapalawan, Cotabato')).toBe('no')
+})
 
 describe('names that look alike', () => {
   const NO: [string, string][] = [

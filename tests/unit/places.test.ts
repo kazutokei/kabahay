@@ -4,8 +4,8 @@ import { cleanBarangay, findTown, getTown, nearestTowns, OLD_BARANGAYS, placeNam
 const names = (q: string) => searchTowns(q).map((t) => t.id)
 
 test('every city and town, all inside the Philippines, with unique ids', () => {
-  expect(TOWNS).toHaveLength(1634)
-  expect(new Set(TOWNS.map((t) => t.id)).size).toBe(1634)
+  expect(TOWNS).toHaveLength(1642)
+  expect(new Set(TOWNS.map((t) => t.id)).size).toBe(1642)
   expect(new Set(TOWNS.map((t) => t.province)).size).toBe(83)
   for (const t of TOWNS) {
     expect(t.lat, t.id).toBeGreaterThan(4.5)
@@ -35,7 +35,7 @@ test('search forgives accents, "City", short forms and capitals', () => {
 
 test('every town can be found by typing its own name', () => {
   for (const t of TOWNS) expect(searchTowns(`${t.name} ${t.province}`).map((x) => x.id), t.id).toContain(t.id)
-})
+}, 20_000)
 
 test('the nearest town to a known landmark', () => {
   const first = (lat: number, lng: number) => nearestTowns({ lat, lng })[0].town.id

@@ -12,6 +12,7 @@ import {
   type SafetyStatus,
 } from '@/lib/checkin'
 import { useCircle } from '@/lib/circle'
+import { usePeople } from '@/lib/people'
 import type { T } from '@/lib/i18n'
 import type { CardKey } from '@/lib/i18n/card'
 import { focusOnShow } from '@/lib/on-show'
@@ -22,6 +23,7 @@ import { CheckInArt } from './Drawings'
 import { Disclosure } from './Disclosure'
 import { Field } from './Field'
 import { Notice } from './Notice'
+import { TextPeople } from './TextPeople'
 
 const NAME_KEY = 'kabahay.name.v1'
 const HEADLINE: Record<SafetyStatus, CardKey> = {
@@ -58,6 +60,7 @@ export function CheckInForm({ onCircle }: { onCircle(): void }) {
   // The finished page cannot know about a circle, so the line waits until the phone's own data is read.
   const read = useSyncExternalStore(noopSubscribe, () => true, () => false)
   const circle = useCircle()
+  const people = usePeople()
   const { settings, t, place: defaultPlace } = useSettings()
   const savedName = useSyncExternalStore(noopSubscribe, readSavedName, () => '')
   const [typedName, setTypedName] = useState<string | null>(null)
@@ -200,22 +203,31 @@ export function CheckInForm({ onCircle }: { onCircle(): void }) {
           {help && <CallFirst t={t} />}
 
           <div>
-            <label htmlFor="safe-output" className="mb-1.5 block text-sm font-semibold">
-              {t('safe.message')}
-            </label>
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="safe-output" className="font-semibold">
+                {t('safe.message')}
+              </label>
+              <button type="button" className="link -my-1 gap-1.5" onClick={() => setCreated(null)}>
+                <Pencil size={16} aria-hidden="true" />
+                {t('safe.edit')}
+              </button>
+            </div>
             <textarea
               id="safe-output"
               ref={msgRef}
               readOnly
               rows={4}
               value={msg}
+              spellCheck={false}
               onFocus={(e) => e.currentTarget.select()}
-              className="field bg-bg py-2.5 font-medium"
+              className="bubble"
             />
           </div>
 
+          <TextPeople message={msg} />
+
           <div className="grid gap-2 sm:grid-cols-2">
-            <button type="button" className="btn btn-main text-lg" onClick={() => void copyText(msg, 'copied')}>
+            <button type="button" className={`btn ${people.length ? 'btn-outline' : 'btn-main text-lg'}`} onClick={() => void copyText(msg, 'copied')}>
               {feedback === 'copied' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
               {t('safe.copy')}
             </button>
@@ -262,13 +274,6 @@ export function CheckInForm({ onCircle }: { onCircle(): void }) {
               </div>
             </Notice>
           )}
-
-          <div className="flex justify-start border-t border-line pt-3">
-            <button type="button" className="btn btn-outline" onClick={() => setCreated(null)}>
-              <Pencil size={16} aria-hidden="true" />
-              {t('safe.edit')}
-            </button>
-          </div>
         </div>
       </section>
     )

@@ -1,5 +1,5 @@
 import type { T } from '@/lib/i18n'
-import { manilaTime } from '@/lib/time'
+import { manilaHourName, manilaTime } from '@/lib/time'
 import { FLOOD_MM, rainLevel, type Hour } from '@/lib/weather'
 
 const BAR = { none: 'bg-[var(--water)]', yellow: 'bg-[#eab308]', orange: 'bg-alert-orange', red: 'bg-alert-red' }
@@ -11,7 +11,8 @@ export function RainChart({ hours, lite, t }: { hours: Hour[]; lite: boolean; t:
   const little = peak.rainMm < 1
   const height = (n: number) => `${(n / top) * 80}%` // leaves room above for the number
   const mm = (h: Hour) => Math.round(h.rainMm * 10) / 10
-  const line = (h: Hour) => t('rain.hour', { time: manilaTime(h.endsAt), n: mm(h) })
+  const span = (h: Hour) => ({ from: manilaHourName(h.endsAt - 3_600_000), to: manilaHourName(h.endsAt) })
+  const line = (h: Hour) => t('rain.hour', { ...span(h), n: mm(h) })
   return (
     <section aria-labelledby="rain-next">
       <h2 id="rain-next" className="font-bold">
@@ -26,10 +27,10 @@ export function RainChart({ hours, lite, t }: { hours: Hour[]; lite: boolean; t:
       </p>
       {hours.length < 12 && <p className="text-sm font-semibold">{t('rain.ends', { time: manilaTime(hours[hours.length - 1].endsAt) })}</p>}
       {little ? null : lite ? (
-        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm tabular-nums">
+        <ul className="mt-3 grid w-fit gap-y-1 tabular-nums">
           {hours.map((h) => (
-            <li key={h.endsAt} className={h === peak ? 'font-bold text-fg' : 'text-muted'}>
-              {line(h)}
+            <li key={h.endsAt} className={`flex justify-between gap-8 ${h === peak ? 'font-bold text-fg' : 'text-muted'}`}>
+              <span>{t('rain.span', span(h))}</span> <span>{mm(h)} mm</span>
             </li>
           ))}
         </ul>

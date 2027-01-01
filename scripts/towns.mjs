@@ -35,6 +35,17 @@ const NAME = {
 /** Maguindanao became two provinces in 2022. */
 const MAGUINDANAO_NORTH = ['Barira', 'Buldon', 'Datu Blah T. Sinsuat', 'Datu Odin Sinsuat', 'Kabuntalan', 'Matanog', 'Northern Kabuntalan', 'Parang', 'Sultan Kudarat', 'Sultan Mastura', 'Talitay', 'Upi']
 
+/**
+ * Eight towns made in 2024 from barangays that had joined the Bangsamoro region. The place codes do not have them yet.
+ * Positions from Wikipedia, checked against OpenStreetMap. They lie inside Cotabato province, which is how PAGASA's areas cover them.
+ */
+const NEW_TOWNS = {
+  Cotabato: [
+    ['Kadayangan', 7.125, 124.475], ['Kapalawan', 7.242, 124.792], ['Ligawasan', 6.975, 124.683], ['Malidegao', 7.061, 124.678],
+    ['Nabalawag', 7.106, 124.494], ['Old Kaabakan', 7.233, 124.845], ['Pahamuddin', 7.206, 124.375], ['Tugunan', 7.047, 124.614],
+  ],
+}
+
 const small = (s) => s.replace(/ (De|Del|Of|Sa|Ng)(?= )/g, (w) => w.toLowerCase())
 const townName = (name) => NAME[name] ?? small(/^City of /.test(name) ? `${name.slice(8)} City` : name)
 const get = async (url, init) => {
@@ -71,7 +82,10 @@ for (const t of towns) {
   if (!at) throw new Error(`No position for ${t.name} ${t.psgc10DigitCode}`)
   ;(out[province] ??= []).push([name, +at[0].toFixed(3), +at[1].toFixed(3)])
 }
+for (const [province, rows] of Object.entries(NEW_TOWNS)) {
+  for (const row of rows) if (!out[province].some(([name]) => name === row[0])) out[province].push(row)
+}
 const order = new Intl.Collator('en').compare
 const lines = Object.keys(out).sort(order).map((p) => `${JSON.stringify(p)}:[\n${out[p].sort((a, b) => order(a[0], b[0])).map((r) => JSON.stringify(r)).join(',\n')}\n]`)
 writeFileSync(OUT, `{\n${lines.join(',\n')}\n}\n`)
-console.log(`${towns.length} towns in ${lines.length} provinces`)
+console.log(`${Object.values(out).flat().length} towns in ${lines.length} provinces`)

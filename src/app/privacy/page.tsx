@@ -10,6 +10,7 @@ export default function Page() {
         <ul>
           <li>Your settings: town, barangay if you typed one, language, display choices, and your agreement to these policies</li>
           <li>Your go-bag list, reports, votes, and the name you use in I&apos;m Safe</li>
+          <li>The names and mobile numbers of people you add to text. KaBahay never sends this list anywhere. If you choose from your contacts, it sees only the people you pick</li>
           <li>If you use My Circle: its invite, your sharing choices, and the last updates from the people in it</li>
           <li>The last weather forecast and warnings, so they work offline</li>
         </ul>
@@ -81,7 +82,7 @@ export default function Page() {
         <p>
           You choose who receives them. A status link contains your name, place, status, battery level, note, the time, and your position if you added it. Anyone who has the link can
           read it, and KaBahay cannot take it back. Those details sit after the # in the link, a part browsers do not send to web servers. The app you
-          use to send it, such as Messenger, handles it under its own policy.
+          use to send it, such as Messenger, handles it under its own policy. &ldquo;Text&rdquo; buttons open your phone&apos;s own messaging app, and nothing is sent until you tap send there.
         </p>
       </Part>
       <Part title="Deleting your data" short="One button in Settings erases it.">

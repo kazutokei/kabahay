@@ -24,7 +24,7 @@ const PAGES: Record<'privacy' | 'terms', { look: SceneLook; title: Key; line: Ke
     title: 'priv.title',
     line: 'priv.never',
     groups: [
-      { title: 'priv.in', Icon: House, items: ['priv.in1', 'priv.in2', 'priv.in3'] },
+      { title: 'priv.in', Icon: House, items: ['priv.in1', 'priv.in2', 'priv.in3', 'priv.in4'] },
       { title: 'priv.out', Icon: Send, items: ['priv.out1', 'priv.out2', 'priv.out3'] },
       { title: 'priv.auto', Icon: Globe, items: ['priv.auto1', 'priv.auto2'] },
     ],

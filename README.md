@@ -49,9 +49,10 @@ Note a flood, power, water or road problem in a few taps. For floods, pick the d
 
 <p align="center"><sub>Reports, choosing a flood depth in dark mode, and Ultra-Lite.</sub></p>
 
-## I'm Safe and My Circle
+## I'm Safe, texts and My Circle
 
 - **I'm Safe:** Tap the picture that fits, then **Share how I am**. You get a message ready to send, with a link to a small status card that opens without the app.
+- **Text my people:** Save up to 10 mobile numbers in their own tab. When you share how you are, each person gets a **Text** button that opens your messaging app with the message ready. Texts can get through when data does not. The list stays on your phone.
 - **My Circle:** Invite people you trust by link or QR code, then see how they are and where they last shared from. Updates are locked on your phone before they are sent, so the server can't read them. They stop showing within 72 hours, then are erased.
 
 ## Made for bad signal
@@ -67,7 +68,6 @@ There are no accounts. Your checklist, reports and settings stay on your phone, 
 ## Good to know
 
 - **Weather and distances start from the center of your city or town,** not your street. In a large city, your side of it may differ. On Shelters, you can measure from where you are instead.
-- **Eight new Bangsamoro towns from 2024 are not listed yet.** Pick the town yours was part of before.
 - **The evacuation center list is incomplete.** It comes from OpenStreetMap volunteers, and some areas have very few entries.
 - **Storm signals can be late.** They are copied from PAGASA's bulletin page. If KaBahay can't read the page, or its copy is more than 6 hours old, it says so instead of guessing.
 - **Rain levels are estimates** from a forecast, not PAGASA warnings.

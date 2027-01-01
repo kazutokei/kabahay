@@ -35,7 +35,7 @@ export default function Page() {
       </Part>
       <Part title="No guarantee" short="It is free, and it can be wrong or stop working.">
         <p>
-          KaBahay is a free portfolio project, provided as it is. It may stop working, lose saved data or contain mistakes. As far as the law allows,
+          KaBahay is free and provided as it is. It may stop working, lose saved data or contain mistakes. As far as the law allows,
           its maker is not responsible for losses that come from relying on it. Nothing here removes rights that Philippine law gives you.
         </p>
       </Part>

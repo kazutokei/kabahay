@@ -23,6 +23,7 @@ async function problems(page: Page) {
 
 for (const [look, settings] of Object.entries(LOOKS)) {
   test(`WCAG AA: every tab, ${look}`, async ({ page }) => {
+    test.setTimeout(45_000) // four full checks, and the first ones run while the browsers start
     await withSettings(page, settings)
     for (const path of TABS) {
       await page.goto(path)
@@ -161,5 +162,27 @@ for (const path of ['/reports/', '/safe/']) {
       if (covered) hidden.push(covered)
     }
     expect(hidden).toEqual([])
+  })
+}
+
+for (const theme of ['light', 'dark']) {
+  test(`WCAG AA: people to text, ${theme}`, async ({ page }) => {
+    await withSettings(page, { theme })
+    await page.addInitScript(() => localStorage.setItem('kabahay.people.v1', JSON.stringify([{ name: 'Mama', phone: '+639171234567' }])))
+    await page.goto('/safe/')
+    await page.getByRole('tab', { name: 'My people' }).click()
+    await page.getByRole('button', { name: 'Add someone to text' }).click()
+    await page.getByRole('button', { name: 'Save person' }).click()
+    expect(await problems(page), 'adding, with errors').toEqual([])
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Remove Mama' }).click()
+    expect(await problems(page), 'removed, with undo').toEqual([])
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await page.getByRole('tab', { name: 'Send update' }).click()
+    await page.getByRole('radio', { name: 'Safe at home' }).check()
+    await page.getByLabel('Your name').fill('Kent')
+    await page.getByRole('button', { name: 'Share how I am' }).click()
+    await expect(page.getByRole('link', { name: 'Text Mama' })).toBeVisible()
+    expect(await problems(page), 'text buttons').toEqual([])
   })
 }

@@ -15,7 +15,7 @@ const NAMES = {
   app: 'General', nav: 'Tabs', conn: 'Connection', demo: 'Demo', settings: 'Settings', place: 'Barangay', offer: 'Bisaya offer',
   wind: 'Wind', rain: 'Rain', wx: 'Forecast', bag: 'Go-bag', hot: 'Emergency numbers', shelter: 'Shelters',
   filter: 'Filters', report: 'Reports', depth: 'Flood depth', access: 'Can vehicles pass?', error: 'Mistakes in forms',
-  safe: "I'm Safe", msg: 'Text messages', setup: 'First launch', legal: 'Policies', priv: 'Privacy at a glance', term: 'Terms at a glance', tour: 'Guide', card: 'Status card', call: 'Calling', age: 'Time',
+  safe: "I'm Safe", people: 'Text my people', msg: 'Text messages', setup: 'First launch', legal: 'Policies', priv: 'Privacy at a glance', term: 'Terms at a glance', tour: 'Guide', card: 'Status card', call: 'Calling', age: 'Time',
 }
 const cell = (s) => s.replaceAll('|', '\\|')
 const groups = new Map()

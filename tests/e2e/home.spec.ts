@@ -123,7 +123,7 @@ test('the go-bag fact jumps to the list and counts to 12', async ({ page }) => {
 
 test('the first screen fits a short phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 })
-  for (const [lang, mode, rain] of [['en', 'live', DRY], ['taglish', 'live', [31, ...DRY]], ['bisaya', 'live', [31, ...DRY]], ['taglish', 'demo', DRY]] as ['en', 'live', number[]][]) {
+  for (const [lang, mode, rain] of [['en', 'live', DRY], ['taglish', 'live', [31, ...DRY]], ['bisaya', 'live', [31, ...DRY]], ['taglish', 'demo', DRY], ['bisaya', 'demo', DRY]] as ['en', 'live', number[]][]) {
     await page.clock.install({ time: NOW })
     await mockWeather(page, NOW, rain)
     await page.goto('/privacy/')
@@ -131,7 +131,8 @@ test('the first screen fits a short phone', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('[data-tour="conn"]')).toBeVisible()
     await expect(page.locator('.kabahay-art')).toHaveCount(1)
-    const tabs = (await page.getByRole('navigation').boundingBox())!.y
+    // The round Home button stands a little above the tabs.
+    const tabs = (await page.locator('[data-lamp]').boundingBox())!.y
     for (const el of [headline(page), page.locator('dl')]) {
       const box = (await el.boundingBox())!
       expect(box.y, `${lang} ${mode}`).toBeGreaterThanOrEqual(0)
@@ -174,7 +175,7 @@ test('emergency numbers dial, and Ultra-Lite lists the rain as text', async ({ p
   await page.goto('/')
   await expect(page.getByRole('link', { name: /911/ }).first()).toHaveAttribute('href', 'tel:911')
   await expect(page.getByRole('link', { name: /143/ })).toHaveAttribute('href', 'tel:143')
-  await expect(page.getByText('3:00 PM: 32 mm')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: '2 PM to 3 PM' })).toHaveText('2 PM to 3 PM 32 mm')
 })
 
 test('a wrong phone clock is pointed out, and the hours stay right', async ({ page }) => {

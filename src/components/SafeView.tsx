@@ -5,9 +5,11 @@ import { parseCircleInvite, type CircleInvite } from '@/lib/circle-crypto'
 import { useSettings } from '@/lib/settings'
 import { CheckInForm } from './CheckInForm'
 import { FamilyCircle } from './FamilyCircle'
+import { TextPeople } from './TextPeople'
 
-const TABS = ['send', 'circle'] as const
+const TABS = ['send', 'people', 'circle'] as const
 type Tab = (typeof TABS)[number]
+const LABEL = { send: 'safe.tabSend', people: 'safe.tabPeople', circle: 'safe.tabCircle' } as const
 
 export function SafeView() {
   const { t } = useSettings()
@@ -34,7 +36,7 @@ export function SafeView() {
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     e.preventDefault()
-    const next = tab === 'send' ? 'circle' : 'send'
+    const next = TABS[(TABS.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]
     setTab(next)
     tabs.current?.querySelector<HTMLElement>(`#tab-${next}`)?.focus()
   }
@@ -42,7 +44,7 @@ export function SafeView() {
   return (
     <>
       <div className="bleed border-b border-line bg-card px-4 md:mx-auto md:w-full md:max-w-2xl md:rounded-lg md:border">
-        <div ref={tabs} role="tablist" aria-label={t('safe.title')} className="flex gap-6" onKeyDown={onKey}>
+        <div ref={tabs} role="tablist" aria-label={t('safe.title')} className="flex flex-wrap gap-x-5" onKeyDown={onKey}>
           {TABS.map((k) => {
             const active = tab === k
             return (
@@ -57,7 +59,7 @@ export function SafeView() {
                 onClick={() => setTab(k)}
                 className={`tab transition-[color,border-color,transform] duration-150 active:scale-[0.97] ${active ? 'border-brand font-bold text-fg' : 'hover:text-fg'}`}
               >
-                {t(k === 'send' ? 'safe.tabSend' : 'safe.tabCircle')}
+                {t(LABEL[k])}
               </button>
             )
           })}
@@ -72,6 +74,8 @@ export function SafeView() {
               tabs.current?.querySelector<HTMLElement>('#tab-circle')?.focus()
             }}
           />
+        ) : tab === 'people' ? (
+          <TextPeople />
         ) : (
           <FamilyCircle otherInvite={otherInvite} onInviteDone={() => setOtherInvite(null)} />
         )}

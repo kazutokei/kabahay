@@ -219,11 +219,11 @@ test('the policy says what My Circle sends', async ({ page }) => {
   await expect(page.locator('main')).not.toContainText('KaBahay does not send it anywhere')
 })
 
-test('the two views can be switched with the arrow keys', async ({ page }) => {
+test('My Circle can be reached with the arrow keys', async ({ page }) => {
   await withSettings(page)
   await page.goto('/safe/')
   await page.getByRole('tab', { name: 'Send update' }).focus()
-  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowLeft')
   await expect(page.getByRole('tab', { name: 'My Circle' })).toBeFocused()
   await expect(page.getByRole('tabpanel', { name: 'My Circle' })).toBeVisible()
 })

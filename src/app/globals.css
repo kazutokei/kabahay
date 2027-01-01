@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
-@custom-variant short (@media (max-height: 740px));
 @custom-variant lite (&:where([data-lite], [data-lite] *));
 /* Short phones give up spacing, so Home's facts still show above the tabs. */
 @custom-variant short (@media (max-height: 680px) and (max-width: 767px));
@@ -224,6 +223,15 @@
   @media (min-width: 768px) {
     .hero {
       --art: 420px;
+    }
+  }
+  /* The demo banner takes room, so on a short phone the ground makes way and the wind signal stays above the tabs. */
+  @media (max-height: 740px) and (max-width: 767px) {
+    .hero[data-demo] {
+      --art: max(100svh - 520px, 58vw - 26px);
+    }
+    .hero[data-demo] .hero-art {
+      transform: translateY(26px);
     }
   }
   [data-lite] .hero {
@@ -567,6 +575,11 @@
       border-color var(--t-fast) var(--ease),
       background-color var(--t-fast) var(--ease),
       box-shadow var(--t-fast) var(--ease);
+  }
+  /* The finished message, shaped like a text and not like a box to type in. Still a textarea, so it can be selected when copying is blocked. */
+  .bubble {
+    @apply mt-1 block w-full resize-none rounded-2xl rounded-br-sm bg-panel px-4 py-3 text-base leading-snug font-medium text-fg;
+    field-sizing: content;
   }
   select.field,
   .select {

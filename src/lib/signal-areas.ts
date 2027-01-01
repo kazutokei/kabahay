@@ -40,6 +40,13 @@ const TOWN_ALIASES: Record<string, string[]> = {
 }
 const ALIAS = new Map(Object.entries(TOWN_ALIASES).map(([name, towns]) => [plain(name), towns.map(plain)]))
 
+/** Towns made in 2024, and the towns they came from. PAGASA's lists may still use only the old names. */
+const CAME_FROM: Record<string, string[]> = {
+  Pahamuddin: ['Pigkawayan', 'Pigcawayan'], Kadayangan: ['Midsayap'], Nabalawag: ['Midsayap'], 'Old Kaabakan': ['Kabacan'], Kapalawan: ['Carmen'],
+  Malidegao: ['Pikit'], Ligawasan: ['Pikit'], Tugunan: ['Pikit', 'Aleosan'],
+}
+const cameFrom = (name: string, town: Town) => town.province === 'Cotabato' && !!CAME_FROM[town.name]?.some((old) => plain(old) === name)
+
 const island = (name: string) => ISLANDS[name.replace(/ (islands?|is|group of islands)$/, '')]
 const PLAIN = new Map(TOWNS.map((t) => [t, plain(t.name)]))
 const isTown = (name: string, town: Town) => {
@@ -47,7 +54,7 @@ const isTown = (name: string, town: Town) => {
   return name === own || !!ALIAS.get(name)?.includes(own)
 }
 /** In a list of towns, "Lubang" is the town and "Lubang Is." is the island group. */
-const listNames = (name: string, town: Town) => (/ (islands?|is)$/.test(name) ? onIsland(name, town) : isTown(name, town))
+const listNames = (name: string, town: Town) => (/ (islands?|is)$/.test(name) ? onIsland(name, town) : isTown(name, town) || cameFrom(name, town))
 const onIsland = (name: string, town: Town) => {
   const found = island(name)
   return !!found && found[0] === town.province && found[1].includes(town.name)
@@ -88,7 +95,7 @@ export function areaFit(area: string, town: Town): Fit {
   if (city || (!provinces && !isle)) {
     const same = TOWNS.filter((t) => isTown(name, t) && (!/\bcity\b/i.test(outside) || /\bCity\b/.test(t.name) || t.name === 'Cagayan de Oro' || t.name === 'Manila'))
     if (same.length === 0) return 'unclear'
-    if (!same.includes(town)) return 'no'
+    if (!same.includes(town)) return cameFrom(name, town) ? 'unclear' : 'no'
     return same.length > 1 || partial ? 'unclear' : 'yes'
   }
 
