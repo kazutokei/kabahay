@@ -21,4 +21,6 @@ export const SKIES: Record<SkyName, SkyColors> = {
 
 export const skyName = ({ sky, night }: Pick<SceneLook, 'sky' | 'night'>): SkyName => (sky === 'storm' ? sky : night ? `${sky}Night` : sky)
 export const skyColors = (look: Pick<SceneLook, 'sky' | 'night'>) => SKIES[skyName(look)]
-export const skyGradient = ({ stops: [top, middle, bottom] }: SkyColors) => `linear-gradient(${top}, ${middle} 60%, ${bottom})`
+/** One plain color behind the words, then the sky changes over the drawing (--art is its room), so the two never meet in a band. */
+export const skyGradient = ({ stops: [top, middle, bottom] }: SkyColors) =>
+  `linear-gradient(${top} calc(100% - var(--art, 45%)), ${middle} calc(100% - var(--art, 45%) * 0.6), ${bottom})`

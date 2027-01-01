@@ -50,10 +50,10 @@ export const Scene = memo(function Scene({ look, lights = 'all' }: { look: Scene
   const wet = look.sky === 'rain' || look.sky === 'storm'
   const clearDay = look.sky === 'clear' && !look.night
   const clouds = clearDay
-    ? [[80, 214, 90, 12, 0.8], [250, 250, 90, 9, 0.7]]
+    ? [[80, 238, 90, 11, 0.8], [250, 262, 90, 8, 0.7]]
     : look.sky === 'cloudy'
-      ? [[70, 196, 130, 20, 0.55], [300, 176, 130, 24, 0.5], [200, 236, 120, 14, 0.4]]
-      : [[60, 176, 120, 24, 0.8], [290, 160, 130, 30, 0.8], [190, 206, 110, 18, 0.8]]
+      ? [[70, 236, 130, 15, 0.55], [300, 226, 130, 16, 0.5], [200, 258, 120, 12, 0.4]]
+      : [[60, 232, 120, 16, 0.7], [290, 222, 130, 18, 0.7], [190, 250, 110, 12, 0.6]]
   return (
     <Drawing viewBox="0 246 360 240" preserveAspectRatio="xMidYMax slice" className="size-full overflow-visible">
       <defs>
@@ -66,10 +66,10 @@ export const Scene = memo(function Scene({ look, lights = 'all' }: { look: Scene
           <feGaussianBlur stdDeviation="13" />
         </filter>
       </defs>
-      {clearDay && <circle data-part="sun" cx="318" cy="262" r="21" fill="#fff6dc" />}
+      {clearDay && <circle data-part="sun" cx="318" cy="292" r="17" fill="#fff6dc" />}
       {look.sky === 'clear' && look.night && (
         <>
-          <path data-part="moon" d="M322 242a20 20 0 1 0 11 34.5a16.4 16.4 0 1 1 -11 -34.5Z" fill="#f4ecd2" />
+          <path data-part="moon" d="M322 267a20 20 0 1 0 11 34.5a16.4 16.4 0 1 1 -11 -34.5Z" fill="#f4ecd2" />
           <g fill="#dfe8f3" opacity=".75">
             {STARS.map(([x, y]) => (
               <circle key={x} cx={x} cy={y} r="1.3" />
@@ -84,7 +84,7 @@ export const Scene = memo(function Scene({ look, lights = 'all' }: { look: Scene
           ))}
         </g>
       )}
-      <path d="M0 306L40 280L84 300L150 246L206 290L256 262L312 300L360 276V486H0Z" fill={hills[0]} />
+      <path d="M0 310L40 288L84 306L150 262L206 298L256 274L312 312L360 300V486H0Z" fill={hills[0]} />
       <path d="M0 340Q70 306 140 334T280 326T360 336V486H0Z" fill={hills[1]} />
       {NEIGHBORS.map(([x, y, scale]) => (
         <At key={x} x={x} y={y} scale={scale}>

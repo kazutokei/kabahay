@@ -56,7 +56,7 @@ export function LegalPage({ page, children }: { page: keyof typeof PAGES; childr
   return (
     <div className="mx-auto w-full max-w-2xl">
       <section
-        className="relative isolate -mx-4 -mt-4 overflow-hidden text-white md:mx-0 md:mt-0 md:rounded-lg lite:bg-none! lite:bg-head"
+        className="relative isolate -mx-4 -mt-4 overflow-hidden [--art:max(13rem,min(58vw,18rem))] md:[--art:23rem] text-white md:mx-0 md:mt-0 md:rounded-lg lite:bg-none! lite:bg-head"
         style={{ backgroundImage: skyGradient(sky), '--sky': sky.stops[0] } as CSSProperties}
       >
         <div className="hero-words px-4 pt-1 pb-6 md:px-6 md:pt-4">
@@ -67,7 +67,7 @@ export function LegalPage({ page, children }: { page: keyof typeof PAGES; childr
           <h2 className="title mt-1 text-[1.875rem] text-balance">{t(title)}</h2>
           <p className="mt-1.5 text-lg leading-snug font-medium">{t(line)}</p>
         </div>
-        <div className="relative -z-10 h-52 lite:hidden">
+        <div className="relative -z-10 h-(--art) lite:hidden">
           <Scene look={look} />
         </div>
       </section>

@@ -240,23 +240,19 @@
   /* First launch shows the whole drawing, moon included, under the words. */
   /* The words, then room for the house. The last step has more to read, so its house is smaller. */
   .welcome {
-    padding-bottom: clamp(7rem, 100svh - 35.5rem, 20rem);
+    --art: clamp(7rem, 100svh - 35.5rem, 20rem);
+    padding-bottom: var(--art);
     transition: padding var(--t-slow) var(--ease);
   }
   .welcome[data-step='2'] {
-    padding-bottom: clamp(5rem, 100svh - 41rem, 16rem);
+    --art: clamp(5rem, 100svh - 41rem, 16rem);
   }
   [data-lite] .welcome {
     padding-bottom: 0.75rem;
   }
-  /* On a short phone the ground makes way, so the roof and windows stay in view. */
-  @media (max-height: 740px) {
-    .welcome .hero-art {
-      transform: translateY(2.5rem);
-    }
-    .welcome[data-step='2'] .hero-art {
-      transform: translateY(5.5rem);
-    }
+  /* The roof stands 52% of the width tall. Where there is less room, the ground makes way so the roof stays whole. */
+  .welcome .hero-art {
+    transform: translateY(max(0px, min(52vw, 16.7rem) - var(--art) + 6px));
   }
   .welcome rect,
   .welcome path {
