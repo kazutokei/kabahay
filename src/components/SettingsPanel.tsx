@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { eraseMyData, StillShared } from '@/lib/erase'
 import type { Lang } from '@/lib/i18n'
 import { BASE } from '@/lib/native'
@@ -17,9 +17,25 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
   const { settings, update, t } = useSettings()
   const [theme, setTheme] = useTheme()
   const [deleting, setDeleting] = useState<'no' | 'asking' | 'failed' | 'shared'>('no')
-  // A full reload, so nothing already read into memory survives.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  const erase = () => eraseMyData(deleting === 'shared').then(() => window.location.assign(`${BASE}/`), (e) => setDeleting(e instanceof StillShared ? 'shared' : 'failed'))
+  // Erasing the shared location waits for the server, so the button says it is working.
+  const [busy, setBusy] = useState(false)
+  const deleteButton = useRef<HTMLButtonElement>(null)
+  const cancel = () => {
+    setDeleting('no')
+    deleteButton.current?.focus()
+  }
+  const erase = async () => {
+    setBusy(true)
+    try {
+      await eraseMyData(deleting === 'shared')
+      // A full reload, so nothing already read into memory survives.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`${BASE}/`)
+    } catch (e) {
+      setDeleting(e instanceof StillShared ? 'shared' : 'failed')
+      setBusy(false)
+    }
+  }
   return (
     <section id="settings" aria-label={t('settings.open')} className="border-b border-line bg-card">
       <div className="mx-auto max-w-5xl px-4 py-4">
@@ -62,34 +78,47 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
           <button type="button" className="btn w-full sm:w-auto" onClick={onReplay}>
             {t('settings.replay')}
           </button>
-          <div className="mt-1 flex flex-wrap gap-x-5">
+          <div className="mt-4 border-t border-line pt-4">
+            <button
+              ref={deleteButton}
+              type="button"
+              className="btn btn-outline w-full text-[#b91c1c] sm:w-auto dark:text-[#fca5a5]"
+              aria-expanded={deleting !== 'no'}
+              aria-describedby={deleting === 'no' ? 'delete-hint' : undefined}
+              disabled={busy}
+              onClick={() => setDeleting(deleting === 'no' ? 'asking' : 'no')}
+            >
+              {t('settings.delete')}
+            </button>
+            {deleting === 'no' && (
+              <p id="delete-hint" className="mt-2 text-sm text-muted">
+                {t('settings.deleteHint')}
+              </p>
+            )}
+            <Disclosure open={deleting !== 'no'}>
+              <div role={deleting !== 'no' ? 'alert' : undefined} className="mt-3 rounded-md border border-line p-3">
+                <p>{t(deleting === 'failed' ? 'settings.deleteFailed' : deleting === 'shared' ? 'settings.deleteShared' : 'settings.deleteHelp')}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-outline" disabled={busy} onClick={cancel}>
+                    {t('report.cancel')}
+                  </button>
+                  {deleting !== 'failed' && (
+                    <button type="button" className="btn bg-alert-red text-white" disabled={busy} onClick={() => void erase()}>
+                      {t(busy ? 'settings.deleting' : deleting === 'shared' ? 'settings.deletePhone' : 'settings.deleteYes')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </Disclosure>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-x-6 border-t border-line pt-1">
             <Link href="/privacy/" className="link" onClick={onClose}>
               {t('legal.privacy')}
             </Link>
             <Link href="/terms/" className="link" onClick={onClose}>
               {t('legal.terms')}
             </Link>
-            {deleting === 'no' && (
-              <button type="button" className="link" onClick={() => setDeleting('asking')}>
-                {t('settings.delete')}
-              </button>
-            )}
           </div>
-          <Disclosure open={deleting !== 'no'}>
-            <div role={deleting !== 'no' ? 'alert' : undefined} className="mt-2 rounded-md border border-line p-3">
-              <p>{t(deleting === 'failed' ? 'settings.deleteFailed' : deleting === 'shared' ? 'settings.deleteShared' : 'settings.deleteHelp')}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" className="btn btn-outline" onClick={() => setDeleting('no')}>
-                  {t('report.cancel')}
-                </button>
-                {deleting !== 'failed' && (
-                  <button type="button" className="btn bg-alert-red text-white" onClick={() => void erase()}>
-                    {t(deleting === 'shared' ? 'settings.deletePhone' : 'settings.deleteYes')}
-                  </button>
-                )}
-              </div>
-            </div>
-          </Disclosure>
         </div>
       </div>
     </section>

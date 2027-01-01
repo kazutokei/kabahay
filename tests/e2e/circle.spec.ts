@@ -188,7 +188,12 @@ test('Delete my data also removes the shared location', async ({ page }) => {
   await expect(page.getByRole('article')).toBeVisible()
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: 'Delete my data' }).click()
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => { answer = resolve })
+  await page.context().route('**/v1/circles/**', async (route) => { await held; await route.fallback() })
   await page.getByRole('button', { name: 'Yes, delete everything' }).click()
+  await expect(page.getByRole('button', { name: 'Deleting…' })).toBeDisabled()
+  answer()
   await expect(page).toHaveURL('/')
   expect(await saved(page)).toBeNull()
   expect(relay.rows.size).toBe(0)

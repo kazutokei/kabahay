@@ -27,7 +27,7 @@ describe('translations', () => {
   test('values are filled in', () => {
     expect(t('bisaya', 'nav.safe')).toBe('Luwas ko')
     expect(t('bisaya', 'nav.shelters')).toBe('Silonganan')
-    expect(t('bisaya', 'conn.queued', { n: 2 })).toBe('2 naghulat')
+    expect(t('bisaya', 'circle.hours', { n: 2 })).toBe('2 ka oras')
     expect(t('bisaya', 'card.safeHome', { name: 'Ana' })).toBe('Luwas si Ana, naa sa balay')
   })
 

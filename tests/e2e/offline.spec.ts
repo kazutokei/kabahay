@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { statusLine, withSettings } from './helpers'
+import { delivered, statusLine, withSettings } from './helpers'
 
 test('every tab opens offline after one visit, by link and by address', async ({ page, context }) => {
   await withSettings(page)
@@ -49,21 +49,14 @@ test('the whole journey: load, lose signal, use every tab, report, reconnect, de
   await page.getByLabel('Note (optional)').fill('Water is rising')
   await page.getByRole('button', { name: 'Save report' }).click()
   const mine = page.getByRole('article').filter({ hasText: 'Water is rising' })
-  await expect(mine).toContainText('Queued: will send when online')
+  await expect(mine).toContainText('Saved on this phone')
   await page.goto('/safe/')
   await context.setOffline(false)
   await expect(statusLine(page)).toHaveCount(0)
   await page.goto('/reports/')
-  await expect(mine).toContainText('Synced (demo)')
+  await expect(mine).toContainText('Saved on this phone')
   await expect(mine).toHaveCount(1)
   await page.reload()
   await expect(mine).toHaveCount(1)
-  const delivered = await page.evaluate(() => new Promise<number>((resolve) => {
-    const open = indexedDB.open('kabahay')
-    open.onsuccess = () => {
-      const count = open.result.transaction('server').objectStore('server').count()
-      count.onsuccess = () => resolve(count.result)
-    }
-  }))
-  expect(delivered).toBe(1)
+  await expect.poll(() => delivered(page)).toBe(1)
 })

@@ -70,7 +70,7 @@ The user asked for branding that feels modern, local, simple and effective. Dire
 ## App shell
 
 - Mobile: bottom navigation with Alerts, Shelters, Reports, I'm Safe. Desktop: top navigation.
-- Connection bar: status, last weather update and queued report count.
+- Connection bar: status and last weather update.
 - Status has three values: Online, Weak connection, Offline. `navigator.onLine` alone is not trusted; a small uncached same-origin request with a timeout confirms the connection. Check on load, on the `online` event, when the tab regains focus, and before syncing. No constant polling, to save battery.
 - Settings: barangay, language, Ultra-Lite, light/dark, Storm Simulator.
 - Default barangay is Tumana, Marikina, with a visible prompt to change it.
@@ -143,9 +143,9 @@ The user asked for branding that feels modern, local, simple and effective. Dire
 
 **Real reports.** Because reports stay on the device, the page links to MapaKalamidad.ph as the place to send a public flood report.
 
-**Queue.** Every report is saved locally first with a unique ID, then marked Queued. It leaves the queue only after the storage interface confirms delivery. Retrying the same ID never creates a duplicate. Sync runs when the connection is confirmed, with increasing delays after failures and a manual "Try again".
+**Queue.** Every report is saved locally first with a unique ID, then marked Queued. It leaves the queue only after the storage interface confirms delivery. Retrying the same ID never creates a duplicate. Sync runs when the connection is confirmed, with increasing delays after failures. None of this is shown, because nothing really leaves the phone.
 
-In version 1, delivery goes to a simulated server on the same device. The page states: "Demo sync. Reports stay on this device." A delivered report reads "Synced (demo)". The connection check is real, so going offline genuinely holds the queue.
+In version 1, delivery goes to a simulated server on the same device. The page states: "Reports stay on this phone. No one else can see them." Every saved report reads "Saved on this phone". The connection check is real, so going offline genuinely holds the queue.
 
 ## I'm Safe
 

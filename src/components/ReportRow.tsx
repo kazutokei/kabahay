@@ -1,6 +1,6 @@
 import type { T } from '@/lib/i18n'
 import { getTown } from '@/lib/places'
-import { castVote, sendQueued } from '@/lib/report-store'
+import { castVote } from '@/lib/report-store'
 import { FLOOD, freshness, likelySubsided, type Report, type Vote } from '@/lib/reports'
 import { ageText } from '@/lib/time'
 import { Danger } from './Danger'
@@ -45,14 +45,7 @@ export function ReportRow({ r, mine, now, showPlace, t }: { r: Report; mine?: Vo
       </div>
       {r.floodDepth === 'chest' && <Danger t={t} />}
       {r.origin === 'mine' && (
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 text-sm font-semibold">
-          <span>{t(`report.${r.sync}`)}</span>
-          {r.sync === 'queued' && (
-            <button type="button" className="link" onClick={() => void sendQueued()}>
-              {t('report.retry')}
-            </button>
-          )}
-        </div>
+        <p className="mt-2 text-sm font-semibold">{t('report.onPhone')}</p>
       )}
       {r.origin !== 'live' && (
         <div className="mt-3 flex rounded-md border border-line bg-card">

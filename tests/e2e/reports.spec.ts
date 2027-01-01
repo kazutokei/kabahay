@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { mockLiveReports, pickOption, pickTown, savedForOffline, statusLine, withSettings } from './helpers'
+import { delivered, mockLiveReports, pickOption, pickTown, savedForOffline, statusLine, withSettings } from './helpers'
 
 const cards = (page: Page) => page.getByRole('article')
 const mine = (page: Page) => cards(page).filter({ hasText: 'Yours' })
@@ -23,28 +23,19 @@ test('a report written offline waits, survives a reload, and is delivered exactl
   await context.setOffline(true)
   await expect(statusLine(page)).toContainText('Offline')
   await writeReport(page)
-  await expect(mine(page)).toContainText('Queued: will send when online')
-  await expect(page.getByText('1 queued')).toBeVisible()
+  await expect(mine(page)).toContainText('Saved on this phone')
+  expect(await delivered(page)).toBe(0)
   await page.reload()
-  await expect(mine(page)).toContainText('Queued: will send when online')
+  await expect(mine(page)).toContainText('Saved on this phone')
   await context.setOffline(false)
-  await expect(mine(page)).toContainText('Synced (demo)')
+  await expect.poll(() => delivered(page)).toBe(1)
   await expect(mine(page)).toHaveCount(1)
-  await expect(page.getByText(/\d queued/)).toHaveCount(0)
-  const delivered = await page.evaluate(() => new Promise<number>((resolve) => {
-    const open = indexedDB.open('kabahay')
-    open.onsuccess = () => {
-      const count = open.result.transaction('server').objectStore('server').count()
-      count.onsuccess = () => resolve(count.result)
-    }
-  }))
-  expect(delivered).toBe(1)
 })
 
 test('says plainly that reports stay here, and where to send a real one', async ({ page }) => {
   await withSettings(page)
   await page.goto('/reports/')
-  await expect(page.getByText('Demo sync. Reports stay on this device.')).toBeVisible()
+  await expect(page.getByText('Reports stay on this phone. No one else can see them.')).toBeVisible()
   await expect(page.getByRole('link', { name: /MapaKalamidad/ })).toHaveAttribute('href', 'https://mapakalamidad.ph/')
 })
 
@@ -84,7 +75,7 @@ test('mistakes are explained beside each field', async ({ page }) => {
   await expect(form).toContainText('No vehicles can pass')
   await form.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByText('Do not include names, phone numbers')).toBeVisible()
-  await expect(page.getByText('Demo sync. Reports stay on this device.')).toBeVisible()
+  await expect(page.getByText('Reports stay on this phone. No one else can see them.')).toBeVisible()
   await form.getByRole('button', { name: 'Save report' }).click()
   await expect(page.getByText('Fill this in.')).toHaveCount(1)
   await expect(page.getByLabel('Street or landmark')).toBeFocused()
@@ -166,15 +157,16 @@ test('two open tabs deliver one report once', async ({ page, context }) => {
   await context.setOffline(true)
   await expect(statusLine(page)).toContainText('Offline')
   await writeReport(page)
-  await expect(mine(page)).toContainText('Queued: will send when online')
+  await expect(mine(page)).toContainText('Saved on this phone')
   await other.reload()
-  await expect(mine(other)).toContainText('Queued: will send when online')
+  await expect(mine(other)).toContainText('Saved on this phone')
   await context.setOffline(false)
   for (const tab of [page, other]) {
     await tab.reload()
-    await expect(mine(tab)).toContainText('Synced (demo)')
+    await expect(mine(tab)).toContainText('Saved on this phone')
     await expect(mine(tab)).toHaveCount(1)
   }
+  await expect.poll(() => delivered(page)).toBe(1)
 })
 
 test('category tabs filter the list', async ({ page }) => {

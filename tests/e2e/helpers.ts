@@ -31,6 +31,18 @@ export async function withSettings(page: Page, patch: Partial<typeof DEFAULTS> =
   waitUntilAwake(page)
 }
 
+/** How many reports have left the queue for the pretend server on this phone. Nothing on screen shows it. */
+export const delivered = (page: Page) => page.evaluate(() => new Promise<number>((resolve) => {
+  const open = indexedDB.open('kabahay')
+  open.onsuccess = () => {
+    const count = open.result.transaction('server').objectStore('server').count()
+    count.onsuccess = () => {
+      open.result.close()
+      resolve(count.result)
+    }
+  }
+}))
+
 /** The storm signals file KaBahay publishes. By default it says PAGASA could not be checked. */
 export const mockSignals = (page: Page, feed: object = { ok: false, bulletins: [] }) =>
   page.context().route('https://kazutokei.github.io/kabahay/signals.json', (route) => route.fulfill({
