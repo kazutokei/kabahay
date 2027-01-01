@@ -88,14 +88,14 @@ Reply with the number of any line to change and the better wording. Words in {br
 | 43 | Shows a made-up Signal #3 typhoon. | Nagpapakita ng kunwaring Signal #3 na bagyo. | Mopakita og hinimo-himo nga Signal #3 nga bagyo. |
 | 44 | This browser is blocking storage or is full. Your changes will be lost when you close KaBahay. | Bina-block ng browser ang storage. Mawawala ang mga binago mo kapag isinara ang KaBahay. | Gibabagan o puno na ang storage sa browser. Mawala ang imong mga giusab kung isira ang KaBahay. |
 | 45 | Show the guide again | Ipakita ulit ang guide | Ipakita pag-usab ang guide |
-| 46 | Delete my data | Burahin ang data ko | Papasa ang akong data |
-| 47 | Erases everything KaBahay saved on this phone, and the location you shared. | Mabubura ang lahat ng na-save ng KaBahay sa phone na ito, pati ang location na na-share mo. | Mapapas ang tanan nga na-save sa KaBahay niining phone, apil ang location nga imong gi-share. |
-| 48 | This removes your settings, name, go-bag, reports, people to text and My Circle from this phone, and the location you shared. It cannot be undone. | Mabubura sa phone na ito ang settings, pangalan, go-bag, reports, mga ite-text at My Circle mo, pati ang location na na-share mo. Hindi na ito maibabalik. | Mapapas niining phone ang imong settings, ngalan, go-bag, mga report, mga i-text ug My Circle, apil ang location nga imong gi-share. Dili na kini mabalik. |
-| 49 | Yes, delete everything | Oo, burahin lahat | Oo, papasa tanan |
-| 50 | Deleting… | Binubura… | Ginapapas… |
-| 51 | Could not delete everything. Clear this site's data in your browser settings. | Hindi nabura lahat. I-clear ang data ng site na ito sa browser settings. | Wala mapapas tanan. I-clear ang data niining site sa browser settings. |
-| 52 | Nothing was deleted yet. The location you shared could not be removed. Check your signal and try again later, or delete only what is on this phone. The shared location disappears within 3 days. | Wala pang nabubura. Hindi maalis ang location na na-share mo. Tingnan ang signal at subukan ulit mamaya, o burahin lang ang nasa phone na ito. Mawawala ang na-share na location sa loob ng 3 araw. | Wala pay napapas. Dili matangtang ang location nga imong gi-share. Tan-awa ang signal ug sulayi pag-usab unya, o papasa lang ang naa niining phone. Mawala ang gi-share nga location sulod sa 3 ka adlaw. |
-| 53 | Delete from this phone only | Burahin lang sa phone na ito | Papasa lang niining phone |
+| 46 | Delete my data | Burahin ang data ko | I-delete ang akong data |
+| 47 | Erases everything KaBahay saved on this phone, and the location you shared. | Mabubura ang lahat ng na-save ng KaBahay sa phone na ito, pati ang location na na-share mo. | Ma-delete ang tanan nga na-save sa KaBahay niining phone, apil ang location nga imong gi-share. |
+| 48 | This removes your settings, name, go-bag, reports, people to text and My Circle from this phone, and the location you shared. It cannot be undone. | Mabubura sa phone na ito ang settings, pangalan, go-bag, reports, mga ite-text at My Circle mo, pati ang location na na-share mo. Hindi na ito maibabalik. | Ma-delete niining phone ang imong settings, ngalan, go-bag, mga report, mga i-text ug My Circle, apil ang location nga imong gi-share. Dili na kini mabalik. |
+| 49 | Yes, delete everything | Oo, burahin lahat | Oo, i-delete tanan |
+| 50 | Deleting… | Binubura… | Gina-delete… |
+| 51 | Could not delete everything. Clear this site's data in your browser settings. | Hindi nabura lahat. I-clear ang data ng site na ito sa browser settings. | Wala ma-delete tanan. I-clear ang data niining site sa browser settings. |
+| 52 | Nothing was deleted yet. The location you shared could not be removed. Check your signal and try again later, or delete only what is on this phone. The shared location disappears within 3 days. | Wala pang nabubura. Hindi maalis ang location na na-share mo. Tingnan ang signal at subukan ulit mamaya, o burahin lang ang nasa phone na ito. Mawawala ang na-share na location sa loob ng 3 araw. | Wala pay na-delete. Dili matangtang ang location nga imong gi-share. Tan-awa ang signal ug sulayi pag-usab unya, o i-delete lang ang naa niining phone. Mawala ang gi-share nga location sulod sa 3 ka adlaw. |
+| 53 | Delete from this phone only | Burahin lang sa phone na ito | I-delete lang niining phone |
 
 ## town
 
