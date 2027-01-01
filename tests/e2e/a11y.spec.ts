@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { DEFAULTS, withSettings } from './helpers'
+import { DEFAULTS, mockSignals, withSettings } from './helpers'
 import { mockWeather } from './weather-mock'
 
 const TABS = ['/', '/shelters/', '/reports/', '/safe/']
@@ -117,8 +117,26 @@ for (const [name, hour, rain] of SKIES) {
     await page.clock.install({ time: now })
     await mockWeather(page, now, [rain, ...Array(20).fill(rain > 0 ? 1 : 0)])
     await page.goto('/')
+    // The sky and the words change color when the forecast arrives, so measuring must wait for it.
+    await expect(page.locator('h1')).not.toHaveText('Tinitingnan ang weather…')
     await expect(page.locator('.kabahay-art')).toHaveCount(1)
     expect(await worstContrast(page, page.locator('[data-tour="now"]'))).toBeGreaterThanOrEqual(4.5)
+  })
+}
+
+for (const level of [2, 4]) {
+  test(`the headline can be read over the sky: Signal #${level}`, async ({ page }) => {
+    const now = Date.UTC(2026, 11, 31, 6, 15)
+    await page.setViewportSize({ width: 360, height: 640 })
+    await withSettings(page, { lang: 'taglish' })
+    await mockSignals(page, { ok: true, checkedAt: new Date(now).toISOString(), bulletins: [{ cyclone: 'Typhoon Test', bulletinNumber: '#1', issuedAt: new Date(now).toISOString(), sourceUrl: 'https://www.pagasa.dost.gov.ph/', signals: [{ level, areas: ['Metro Manila'] }] }] })
+    await page.clock.install({ time: now })
+    await mockWeather(page, now, Array(20).fill(0))
+    await page.goto('/')
+    await expect(page.locator('h1')).toContainText('Signal #')
+    await expect(page.locator('.kabahay-art')).toHaveCount(1)
+    expect(await worstContrast(page, page.locator('[data-tour="now"]'))).toBeGreaterThanOrEqual(4.5)
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   })
 }
 

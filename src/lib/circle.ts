@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { SafetyStatus } from './checkin'
+import { CHECKIN_LIMITS, SAFETY_STATUSES, type SafetyStatus } from './checkin'
 import { decryptCirclePayload, encryptCirclePayload, generateCircleKey, randomToken } from './circle-crypto'
 
 export const CIRCLE_API = (process.env.NEXT_PUBLIC_CIRCLE_API ?? 'https://kabahay-circle-relay.chavo-kentjohn.workers.dev').replace(/\/+$/, '')
@@ -26,10 +26,41 @@ export interface CircleMemberPayload {
   statusAt?: number
 }
 
-export interface CircleMember extends CircleMemberPayload {
+export interface CircleMember extends Omit<CircleMemberPayload, 'status'> {
   memberId: string
   isMe?: boolean
+  /** null when this version of KaBahay does not know the status they sent. */
+  status: SafetyStatus | null
 }
+
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+const between = (v: unknown, min: number, max: number) => (typeof v === 'number' && v >= min && v <= max ? v : undefined)
+const LAST_DATE = 8.64e15
+
+/** An update from another phone, which may run another version of KaBahay or be damaged. Keeps only what can be shown. */
+export function readMember(raw: unknown): CircleMember | null {
+  const r = raw as Partial<Record<keyof CircleMember, unknown>> | null
+  const name = text(r?.name, CHECKIN_LIMITS.name)
+  const at = between(r?.at, 0, LAST_DATE)
+  if (!r || !name || at === undefined || typeof r.memberId !== 'string' || !r.memberId) return null
+  const lat = between(r.lat, -90, 90)
+  const lng = between(r.lng, -180, 180)
+  const accuracy = between(r.accuracy, 0, 1e8)
+  const battery = between(r.battery, 0, 100)
+  const statusAt = between(r.statusAt, 0, LAST_DATE)
+  return {
+    memberId: r.memberId,
+    isMe: r.isMe === true,
+    name,
+    status: SAFETY_STATUSES.find((s) => s === r.status) ?? null,
+    place: text(r.place, CHECKIN_LIMITS.place),
+    at,
+    ...(lat !== undefined && lng !== undefined && { lat, lng, ...(accuracy !== undefined && { accuracy }) }),
+    ...(battery !== undefined && { battery: Math.round(battery) }),
+    ...(statusAt !== undefined && { statusAt }),
+  }
+}
+const readMembers = (list: unknown) => (Array.isArray(list) ? list : []).map(readMember).filter((m) => m !== null)
 
 export interface CircleConfig {
   circleId: string
@@ -65,7 +96,7 @@ export function loadCircle(): CircleConfig | null {
     if (!raw) return null
     const parsed = JSON.parse(raw) as CircleConfig
     if (!parsed?.circleId || !parsed?.secretKey || !parsed?.memberId || !parsed?.memberToken) return null
-    const old = { ...parsed, status: parsed.status ?? null, statusAt: parsed.statusAt ?? null, visibleUntil: parsed.visibleUntil ?? (parsed.lastSentAt ? parsed.lastSentAt + MAX_HOURS * HOUR : null) }
+    const old = { ...parsed, status: parsed.status ?? null, statusAt: parsed.statusAt ?? null, visibleUntil: parsed.visibleUntil ?? (parsed.lastSentAt ? parsed.lastSentAt + MAX_HOURS * HOUR : null), cachedMembers: readMembers(parsed.cachedMembers) }
     // Saved by a version that did not keep the status or its time: ask again instead of guessing.
     return old.sharing && !(old.status && old.statusAt) ? { ...old, sharing: false, shareUntil: null } : old
   } catch {
@@ -237,9 +268,10 @@ export async function fetchCircleMembers(cfg: CircleConfig): Promise<RelayResult
 
   const members: CircleMember[] = []
   for (const row of rows) {
-    const decoded = await decryptCirclePayload<CircleMemberPayload>(cfg.secretKey, row.ciphertext)
-    if (!decoded || typeof decoded.name !== 'string' || typeof decoded.at !== 'number') continue
-    members.push({ ...decoded, memberId: row.memberId, isMe: row.memberId === cfg.memberId })
+    if (typeof row?.ciphertext !== 'string') continue
+    const decoded = await decryptCirclePayload<object>(cfg.secretKey, row.ciphertext)
+    const member = decoded && readMember({ ...decoded, memberId: row.memberId, isMe: row.memberId === cfg.memberId })
+    if (member) members.push(member)
   }
   members.sort((a, b) => b.at - a.at)
   return { ok: true, data: members }

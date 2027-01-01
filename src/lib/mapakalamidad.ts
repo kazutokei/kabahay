@@ -46,10 +46,10 @@ export function cmToFloodDepth(cm: number): FloodDepth {
   return 'chest'
 }
 
-function mapCategory(disasterType?: string): Category {
-  const t = (disasterType ?? '').toLowerCase()
-  if (t === 'flood') return 'flood'
-  return 'road'
+/** Other kinds of reports, such as fire or wind, have no place in KaBahay yet. They are left out, never given a wrong name. */
+function mapCategory(disasterType?: string, reportType?: string): Category | null {
+  if (reportType?.toLowerCase() === 'road') return 'road'
+  return disasterType?.toLowerCase() === 'flood' ? 'flood' : null
 }
 
 /** Converts a MapaKalamidad GeoJSON response into KaBahay Report items. */
@@ -72,7 +72,8 @@ export function parseMapaKalamidad(payload: MkResponse): Report[] {
     const createdAt = Date.parse(props.created_at ?? '')
     if (!Number.isFinite(createdAt)) continue
 
-    const category = mapCategory(props.disaster_type)
+    const category = mapCategory(props.disaster_type, props.report_data?.report_type)
+    if (!category) continue
     const rawDepth = props.report_data?.flood_depth
     const depthCm = rawDepth !== undefined && rawDepth !== null && rawDepth !== '' ? Number(rawDepth) : NaN
     const floodDepth = category === 'flood' && Number.isFinite(depthCm) && depthCm > 0 ? cmToFloodDepth(depthCm) : undefined

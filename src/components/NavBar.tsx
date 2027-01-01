@@ -56,7 +56,7 @@ export function NavBar({ inert }: { inert: boolean }) {
               key={href}
               href={href}
               aria-current={active ? 'page' : undefined}
-              className={`group relative flex min-h-16 flex-col items-center gap-0.5 pt-[10px] text-center text-sm leading-tight transition-colors duration-150 md:min-h-13 md:flex-row md:gap-2 md:px-4 md:pt-0 ${
+              className={`group relative flex min-h-16 flex-col items-center gap-0.5 pt-[10px] text-center text-[min(0.875rem,4.2vw)] leading-tight transition-colors duration-150 md:min-h-13 md:flex-row md:gap-2 md:px-4 md:pt-0 md:text-sm ${
                 active
                   ? 'font-bold text-fg md:text-brand md:before:absolute md:before:inset-x-0 md:before:bottom-0 md:before:h-[3px] md:before:bg-brand'
                   : 'font-medium text-muted hover:text-fg'

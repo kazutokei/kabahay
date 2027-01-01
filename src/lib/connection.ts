@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { BASE, isApp } from './native'
+import { whileOpen } from './while-open'
 
 export type ConnStatus = 'online' | 'weak' | 'offline'
 export interface Conn {
@@ -53,13 +54,20 @@ export async function recheck(): Promise<Conn> {
   return conn
 }
 
-const onVisible = () => document.visibilityState === 'visible' && void recheck()
+/** A weak signal can come back without the phone saying so. */
+const RETRY_MS = 60_000
+let stop = () => {}
 
 function subscribe(fn: () => void) {
   if (listeners.size === 0) {
     window.addEventListener('online', recheck)
     window.addEventListener('offline', recheck)
-    document.addEventListener('visibilitychange', onVisible)
+    const unwatch = whileOpen(() => void recheck())
+    const retry = setInterval(() => !current.reachable && document.visibilityState === 'visible' && void recheck(), RETRY_MS)
+    stop = () => {
+      unwatch()
+      clearInterval(retry)
+    }
     void recheck()
   }
   listeners.add(fn)
@@ -68,7 +76,7 @@ function subscribe(fn: () => void) {
     if (listeners.size > 0) return
     window.removeEventListener('online', recheck)
     window.removeEventListener('offline', recheck)
-    document.removeEventListener('visibilitychange', onVisible)
+    stop()
   }
 }
 

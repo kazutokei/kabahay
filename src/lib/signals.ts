@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { Town } from './places'
 import { areaFit } from './signal-areas'
+import { whileOpen } from './while-open'
 
 export const PAGASA_URL = 'https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin'
 export const SIGNALS_URL = process.env.NEXT_PUBLIC_SIGNALS_URL || 'https://kazutokei.github.io/kabahay/signals.json'
@@ -44,6 +45,8 @@ export type TownSignal =
     }
   | {
       status: 'unverified'
+      /** PAGASA has raised signals, but not clearly here. Left out when its page could not be checked. */
+      near?: true
       sourceUrl: string
     }
 
@@ -87,7 +90,7 @@ export function matchSignal(feed: SignalsFeed | null, town: Town, now: number): 
     }
   }
 
-  if (unclear > (best?.level ?? 0) || (elsewhere && !best)) return { status: 'unverified', sourceUrl: fallbackUrl }
+  if (unclear > (best?.level ?? 0) || (elsewhere && !best)) return { status: 'unverified', near: true, sourceUrl: fallbackUrl }
   if (best) return best
   return { status: 'none', checkedAt, sourceUrl: fallbackUrl }
 }
@@ -143,9 +146,7 @@ export function useKeepSignals(enabled: boolean, reachable: boolean) {
   useEffect(() => {
     if (!enabled || !reachable) return
     void refreshSignals()
-    const onVisible = () => document.visibilityState === 'visible' && void refreshSignals()
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
+    return whileOpen(() => void refreshSignals())
   }, [enabled, reachable])
 }
 

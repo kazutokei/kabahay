@@ -28,6 +28,7 @@ import { useConnection } from '@/lib/connection'
 import { siteOrigin } from '@/lib/native'
 import { useSettings } from '@/lib/settings'
 import { ageText, manilaDateTime } from '@/lib/time'
+import { whileOpen } from '@/lib/while-open'
 import { CallFirst } from './CheckInForm'
 import { Chips } from './Chips'
 import { CircleHero, CirclePreview, CircleSky, memberAnchor } from './CircleHero'
@@ -43,6 +44,7 @@ const STALE_MS = 2 * HOUR
 /** After this long, a status is shown as old, and the person is asked if it is still right. */
 const ASK_MS = 4 * HOUR
 const RETRY_MS = 60_000
+const PULL_MS = 5 * 60_000
 const WARN = 'font-semibold text-[#9a4a00] dark:text-[#fdba74]'
 
 interface BatteryManager {
@@ -240,7 +242,11 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
   }, [circleId])
 
   useEffect(() => {
-    if (!offline) void pull().then((wrong) => wrong && setProblem((shown) => shown ?? wrong))
+    if (offline) return
+    // What went wrong with this person's own update stays on screen.
+    const check = () => void pull().then((wrong) => setProblem((shown) => (shown === 'notSent' || shown === 'noGps' ? shown : wrong)))
+    check()
+    return whileOpen(check, PULL_MS)
   }, [offline, pull])
 
   const refresh = async () => {
@@ -517,14 +523,14 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
               className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3.5 border-b border-line pb-3 lite:block"
             >
               <span className="mt-1 h-11 w-14 rounded-md bg-navy p-1 lite:hidden">
-                <Neighbor status={m.status} lit={(now || m.at) - (m.statusAt ?? m.at) < ASK_MS} />
+                <Neighbor status={m.status ?? undefined} lit={!!m.status && (now || m.at) - (m.statusAt ?? m.at) < ASK_MS} />
               </span>
               <div className="grid gap-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="title min-w-0 text-lg wrap-anywhere">
                   {m.name} {m.isMe && <span className="font-body text-sm font-medium text-muted">({t('circle.you')})</span>}
                 </h3>
-                <span className={`tag ${m.status === 'need_assistance' ? 'bg-alert-red text-white' : 'bg-panel text-brand'}`}>{t(`safe.${m.status}`)}</span>
+                <span className={`tag ${m.status === 'need_assistance' ? 'bg-alert-red text-white' : 'bg-panel text-brand'}`}>{t(m.status ? `safe.${m.status}` : 'circle.noStatus')}</span>
               </div>
               {typeof m.statusAt === 'number' && (
                 <p className={`tabular-nums ${now - m.statusAt >= ASK_MS ? WARN : ''}`}>{t('circle.said', { age: ageText(t, m.statusAt, now || m.statusAt) })}</p>
@@ -535,7 +541,7 @@ function Circle({ circle, otherInvite, onInviteDone }: Props & { circle: CircleC
               {m.battery !== undefined && <p className="text-sm text-muted tabular-nums">{t('msg.battery', { n: m.battery })}</p>}
               <p className="text-sm wrap-anywhere text-muted">
                 {!hasPin && <>{t('circle.noLocation')} </>}
-                {t('circle.area', { place: m.place })}
+                {m.place && t('circle.area', { place: m.place })}
               </p>
               {hasPin && (
                 <a

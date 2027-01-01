@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Key, T } from '@/lib/i18n'
 import type { HomeState } from '@/lib/home'
+import type { TownSignal } from '@/lib/signals'
 import { skyColors, skyGradient } from '@/lib/sky'
 import { Scene } from './Drawings'
 import { Notice } from './Notice'
@@ -8,6 +9,7 @@ import { Notice } from './Notice'
 /** The line under each headline. */
 const HELP: Partial<Record<HomeState['headline'], Key>> = {
   unknown: 'rain.unknownHelp',
+  near: 'home.doubt.help',
   demo: 'home.demo.help',
   red: 'rain.help.red',
   orange: 'rain.help.orange',
@@ -20,9 +22,10 @@ const HELP: Partial<Record<HomeState['headline'], Key>> = {
 }
 
 /** One short message over one picture. */
-export function HomeHero({ headline, notices, scene, t }: Pick<HomeState, 'headline' | 'notices' | 'scene'> & { t: T }) {
+export function HomeHero({ headline, signal, notices, scene, t }: Pick<HomeState, 'headline' | 'notices' | 'scene'> & { signal: TownSignal; t: T }) {
   const sky = skyColors(scene)
-  const help = HELP[headline]
+  const level = headline === 'signal' && signal.status === 'signal' ? signal.level : 0
+  const help: Key | undefined = level ? (level === 1 ? 'home.wind.help' : level === 2 ? 'home.signal.help2' : 'home.signal.help3') : HELP[headline]
   return (
     <section
       data-demo={headline === 'demo' || undefined}
@@ -34,7 +37,7 @@ export function HomeHero({ headline, notices, scene, t }: Pick<HomeState, 'headl
       </div>
       <div className="hero-words px-4 pb-6 md:px-6 md:pt-6 short:pb-2 short:[--fade:8px]">
         <div data-tour="now" aria-live="polite" className="pt-2 short:pt-0">
-          <h1 className="title text-[2.375rem] leading-[1.05] text-balance md:text-5xl">{t(`home.${headline}`)}</h1>
+          <h1 className="title text-[min(2.375rem,12.5vw)] leading-[1.05] text-balance wrap-break-word md:text-5xl">{t(`home.${headline}`, { level })}</h1>
           {help && <p className="mt-2 max-w-[34ch] text-lg leading-snug font-medium">{t(help)}</p>}
         </div>
       </div>

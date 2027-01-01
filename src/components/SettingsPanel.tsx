@@ -1,7 +1,8 @@
-import { X } from 'lucide-react'
+import { ExternalLink, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { eraseMyData, StillShared } from '@/lib/erase'
+import { FEEDBACK_URL } from '@/lib/feedback'
 import type { Lang } from '@/lib/i18n'
 import { BASE } from '@/lib/native'
 import { useSettings, useTheme } from '@/lib/settings'
@@ -78,6 +79,23 @@ export function SettingsPanel({ onClose, onReplay }: { onClose(): void; onReplay
           <button type="button" className="btn w-full sm:w-auto" onClick={onReplay}>
             {t('settings.replay')}
           </button>
+          <div className="mt-4 border-t border-line pt-4">
+            <h3 className="flex items-center gap-2 font-semibold">
+              KaBahay <span className="rounded-full bg-panel px-2.5 py-0.5 text-sm text-brand">Beta</span>
+            </h3>
+            <p className="mt-1 text-sm text-muted">{t('settings.betaHelp')}</p>
+            {FEEDBACK_URL && (
+              <>
+                <a className="btn mt-3 w-full sm:w-auto" href={FEEDBACK_URL} target="_blank" rel="noreferrer" aria-describedby="feedback-hint">
+                  {t('settings.feedback')}
+                  <ExternalLink size={16} className="flex-none" aria-hidden="true" />
+                </a>
+                <p id="feedback-hint" className="mt-2 text-sm text-muted">
+                  {t('settings.feedbackHelp')}
+                </p>
+              </>
+            )}
+          </div>
           <div className="mt-4 border-t border-line pt-4">
             <button
               ref={deleteButton}

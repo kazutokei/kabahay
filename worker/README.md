@@ -4,10 +4,10 @@ Free-tier, zero-knowledge relay for KaBahay's **My Circle** feature.
 
 ## Security & Rate Limiting Built In
 - **End-to-end encrypted:** Clients encrypt with `AES-GCM-256` using a secret key kept in the invite link `#hash`. The Worker never sees names, statuses, or coordinates.
-- **Per-IP rate limiting:**
-  - `PUT` (location update): max 10 requests / 10 min per IP + 30s per-member cooldown
-  - `GET` (circle fetch): max 30 requests / 5 min per IP
-  - `DELETE` (stop sharing): max 10 requests / 10 min per IP
+- **Per-IP rate limiting**, done by Cloudflare (`[[ratelimits]]` in `wrangler.toml`, needs Wrangler 4.36 or newer). No IP address is stored.
+  - `GET` (circle fetch): about 120 requests / minute per IP
+  - `PUT` and `DELETE`: about 30 requests / minute per IP, and 30s between updates of one member
+  - These are wide on purpose: everyone in an evacuation center may share one IP.
 - **Per-member write auth:** Each device generates a random `X-Member-Token` (stored as SHA-256 hash) so nobody else can spoof or delete your pin.
 - **Abuse caps & auto-expiry:** Max 2 KB payload, max 15 active members per circle, max 72-hour TTL, and a 6-hour cron job that purges expired rows.
 

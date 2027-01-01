@@ -67,6 +67,14 @@ describe('MapaKalamidad parser', () => {
     expect(report.category).toBe('flood')
     expect(report.floodDepth).toBeUndefined()
   })
+  test('only floods and roads are kept, so a fire is never called a road problem', () => {
+    const of = (disaster_type: string, report_type?: string) => parseMapaKalamidad({
+      result: { features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [121.101, 14.661] }, properties: { pkey: 1, created_at: '2026-12-31T07:30:00.000Z', disaster_type, report_data: { report_type } } }] },
+    }).map((r) => r.category)
+    expect(of('flood')).toEqual(['flood'])
+    expect(of('typhoon', 'road')).toEqual(['road'])
+    for (const other of ['fire', 'earthquake', 'volcano', 'haze', 'wind', '']) expect(of(other), other).toEqual([])
+  })
   test('a flood is listed under its own town, anywhere in the country', () => {
     expect(at(121.05, 14.65, { flood_depth: 50 })[0].barangayId).toBe('Quezon City, Metro Manila')
     expect(at(125.6, 7.07, { flood_depth: 50 })[0].barangayId).toBe('Davao City, Davao del Sur')

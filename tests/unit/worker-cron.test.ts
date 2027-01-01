@@ -38,7 +38,7 @@ describe('worker timers', () => {
   test('the purge timer only cleans the database', async () => {
     const { env, prepare, fetchMock } = setup()
     await worker.scheduled({ cron: PURGE }, env)
-    expect(prepare).toHaveBeenCalledTimes(2)
+    expect(prepare).toHaveBeenCalledTimes(1)
     expect(fetchMock).not.toHaveBeenCalled()
   })
 

@@ -3,7 +3,7 @@
  *
  * Security & abuse controls:
  * - Zero-knowledge storage: only stores opaque AES-GCM ciphertext (iv.ciphertext).
- * - Per-IP sliding-window rate limits (GET / PUT / DELETE) + 30s per-member write cooldown.
+ * - Cloudflare's own per-IP request limits, wide enough for a shared Wi-Fi, + 30s per-member write cooldown. No IP address is stored.
  * - Per-member SHA-256 token auth so members cannot spoof or delete each other's rows.
  * - Strict ID, token, ciphertext, and body-size (2 KB) validation.
  * - Max 15 active members per circle and max 72-hour TTL with scheduled cron purge.
@@ -17,12 +17,6 @@ const MAX_MEMBERS_PER_CIRCLE = 15
 const MAX_TTL_HOURS = 72
 const MEMBER_COOLDOWN_MS = 30_000
 
-const LIMITS = {
-  GET: { max: 30, windowMs: 5 * 60_000 },
-  PUT: { max: 10, windowMs: 10 * 60_000 },
-  DELETE: { max: 10, windowMs: 10 * 60_000 },
-}
-
 function corsHeaders(request, env) {
   const allowed = (env.ALLOWED_ORIGINS || '*').split(',').map((s) => s.trim()).filter(Boolean)
   const origin = request.headers.get('Origin') || ''
@@ -34,6 +28,7 @@ function corsHeaders(request, env) {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-Member-Token',
+    'Access-Control-Expose-Headers': 'Retry-After',
     'Access-Control-Max-Age': '86400',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
@@ -55,28 +50,19 @@ async function sha256Hex(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-/** Fixed-window per-IP rate limiter backed by D1 (free-tier compatible). */
-async function checkRateLimit(db, ip, method, now) {
-  const rule = LIMITS[method]
-  if (!rule) return { ok: true, retryAfterSec: 0 }
-  const ipHash = (await sha256Hex(ip || 'unknown')).slice(0, 24)
-  const key = `${method}:${ipHash}`
-
-  const row = await db.prepare('SELECT count, reset_at FROM rate_limits WHERE bucket_key = ?').bind(key).first()
-  if (!row || row.reset_at <= now) {
-    await db
-      .prepare('INSERT INTO rate_limits (bucket_key, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(bucket_key) DO UPDATE SET count = 1, reset_at = excluded.reset_at')
-      .bind(key, now + rule.windowMs)
-      .run()
-    return { ok: true, retryAfterSec: 0 }
+/**
+ * Many people in one evacuation center can share one IP address, so the limits are only for floods of requests.
+ * If the limiter is missing or broken, people must still be able to say how they are.
+ */
+async function tooMany(env, request) {
+  const limiter = request.method === 'GET' ? env.READS : env.WRITES
+  if (!limiter) return false
+  try {
+    const { success } = await limiter.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' })
+    return !success
+  } catch {
+    return false
   }
-
-  if (row.count >= rule.max) {
-    return { ok: false, retryAfterSec: Math.max(1, Math.ceil((row.reset_at - now) / 1000)) }
-  }
-
-  await db.prepare('UPDATE rate_limits SET count = count + 1 WHERE bucket_key = ?').bind(key).run()
-  return { ok: true, retryAfterSec: 0 }
 }
 
 const REFRESH_CRON = '7,22,37,52 * * * *' // must match wrangler.toml
@@ -116,12 +102,8 @@ const worker = {
 
     const circleId = parts[2]
     const now = Date.now()
-    const ip = request.headers.get('CF-Connecting-IP') || ''
 
-    const rl = await checkRateLimit(env.DB, ip, request.method, now)
-    if (!rl.ok) {
-      return jsonResponse({ error: 'Too many requests' }, 429, { ...headers, 'Retry-After': String(rl.retryAfterSec) })
-    }
+    if (await tooMany(env, request)) return jsonResponse({ error: 'Too many requests' }, 429, { ...headers, 'Retry-After': '60' })
 
     // GET /v1/circles/:circleId
     if (request.method === 'GET' && parts.length === 3) {
@@ -213,9 +195,7 @@ const worker = {
   async scheduled(event, env) {
     if (event.cron === REFRESH_CRON) return startSignalRefresh(env.GITHUB_TOKEN)
 
-    const now = Date.now()
-    await env.DB.prepare('DELETE FROM circle_members WHERE expires_at <= ?').bind(now).run()
-    await env.DB.prepare('DELETE FROM rate_limits WHERE reset_at <= ?').bind(now).run()
+    await env.DB.prepare('DELETE FROM circle_members WHERE expires_at <= ?').bind(Date.now()).run()
   },
 }
 

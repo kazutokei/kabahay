@@ -1,9 +1,7 @@
 'use client'
-import { ChevronRight, RefreshCw, TriangleAlert } from 'lucide-react'
+import { RefreshCw, TriangleAlert } from 'lucide-react'
 import { refreshForecast } from '@/lib/forecast-store'
 import { useSettings } from '@/lib/settings'
-import { matchSignal, useSignals } from '@/lib/signals'
-import { manilaDateTime } from '@/lib/time'
 import { useHome } from '@/lib/use-home'
 import { nextHours } from '@/lib/weather'
 import { BisayaOffer } from './BisayaOffer'
@@ -12,20 +10,22 @@ import { ConnectionBar } from './ConnectionBar'
 import { Facts } from './Facts'
 import { HomeHero } from './HomeHero'
 import { Hotlines } from './Hotlines'
+import { OfficialSignal } from './OfficialSignal'
 import { RainChart } from './RainChart'
 
 export function HomeView() {
   const { settings, t, town, place } = useSettings()
-  const { headline, notices, second, level, scene, forecast, now, demo, loading } = useHome()
-  const signalsFeed = useSignals()
-  const liveSignal = matchSignal(now ? signalsFeed : null, town, now)
+  const { headline, notices, second, level, scene, signal, forecast, now, demo, loading } = useHome()
+  const alert = !demo && (signal.status === 'signal' || (signal.status === 'unverified' && !!signal.near))
+  const noForecast = headline !== 'loading' && !demo && !level
   const hours = forecast && now ? nextHours(forecast, now) : []
   const refresh = () => void refreshForecast(town, true)
   return (
     <>
       <div className="grid gap-x-4 md:grid-cols-[6fr_5fr]">
-        <HomeHero headline={headline} notices={notices} scene={scene} t={t} />
+        <HomeHero headline={headline} signal={signal} notices={notices} scene={scene} t={t} />
         <div className="panel grid content-start gap-3">
+          {alert && <OfficialSignal first signal={signal} place={place} t={t} />}
           {second && (
             <p className="flex items-start gap-2 border-b border-line pb-3 leading-snug font-semibold">
               <TriangleAlert size={20} className="mt-0.5 flex-none text-[#c9252d] dark:text-[#fca5a5]" aria-hidden="true" />
@@ -42,7 +42,7 @@ export function HomeView() {
           <div className="border-t border-line pt-2.5">
             <ConnectionBar />
           </div>
-          {headline === 'unknown' && (
+          {noForecast && (
             <button type="button" className="btn" disabled={loading} onClick={refresh}>
               <RefreshCw size={16} aria-hidden="true" />
               {t(loading ? 'app.loading' : 'wx.refresh')}
@@ -51,7 +51,7 @@ export function HomeView() {
           {hours.length > 0 && <RainChart hours={hours} lite={settings.lite} t={t} />}
           {!demo && (
             <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
-              {headline !== 'unknown' && (
+              {!noForecast && (
                 <button type="button" className="link" disabled={loading} onClick={refresh}>
                   {t(loading ? 'app.loading' : 'wx.refresh')}
                 </button>
@@ -68,35 +68,7 @@ export function HomeView() {
         <Checklist t={t} />
         <div className="grid min-w-0 gap-3 md:gap-4">
           <Hotlines t={t} />
-          {!demo && (
-            <section>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="place">{t('wind.officialTitle')}</h2>
-                {liveSignal.status === 'signal' && (
-                  <span className="tag bg-alert-red text-white tabular-nums">{t('wind.signalActive', { level: liveSignal.level })}</span>
-                )}
-              </div>
-              {liveSignal.status === 'signal' ? (
-                <div className="mt-1.5 mb-3 space-y-1">
-                  <p className="font-semibold">
-                    {liveSignal.cyclone}, {liveSignal.bulletinNumber}
-                  </p>
-                  <p className="text-sm text-muted">{t('wind.issued', { time: manilaDateTime(liveSignal.issuedAt) })}</p>
-                </div>
-              ) : liveSignal.status === 'none' ? (
-                <div className="mt-1 mb-3 space-y-1">
-                  <p className="font-medium">{t('wind.signalNone', { place })}</p>
-                  <p className="text-sm text-muted">{t('wind.checked', { time: manilaDateTime(liveSignal.checkedAt) })}</p>
-                </div>
-              ) : (
-                <p className="mt-1 mb-3 text-muted">{t('wind.official')}</p>
-              )}
-              <a className="btn w-full sm:w-auto" href={liveSignal.sourceUrl} target="_blank" rel="noreferrer">
-                {t('wind.pagasa')}
-                <ChevronRight size={18} aria-hidden="true" />
-              </a>
-            </section>
-          )}
+          {!demo && !alert && <OfficialSignal signal={signal} place={place} t={t} />}
         </div>
       </div>
     </>

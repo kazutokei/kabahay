@@ -60,7 +60,9 @@ function renderCard(c: CheckIn) {
     tr.append(el('dt', 'k', t('card.pin')))
     const dd = el('dd', 'v')
     const link = el('a', undefined, `${t('card.openMap')} (${c.lat.toFixed(4)}, ${c.lng.toFixed(4)})`)
-    link.href = `geo:${c.lat},${c.lng}?q=${c.lat},${c.lng}`
+    link.href = `https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lng}#map=16/${c.lat}/${c.lng}`
+    link.target = '_blank'
+    link.rel = 'noreferrer'
     dd.append(link)
     tr.append(dd)
     dl.append(tr)

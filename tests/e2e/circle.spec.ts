@@ -284,6 +284,49 @@ async function addMember(page: Page, relay: Awaited<ReturnType<typeof fakeRelay>
   return page.getByRole('article').filter({ hasText: 'Ben' })
 }
 
+test('an update from another version of KaBahay never breaks the screen, now or after reopening', async ({ page }) => {
+  const relay = await fakeRelay(page)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  await withSettings(page)
+  await openCircle(page)
+  await page.getByRole('button', { name: 'Start a circle' }).click()
+  const { secretKey } = await saved(page)
+  const memberId = randomToken(16)
+  relay.rows.set(memberId, { memberId, ciphertext: await encryptCirclePayload(secretKey, { name: 'Ben', status: 'hurt', at: Date.now() }), updatedAt: Date.now(), expiresAt: Date.now() + 3_600_000 })
+  await page.getByRole('button', { name: 'Refresh' }).click()
+  const check = async () => {
+    await expect(page.getByRole('article')).toContainText('Status not readable')
+    await expect(page.getByRole('heading', { name: 'No recent word: Ben' })).toBeVisible()
+  }
+  await check()
+  // A phone that already saved the bad update, before KaBahay learned to clean it.
+  await page.evaluate(() => {
+    const circle = JSON.parse(localStorage.getItem('kabahay.circle.v1')!)
+    circle.cachedMembers = [{ ...circle.cachedMembers[0], status: 'hurt' }, { name: 5 }, null]
+    localStorage.setItem('kabahay.circle.v1', JSON.stringify(circle))
+  })
+  relay.broken = true
+  await page.reload()
+  await page.getByRole('tab', { name: 'My Circle' }).click()
+  await check()
+  expect(errors).toEqual([])
+})
+
+test('an open circle gets new updates by itself', async ({ page }) => {
+  const relay = await fakeRelay(page)
+  await withSettings(page)
+  await page.clock.install()
+  await openCircle(page)
+  await page.getByRole('button', { name: 'Start a circle' }).click()
+  const { secretKey } = await saved(page)
+  const memberId = randomToken(16)
+  relay.rows.set(memberId, { memberId, ciphertext: await encryptCirclePayload(secretKey, { name: 'Ben', status: 'safe_home', place: 'Tumana', at: Date.now() }), updatedAt: Date.now(), expiresAt: Date.now() + 3_600_000 })
+  // A longer jump would also use up the 15 seconds a request may take.
+  await page.clock.runFor(5 * 60_000 + 1000)
+  await expect(page.getByRole('article')).toContainText('Ben')
+})
+
 test('an old "safe" never looks new just because the location is new', async ({ page }) => {
   const relay = await fakeRelay(page)
   await page.clock.install({ time: NOON })

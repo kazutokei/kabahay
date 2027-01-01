@@ -14,7 +14,7 @@ export default function Page() {
           <li>If you use My Circle: its invite, your sharing choices, and the last updates from the people in it</li>
           <li>The last weather forecast and warnings, so they work offline</li>
         </ul>
-        <p>In this version, report sync is a simulation on your own phone. Your reports are not sent to us or to anyone else.</p>
+        <p>Your reports are not sent to us or to anyone else.</p>
       </Part>
       <Part title="Your location" short="Used only when you tap a button for it.">
         <p>
@@ -43,7 +43,7 @@ export default function Page() {
           <li>Only your latest update is kept. It stops being shown when your sharing time ends or within 72 hours, and is then erased.</li>
           <li>If KaBahay is closed or has no signal when your sharing time ends, your last update can stay up to an hour longer.</li>
           <li>&ldquo;Stop sharing&rdquo; and &ldquo;Leave circle&rdquo; erase it right away. If there is no signal, KaBahay tells you it is still there.</li>
-          <li>To stop abuse, the server counts requests using a scrambled form of your IP address, kept for a few hours.</li>
+          <li>To stop abuse, Cloudflare counts requests from each IP address for about a minute. KaBahay does not save your IP address.</li>
           <li>People who already saw your update may still have it saved on their phones.</li>
         </ul>
       </Part>
@@ -83,6 +83,12 @@ export default function Page() {
           You choose who receives them. A status link contains your name, place, status, battery level, note, the time, and your position if you added it. Anyone who has the link can
           read it, and KaBahay cannot take it back. Those details sit after the # in the link, a part browsers do not send to web servers. The app you
           use to send it, such as Messenger, handles it under its own policy. &ldquo;Text&rdquo; buttons open your phone&apos;s own messaging app, and nothing is sent until you tap send there.
+        </p>
+      </Part>
+      <Part title="Feedback" short="Only what you type is sent.">
+        <p>
+          &ldquo;Send feedback&rdquo; in Settings opens a Google Form in your browser. KaBahay adds nothing to it. What you write goes to the maker of KaBahay, and Google handles it
+          under its own policy. &ldquo;Delete my data&rdquo; does not erase feedback you already sent, so leave out personal details.
         </p>
       </Part>
       <Part title="Deleting your data" short="One button in Settings erases it.">

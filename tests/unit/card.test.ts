@@ -10,7 +10,8 @@ describe('standalone status card', () => {
 
   it('stays under 20 KB and makes no external requests', () => {
     expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(20_480)
-    expect(html).not.toMatch(/https?:\/\//i)
+    // The map is a link the reader may tap. Nothing loads by itself.
+    expect(html.replace('https://www.openstreetmap.org/?', '')).not.toMatch(/https?:\/\//i)
     expect(html).not.toMatch(/<link[^>]+rel=["']stylesheet/i)
     expect(html).not.toMatch(/<script[^>]+src=/i)
   })
@@ -52,6 +53,15 @@ describe('standalone status card', () => {
     const hash = '#' + encodeCheckIn({ name: 'Ana', place: 'Brgy. Lahug, Cebu City', status: 'safe_home', lang: 'en', at, note })
     return new JSDOM(html, { url: `https://kabahay.example/card.html${hash}`, runScripts: 'dangerously' })
   }
+
+  it('opens the map in any browser, since computers and iPhones ignore geo: links', () => {
+    const hash = '#' + encodeCheckIn({ name: 'Ana', place: 'Tumana', status: 'need_assistance', lang: 'en', at: Date.now(), lat: 14.65, lng: 121.1 })
+    const dom = new JSDOM(html, { url: `https://kabahay.example/card.html${hash}`, runScripts: 'dangerously' })
+    const link = dom.window.document.querySelector<HTMLAnchorElement>('a[target="_blank"]')
+    expect(link?.href).toBe('https://www.openstreetmap.org/?mlat=14.65&mlon=121.1#map=16/14.65/121.1')
+    expect(link?.rel).toBe('noreferrer')
+    dom.window.close()
+  })
 
   it('warns when the sender\'s time is in the future, instead of saying "just now"', () => {
     const dom = open(Date.now() + 8 * 3_600_000)

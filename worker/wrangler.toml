@@ -14,7 +14,18 @@ binding = "DB"
 database_name = "silong-circle"
 database_id = "7e9ef639-7e29-46b1-b891-0bcd84a833c6"
 
-# 1. Purge expired member pings and stale rate-limit windows every 6 hours.
+# Requests from one IP address, counted by Cloudflare. A whole evacuation center can share one address.
+[[ratelimits]]
+name = "READS"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "WRITES"
+namespace_id = "1002"
+simple = { limit = 30, period = 60 }
+
+# 1. Purge expired member pings every 6 hours.
 # 2. Start the storm signal update every 15 minutes. Needs the GITHUB_TOKEN secret (see README.md).
 [triggers]
 crons = ["0 */6 * * *", "7,22,37,52 * * * *"]

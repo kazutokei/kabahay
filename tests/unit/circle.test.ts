@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { effectiveIntervalMs } from '@/lib/circle'
+import { effectiveIntervalMs, readMember } from '@/lib/circle'
 import { decryptCirclePayload, encryptCirclePayload, formatInviteCode, formatInviteLink, generateCircleKey, parseCircleInvite, randomToken } from '@/lib/circle-crypto'
 
 describe('My Circle E2E crypto', () => {
@@ -26,6 +26,18 @@ describe('My Circle E2E crypto', () => {
     expect(parseCircleInvite(code)).toEqual({ circleId, secretKey: key })
     expect(parseCircleInvite('not-an-invite')).toBeNull()
     expect(parseCircleInvite('short:bad')).toBeNull()
+  })
+
+  test('an update this version cannot fully read is cleaned, never trusted', () => {
+    const good = { memberId: 'm1', isMe: false, name: 'Ana', status: 'safe_home', place: 'Tumana', at: 1700000000000, lat: 14.65, lng: 121.1, battery: 64, statusAt: 1700000000000 }
+    expect(readMember(good)).toEqual(good)
+    expect(readMember({ ...good, status: 'hurt' })).toMatchObject({ name: 'Ana', status: null })
+    expect(readMember({ ...good, status: undefined })?.status).toBeNull()
+    const odd = readMember({ ...good, name: ` ${'a'.repeat(500)}`, place: 5, lat: '14', battery: 900, statusAt: 'now' })!
+    expect(odd.name.length).toBeLessThanOrEqual(60)
+    expect(odd.place).toBe('')
+    for (const key of ['lat', 'lng', 'battery', 'statusAt']) expect(odd).not.toHaveProperty(key)
+    for (const bad of [null, undefined, 'x', [], {}, { ...good, name: ' ' }, { ...good, at: 1e300 }, { ...good, at: NaN }, { ...good, at: '1' }, { ...good, memberId: 3 }]) expect(readMember(bad)).toBeNull()
   })
 
   test('doubles interval below 20% battery to save power', () => {

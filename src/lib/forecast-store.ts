@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import type { Town } from './places'
 import { loadForecast, savedForecast, type Forecast } from './weather'
+import { whileOpen } from './while-open'
 
 const FRESH_FOR = 15 * 60_000
 
@@ -42,9 +43,7 @@ export function useKeepForecast(b: Town, live: boolean, reachable: boolean) {
   useEffect(() => {
     if (!live) return
     void refreshForecast(b)
-    const onVisible = () => document.visibilityState === 'visible' && void refreshForecast(b)
-    document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
+    return whileOpen(() => void refreshForecast(b))
   }, [b, live, reachable])
 }
 

@@ -101,6 +101,8 @@ test('Home shows the signal PAGASA raised for this town, and is honest when it c
   await expect(page.getByText('Signal #3', { exact: false }).first()).toBeVisible()
   await change('Lucena City, Quezon')
   await expect(page.getByText(/Signal #\d/)).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('There may be a storm signal.')
+  await expect(page.getByText(/cannot tell if Lucena City, Quezon is included/)).toBeVisible()
   await expect(page.getByText(/No active storm signal/)).toHaveCount(0)
   await change('Davao City, Davao del Sur')
   await expect(page.getByText(/No active storm signal for Davao City, Davao del Sur/)).toBeVisible()

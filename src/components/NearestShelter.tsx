@@ -14,7 +14,7 @@ export function NearestShelter({ s, town, mapButton, t }: { s: NearShelter; /** 
         </div>
       </div>
       <div className="panel md:flex md:flex-col md:justify-center">
-        <h2 className="title text-[1.625rem] wrap-anywhere">{s.name}</h2>
+        <h2 className="title text-[min(1.625rem,11vw)] wrap-anywhere">{s.name}</h2>
         <p className="mt-1.5 text-muted wrap-anywhere">
           <span className="font-semibold tabular-nums">{t('shelter.away', { n: s.km.toFixed(1) })}</span>
           {s.address && `. ${s.address}`}

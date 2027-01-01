@@ -12,11 +12,3 @@ CREATE TABLE IF NOT EXISTS circle_members (
 
 CREATE INDEX IF NOT EXISTS idx_circle_expires ON circle_members (circle_id, expires_at);
 CREATE INDEX IF NOT EXISTS idx_expires_at ON circle_members (expires_at);
-
-CREATE TABLE IF NOT EXISTS rate_limits (
-  bucket_key TEXT PRIMARY KEY,
-  count INTEGER NOT NULL,
-  reset_at INTEGER NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_rate_reset ON rate_limits (reset_at);

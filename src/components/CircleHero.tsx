@@ -14,7 +14,7 @@ export function CircleHero({ members, now, quietAfter, t }: { members: CircleMem
   const others = members.filter((m) => !m.isMe)
   const names = (list: CircleMember[]) => list.map((m) => m.name).join(', ')
   const help = others.filter((m) => m.status === 'need_assistance')
-  const quiet = others.filter((m) => now - saidAt(m) >= quietAfter)
+  const quiet = others.filter((m) => !m.status || now - saidAt(m) >= quietAfter)
   const headline = help.length
     ? t('circle.headHelp', { name: names(help) })
     : quiet.length
@@ -35,11 +35,11 @@ export function CircleHero({ members, now, quietAfter, t }: { members: CircleMem
               <li key={m.memberId} className="w-[4.75rem] sm:w-24">
                 <button type="button" onClick={() => go(m.memberId)} className="block w-full rounded-md transition-transform duration-150 active:scale-[0.96]">
                   <span className="block aspect-[80/62] w-full border-b-2 border-[#8fa7bb]">
-                    <Neighbor status={m.status} lit={now - saidAt(m) < quietAfter} />
+                    <Neighbor status={m.status ?? undefined} lit={!!m.status && now - saidAt(m) < quietAfter} />
                   </span>
                   <span className="block truncate pt-1.5 text-center text-sm font-semibold sm:text-base">{m.isMe ? t('circle.you') : m.name}</span>
                   <span className="sr-only">
-                    , {t(`safe.${m.status}`)}, {ageText(t, saidAt(m), now)}
+                    , {t(m.status ? `safe.${m.status}` : 'circle.noStatus')}, {ageText(t, saidAt(m), now)}
                   </span>
                 </button>
               </li>

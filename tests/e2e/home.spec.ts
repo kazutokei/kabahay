@@ -51,9 +51,72 @@ test('a PAGASA signal for this barangay is shown with its storm, bulletin and ti
   await page.clock.install({ time: NOW })
   await mockWeather(page, NOW, RAIN)
   await page.goto('/')
-  await expect(page.getByText('Signal #2')).toBeVisible()
+  await expect(headline(page)).toHaveText('Signal #2 is up.')
   await expect(page.getByText('Typhoon Rosal, Tropical Cyclone Bulletin #9')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open PAGASA' })).toHaveCount(1)
 })
+
+const raise = (page: Page, level: number) => mockSignals(page, {
+  ok: true, checkedAt: new Date(NOW).toISOString(),
+  bulletins: [{ cyclone: 'Typhoon Rosal', bulletinNumber: 'Tropical Cyclone Bulletin #9', issuedAt: new Date(NOW).toISOString(), sourceUrl: 'https://www.pagasa.dost.gov.ph/', signals: [{ level, areas: ['Metro Manila'] }] }],
+})
+
+for (const lang of ['en', 'taglish', 'bisaya'] as const) {
+  test(`a high signal on a calm day is the first thing on a short phone: ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await withSettings(page, { lang })
+    await raise(page, 4)
+    await page.clock.install({ time: NOW })
+    await mockWeather(page, NOW, DRY)
+    await page.goto('/')
+    await expect(headline(page)).toContainText('Signal #4')
+    await expect(page.locator('.kabahay-art')).toHaveCount(1)
+    await expect(part(page, 'sun')).toHaveCount(0)
+    const tabs = (await page.locator('[data-lamp]').boundingBox())!.y
+    const box = (await page.getByText('Typhoon Rosal').boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(tabs)
+  })
+}
+
+test('a signal shows without a forecast, which can still be asked for', async ({ page }) => {
+  await withSettings(page)
+  await raise(page, 1)
+  await page.clock.install({ time: NOW })
+  await mockWeather(page, NOW, 'fail')
+  await page.goto('/')
+  await expect(headline(page)).toHaveText('Signal #1 is up.')
+  await mockWeather(page, NOW, [31, ...DRY])
+  await page.getByRole('button', { name: 'Refresh' }).click()
+  await expect(page.getByText('31 mm/h')).toBeVisible()
+  await expect(headline(page)).toHaveText('Signal #1 is up.')
+  await expect(page.getByText('Serious flooding is likely in low areas.')).toBeVisible()
+})
+
+test('a screen left open gets a new signal by itself', async ({ page }) => {
+  await open(page, DRY)
+  await expect(headline(page)).toHaveText('Good day to pack.')
+  await page.context().unrouteAll()
+  await raise(page, 3)
+  await page.clock.runFor(17 * 60_000)
+  await expect(headline(page)).toHaveText('Signal #3 is up.')
+})
+
+for (const lang of ['en', 'taglish', 'bisaya'] as const) {
+  test(`with text at 200%, the headline and the tabs still fit a narrow phone: ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await open(page, DRY, { lang })
+    await page.addStyleTag({ content: 'html{font-size:200%!important}' })
+    await expect(part(page, 'sun')).toHaveCount(1)
+    const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('h1, nav a')].filter((el) => {
+      const words = document.createRange()
+      words.selectNodeContents(el)
+      const { left, right } = words.getBoundingClientRect()
+      const box = el.getBoundingClientRect()
+      return left < box.left - 1 || right > box.right + 1 || right > innerWidth
+    }).map((el) => el.innerText))
+    expect(cut).toEqual([])
+  })
+}
 
 test('almost no rain is one sentence, not a chart', async ({ page }) => {
   await open(page, [0, 0, 0.2, ...DRY])

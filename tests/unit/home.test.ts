@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { demoForecast } from '@/lib/demo'
 import { homeState } from '@/lib/home'
+import type { TownSignal } from '@/lib/signals'
 import type { Forecast } from '@/lib/weather'
 
 const HOUR = 3_600_000
@@ -77,6 +78,33 @@ describe('what Home says and draws', () => {
 
   test('a warning stays when the forecast is old', () => {
     expect(live(forecast({ rain: [31], age: 7 }))).toMatchObject({ headline: 'red', notices: ['stale'], scene: { sky: 'storm' } })
+  })
+
+  const raised = (level: 1 | 2 | 3 | 4 | 5): TownSignal => ({ status: 'signal', level, cyclone: 'Typhoon Test', bulletinNumber: '#1', issuedAt: now, sourceUrl: '' })
+  const withSignal = (signal: TownSignal, f: Forecast | null, more = {}) => homeState({ demo: false, loading: false, forecast: f, now, signal, ...more })
+
+  test.each([1, 2, 3, 4, 5] as const)('Signal #%i comes before a calm forecast', (level) => {
+    const state = withSignal(raised(level), forecast())
+    expect(state).toMatchObject({ headline: 'signal', level: 'none', scene: { sky: level >= 3 ? 'storm' : 'cloudy', windy: true } })
+    expect(state.second).toBeUndefined()
+  })
+  test('a signal shows with no forecast, while one loads, and next to heavy rain', () => {
+    expect(withSignal(raised(2), null)).toMatchObject({ headline: 'signal', level: null })
+    expect(withSignal(raised(2), null, { loading: true }).headline).toBe('signal')
+    expect(withSignal(raised(1), forecast({ rain: [31] }))).toMatchObject({ headline: 'signal', second: 'rain', scene: { sky: 'storm' } })
+    expect(withSignal(raised(4), forecast({ age: 7 }))).toMatchObject({ headline: 'signal', notices: ['stale'] })
+  })
+  test('the demo is never mixed with a real signal', () => {
+    expect(withSignal(raised(1), demoForecast('tumana', now), { demo: true }).headline).toBe('demo')
+  })
+  test('a signal that may cover this town is never called a good day', () => {
+    const near: TownSignal = { status: 'unverified', near: true, sourceUrl: '' }
+    for (const f of [forecast(), forecast({ rain: wetInHour7 }), forecast({ age: 7 }), null]) expect(withSignal(near, f).headline).toBe('near')
+    expect(withSignal(near, forecast({ rain: [31] })).headline).toBe('red')
+    expect(withSignal(near, forecast({ wind: 45 })).headline).toBe('wind')
+  })
+  test('a signals page that could not be read changes nothing', () => {
+    expect(withSignal({ status: 'unverified', sourceUrl: '' }, forecast()).headline).toBe('calm')
   })
 
   test('night follows the weather service when the phone clock is wrong', () => {

@@ -5,6 +5,7 @@ import { simulatedServer } from './report-server'
 import { addReport, countQueued, listReports, myVotes, vote, type NewReport, type Report, type Vote } from './reports'
 import { retryDelayMs, syncQueue } from './sync'
 import { markSaveFailed } from './storage-health'
+import { whileOpen } from './while-open'
 
 interface State {
   reports: Report[]
@@ -76,10 +77,9 @@ export function useKeepReports(nextMode: Mode, reachable: boolean, fetchLive = f
       await sendQueued()
     }
     void start()
-    const onVisible = () => document.visibilityState === 'visible' && void start()
-    document.addEventListener('visibilitychange', onVisible)
+    const stop = whileOpen(() => void start())
     return () => {
-      document.removeEventListener('visibilitychange', onVisible)
+      stop()
       clearTimeout(timer)
     }
   }, [nextMode, reachable, fetchLive])
