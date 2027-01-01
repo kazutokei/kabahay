@@ -57,7 +57,7 @@ These are builder calls, not user decisions.
 
 ## Brand: Bubong
 
-The user asked for branding that feels modern, local, simple and effective. Direction: Bubong (roof), with a black dark mode. Mockups: https://claude.ai/artifact/KYC4UNVReokcXrvXADKDWP ("Bubong, refined").
+The user asked for branding that feels modern, local, simple and effective. Direction: Bubong (roof), with a black dark mode. The mockup was called "Bubong, refined".
 
 - **Name:** KaBahay. It was first called Silong, which an unrelated school project for Batangas City (`Ronjae-Calvin1/SILONG`) also uses. Pair it with the tagline "Typhoon help that works offline" in the page title, README and link previews. The README says the two are unrelated.
 - **Logo:** an uneven roof line over one dot, a person under shelter. It must work in one color and at small icon sizes.
